@@ -7,243 +7,228 @@
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
     :root {
-      --bg: #0b0f19;
-      --card: #131b2e;
+      --bg: #070b14;
+      --surface: #0f1629;
+      --card: #131c33;
       --accent: #f5a623;
+      --accent-hover: #fbbf24;
       --accent2: #7c3aed;
-      --text: #f1f5f9;
+      --text: #f8fafc;
       --muted: #94a3b8;
       --border: #1e293b;
       --success: #10b981;
       --danger: #ef4444;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 80px; line-height: 1.5; }
 
-    /* Welcome Splash Video Screen */
+    /* Splash Video Screen */
     #splashScreen {
-      position: fixed;
-      inset: 0;
-      background: #0b0f19;
-      z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      transition: opacity 0.6s ease, visibility 0.6s ease;
+      position: fixed; inset: 0; background: var(--bg); z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
     }
-    #splashScreen.hide {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-    #splashVideo {
-      width: 100%;
-      max-width: 720px;
-      height: auto;
-      max-height: 85vh;
-      object-fit: contain;
-      border-radius: 12px;
-    }
+    #splashScreen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    #splashVideo { width: 100%; max-width: 720px; max-height: 85vh; object-fit: contain; border-radius: 12px; }
     #skipSplashBtn {
-      position: absolute;
-      bottom: 28px;
-      right: 24px;
-      background: rgba(19, 27, 46, 0.85);
-      color: var(--accent);
-      border: 1px solid var(--accent);
-      padding: 8px 16px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      backdrop-filter: blur(6px);
+      position: absolute; bottom: 28px; right: 24px;
+      background: rgba(15, 22, 41, 0.9); color: var(--accent); border: 1px solid var(--accent);
+      padding: 8px 18px; border-radius: 20px; font-size: 13px; font-weight: 700; cursor: pointer;
     }
 
-    /* Header & 3D Logo */
+    /* Header */
     header {
-      background: linear-gradient(135deg, #131b2e, #1e1b4b);
-      padding: 14px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 50;
+      background: rgba(15, 22, 41, 0.92); backdrop-filter: blur(12px);
+      padding: 12px 20px; display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50;
     }
-    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; cursor: pointer; }
     .logo-3d {
-      width: 46px;
-      height: 46px;
-      flex-shrink: 0;
-      border-radius: 14px;
+      width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px;
       background: linear-gradient(145deg, #ffd166, #d97706);
-      box-shadow: 0 6px 0 #92400e, 0 10px 20px rgba(245, 166, 35, 0.45), inset 0 2px 4px rgba(255,255,255,0.6);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 20px;
-      color: #1e1b4b;
-      transform: perspective(200px) rotateX(10deg) rotateY(-8deg);
-      transition: transform 0.3s;
+      box-shadow: 0 4px 0 #92400e, 0 8px 18px rgba(245, 166, 35, 0.35);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 17px; color: #1e1b4b;
     }
-    .logo-3d:hover { transform: perspective(200px) rotateX(0deg) rotateY(0deg) scale(1.05); }
-    .brand-text h1 { font-size: 16px; color: #fff; letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-text h1 { font-size: 16px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .brand-text p { font-size: 11px; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
     .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
+    /* Buttons */
     .btn {
-      background: var(--accent);
-      color: #111827;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 13px;
+      background: var(--accent); color: #0f172a; border: none; padding: 9px 16px;
+      border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px;
+      transition: transform 0.15s, background 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
+    .btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
     .btn-purple { background: var(--accent2); color: #fff; }
+    .btn-purple:hover { background: #6d28d9; }
+    .btn-success { background: var(--success); color: #052e16; }
     .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); background: rgba(245,166,35,0.06); }
     .lang-btn {
-      background: rgba(11, 15, 25, 0.75);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 7px 11px;
-      border-radius: 10px;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 12px;
-      white-space: nowrap;
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 12px;
     }
-    .lang-btn:hover { border-color: var(--accent); color: var(--accent); }
 
-    /* Container & Tabs */
-    .container { max-width: 900px; margin: 0 auto; padding: 16px; }
+    /* Layout & Navigation */
+    .container { max-width: 1080px; margin: 0 auto; padding: 18px; }
+    .sync-status { font-size: 11px; color: var(--muted); text-align: right; margin-bottom: 10px; }
+
     .tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      margin-bottom: 16px;
-      padding-bottom: 4px;
+      display: flex; gap: 8px; overflow-x: auto; margin-bottom: 20px; padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
     }
     .tab {
-      background: var(--card);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 9px 14px;
-      border-radius: 10px;
-      cursor: pointer;
-      white-space: nowrap;
-      font-size: 13px;
-      font-weight: 600;
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+      padding: 10px 16px; border-radius: 10px; cursor: pointer; white-space: nowrap;
+      font-size: 13px; font-weight: 600; transition: 0.2s;
     }
-    .tab.active { background: var(--accent); color: #111827; border-color: var(--accent); }
+    .tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
     .section { display: none; }
     .section.active { display: block; }
 
-    /* Cards & Grid */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
+    /* Stats Bar */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .stat-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px 16px; display: flex; flex-direction: column; gap: 4px;
     }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-    .item-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
+    .stat-box h3 { color: var(--accent); font-size: 20px; font-weight: 800; }
+    .stat-box p { font-size: 12px; color: var(--muted); }
+
+    /* Search & Filter */
+    .search-bar { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .search-bar input { flex: 1; min-width: 200px; }
+    .search-bar select { width: auto; min-width: 160px; }
+
+    /* Gumroad / Cosmofeed Style Product Grid */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+    .product-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      overflow: hidden; display: flex; flex-direction: column; transition: transform 0.2s, border-color 0.2s;
+      cursor: pointer;
+    }
+    .product-card:hover { transform: translateY(-4px); border-color: rgba(245, 166, 35, 0.5); }
+    .cover-wrap {
+      width: 100%; aspect-ratio: 16 / 10; background: #0a0f1f;
+      position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    }
+    .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cover-placeholder {
+      width: 100%; height: 100%; background: linear-gradient(135deg, #1e1b4b, #0f172a);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: var(--muted); font-size: 12px; gap: 6px;
+    }
+    .badge-float {
+      position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; flex-wrap: wrap;
     }
     .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      background: rgba(124, 58, 237, 0.25);
-      color: #c4b5fd;
+      padding: 4px 9px; border-radius: 6px; font-size: 11px; font-weight: 700;
+      background: rgba(15, 23, 42, 0.85); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.12);
+      backdrop-filter: blur(6px);
     }
-    .badge-boost { background: rgba(245, 166, 35, 0.2); color: var(--accent); }
-    .price { font-size: 16px; font-weight: 800; color: var(--success); }
+    .badge-boost { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .card-body { padding: 14px 16px; display: flex; flex-direction: column; flex: 1; gap: 8px; }
+    .card-title { font-size: 16px; font-weight: 700; color: #fff; line-height: 1.3; }
+    .card-desc {
+      font-size: 13px; color: var(--muted); display: -webkit-box;
+      -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .card-footer {
+      margin-top: auto; padding: 12px 16px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; background: rgba(7, 11, 20, 0.35);
+    }
+    .price-tag { font-size: 17px; font-weight: 800; color: var(--success); }
+    .seller-chip { font-size: 12px; color: var(--muted); }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; margin-bottom: 16px;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 12px 0 6px; }
+    input, select, textarea {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); padding: 11px 12px; border-radius: 10px; font-size: 13px; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    input[type="file"] { padding: 9px; cursor: pointer; }
     .meta { font-size: 12px; color: var(--muted); }
 
-    /* Forms */
-    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
-    input, select, textarea {
-      width: 100%;
-      background: #0b0f19;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px;
-      border-radius: 9px;
-      font-size: 13px;
+    /* Progress Bar */
+    .progress-wrap {
+      display: none; margin-top: 14px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; overflow: hidden; height: 22px; position: relative;
     }
-    .search-bar { display: flex; gap: 8px; margin-bottom: 14px; }
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
-    .stat-box { background: #0b0f19; border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
-    .stat-box h3 { color: var(--accent); font-size: 18px; }
-    .stat-box p { font-size: 11px; color: var(--muted); }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent2), var(--accent)); transition: width 0.2s; }
+    .progress-text {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px #000;
+    }
 
-    /* Modal */
+    /* Empty State */
+    .empty-state {
+      grid-column: 1 / -1; text-align: center; padding: 48px 20px;
+      background: var(--surface); border: 1px dashed var(--border); border-radius: 16px;
+    }
+    .empty-state h3 { margin-bottom: 6px; color: #fff; }
+
+    /* Table for Earnings */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+
+    /* Modal (Product Preview & Checkout / Admin) */
     .modal-bg {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.75);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85);
+      backdrop-filter: blur(6px); z-index: 100; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-bg.active { display: flex; }
-    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; width: 100%; max-width: 420px; }
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--success);
-      color: #052e16;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 13px;
-      display: none;
-      z-index: 200;
+    .modal {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      width: 100%; max-width: 580px; max-height: 92vh; overflow-y: auto; position: relative;
     }
-    .sync-status {
-      font-size: 10px;
-      color: var(--muted);
-      text-align: right;
-      margin-bottom: 8px;
+    .modal-pad { padding: 20px; }
+    .modal-cover { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #0a0f1f; display: block; }
+    .modal-close {
+      position: absolute; top: 12px; right: 12px; background: rgba(15, 23, 42, 0.85);
+      color: #fff; border: 1px solid rgba(255,255,255,0.2); width: 34px; height: 34px;
+      border-radius: 50%; cursor: pointer; font-weight: 700; font-size: 16px; z-index: 2;
+    }
+    .checkout-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; margin-top: 16px; display: flex; flex-direction: column; gap: 10px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+      background: var(--success); color: #052e16; padding: 11px 20px;
+      border-radius: 10px; font-weight: 700; font-size: 13px; display: none; z-index: 300;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
     }
   </style>
 </head>
 <body>
 
-  <!-- Welcome Splash Video Overlay -->
+  <!-- Splash Screen -->
   <div id="splashScreen">
     <video id="splashVideo" src="logo.mp4" autoplay muted playsinline preload="auto"></video>
     <button id="skipSplashBtn" onclick="closeSplash()">Skip →</button>
   </div>
 
+  <!-- Header -->
   <header>
-    <div class="brand">
+    <div class="brand" onclick="switchTab('market', document.getElementById('tabMarket'))">
       <div class="logo-3d">PDM</div>
       <div class="brand-text">
         <h1 id="appBrandName">Pioneer Digital Market</h1>
-        <p id="appTagline">Digital File Marketplace &amp; Promotion Hub</p>
+        <p id="appTagline">Pro Digital Storefront &amp; Pi Checkout</p>
       </div>
     </div>
     <div class="header-actions">
@@ -254,124 +239,207 @@
 
   <div class="container">
     <div class="sync-status" id="syncStatus">Connecting to Firebase...</div>
+
+    <!-- Global Stats -->
     <div class="stats">
-      <div class="stat-box"><h3 id="statItems">0</h3><p id="lblStatItems">Total Files</p></div>
-      <div class="stat-box"><h3 id="statComm">15%</h3><p id="lblStatComm">Commission Rate</p></div>
+      <div class="stat-box"><h3 id="statItems">0</h3><p id="lblStatItems">Live Products</p></div>
+      <div class="stat-box"><h3 id="statComm">15%</h3><p id="lblStatComm">Platform Fee</p></div>
       <div class="stat-box"><h3 id="statLimit">3/mo</h3><p id="lblStatLimit">Free Uploads</p></div>
     </div>
 
+    <!-- Navigation Tabs -->
     <div class="tabs">
-      <button class="tab active" id="tabMarket" onclick="switchTab('market', this)">🛒 Marketplace</button>
-      <button class="tab" id="tabUpload" onclick="switchTab('upload', this)">📤 Upload File</button>
+      <button class="tab active" id="tabMarket" onclick="switchTab('market', this)">🛒 Storefront</button>
+      <button class="tab" id="tabUpload" onclick="switchTab('upload', this)">📤 Publish Product</button>
+      <button class="tab" id="tabEarnings" onclick="switchTab('earnings', this)">💰 Earnings</button>
       <button class="tab" id="tabPromo" onclick="switchTab('promo', this)">🚀 Promotions</button>
-      <button class="tab" id="tabAi" onclick="switchTab('ai', this)">🤖 AI Tools</button>
+      <button class="tab" id="tabAi" onclick="switchTab('ai', this)">🤖 AI Copy</button>
       <button class="tab" id="tabAdmin" onclick="openAdminModal()">🔒 Admin</button>
     </div>
 
-    <!-- 1. Marketplace -->
+    <!-- 1. Storefront / Marketplace -->
     <div id="market" class="section active">
       <div class="search-bar">
-        <input
-          type="search"
-          id="searchInput"
-          name="pdm_q_init"
-          autocomplete="off"
-          autocorrect="off"
-          autocapitalize="off"
-          spellcheck="false"
-          placeholder="Search notes, code, PDFs, or tools..."
-          oninput="renderMarket()"
-        />
-        <select id="catFilter" style="max-width: 155px;" onchange="renderMarket()">
-          <option value="All" id="catAll">All</option>
+        <input type="search" id="searchInput" autocomplete="off" placeholder="Search PDFs, courses, templates, tools..." oninput="renderMarket()" />
+        <select id="catFilter" onchange="renderMarket()">
+          <option value="All" id="catAll">All Categories</option>
           <option value="Notes" id="catNotes">Notes / PDF</option>
           <option value="Code" id="catCode">Code / Project</option>
-          <option value="Design" id="catDesign">Design</option>
+          <option value="Design" id="catDesign">Design / Template</option>
           <option value="Marketing" id="catMarketing">Marketing Tool</option>
         </select>
       </div>
       <div id="marketGrid" class="grid"></div>
     </div>
 
-    <!-- 2. Upload -->
+    <!-- 2. Publish Product (with Firebase Storage Cover + Real PDF/File Upload) -->
     <div id="upload" class="section">
       <div class="card">
-        <h3 id="upHeading">Upload a New Digital File / Project</h3>
-        <p class="meta" id="upSubtext">You keep 85% of sales and 15% goes to platform commission. Max size: <span id="maxSizeLabel">10</span> MB</p>
-        <label id="lblUpTitle">File Title</label>
-        <input type="text" id="upTitle" placeholder="e.g., JavaScript Complete Notes PDF" />
-        <label id="lblUpCat">Category</label>
-        <select id="upCat">
-          <option value="Notes">Notes / PDF</option>
-          <option value="Code">Code / Project</option>
-          <option value="Design">Design / Template</option>
-          <option value="Marketing">Marketing Tool</option>
-        </select>
-        <label id="lblUpPrice">Price (in Pi)</label>
-        <input type="number" id="upPrice" min="0.1" step="0.1" placeholder="e.g., 2.5" oninput="calcSplit()" />
-        <p class="meta" id="splitPreview" style="margin-top:4px; color:var(--accent);"></p>
-        <label id="lblUpDesc">Description</label>
-        <textarea id="upDesc" rows="3" placeholder="What is inside this file and why is it useful?"></textarea>
-        <label id="lblUpFile">Select File</label>
+        <h3 id="upHeading">Publish a Digital Product</h3>
+        <p class="meta" id="upSubtext">Keep 85% of every sale. Max file size: <span id="maxSizeLabel">100</span> MB</p>
+
+        <div class="form-grid">
+          <div>
+            <label id="lblUpTitle">Product Title *</label>
+            <input type="text" id="upTitle" placeholder="e.g., Complete JavaScript Mastery PDF" />
+          </div>
+          <div>
+            <label id="lblUpCat">Category</label>
+            <select id="upCat">
+              <option value="Notes">Notes / PDF</option>
+              <option value="Code">Code / Project</option>
+              <option value="Design">Design / Template</option>
+              <option value="Marketing">Marketing Tool</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label id="lblUpPrice">Price (in Pi) *</label>
+            <input type="number" id="upPrice" min="0.1" step="0.1" placeholder="e.g., 2.5" oninput="calcSplit()" />
+            <p class="meta" id="splitPreview" style="margin-top:4px; color:var(--accent);"></p>
+          </div>
+          <div>
+            <label id="lblUpCover">Cover Image (JPG / PNG / WebP)</label>
+            <input type="file" id="upCover" accept="image/*" />
+          </div>
+        </div>
+
+        <label id="lblUpDesc">Product Description *</label>
+        <textarea id="upDesc" rows="4" placeholder="Explain what buyers get, page count, features, and why it's valuable..."></textarea>
+
+        <label id="lblUpFile">Digital File / PDF / ZIP (Uploaded to Firebase Storage) *</label>
         <input type="file" id="upFile" />
-        <button class="btn" id="btnUpload" style="margin-top:14px; width:100%;" onclick="uploadItem()">Run AI Check &amp; Publish</button>
+
+        <div class="progress-wrap" id="uploadProgressWrap">
+          <div class="progress-bar" id="uploadProgressBar"></div>
+          <div class="progress-text" id="uploadProgressText">0%</div>
+        </div>
+
+        <button class="btn" id="btnUpload" style="margin-top:16px; width:100%; padding:12px;" onclick="uploadItem()">Upload &amp; Publish Live</button>
       </div>
     </div>
 
-    <!-- 3. Promotion Hub -->
+    <!-- 3. Seller Earnings Dashboard -->
+    <div id="earnings" class="section">
+      <div class="stats">
+        <div class="stat-box"><h3 id="earnGross">0 Pi</h3><p id="lblEarnGross">Gross Sales</p></div>
+        <div class="stat-box"><h3 id="earnNet" style="color:var(--success);">0 Pi</h3><p id="lblEarnNet">Net Earnings</p></div>
+        <div class="stat-box"><h3 id="earnOrders">0</h3><p id="lblEarnOrders">Total Orders</p></div>
+      </div>
+
+      <div class="card">
+        <h3 id="earnListTitle">Your Published Products &amp; Sales</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Sales</th>
+                <th>Net Earned</th>
+              </tr>
+            </thead>
+            <tbody id="earningsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Promotions Hub -->
     <div id="promo" class="section">
       <div class="card">
-        <h3 id="promoHeading">🚀 Digital Marketing &amp; Boost Panel</h3>
-        <p class="meta" id="promoSubtext">Promote your file, website, or video at the top of the homepage. Fee: <b id="boostFeeLabel">5 Pi</b></p>
-        <label id="lblPromoTitle">Promotion Title</label>
-        <input type="text" id="promoTitle" placeholder="e.g., My YouTube Channel or Digital Product" />
-        <label id="lblPromoUrl">Target Link (URL)</label>
-        <input type="url" id="promoUrl" placeholder="https://..." />
-        <button class="btn btn-purple" id="btnBoost" style="margin-top:14px; width:100%;" onclick="createBoost()">Boost with Pi</button>
+        <h3 id="promoHeading">🚀 Digital Promotion &amp; Boost</h3>
+        <p class="meta" id="promoSubtext">Feature your link, channel, or store at the top. Fee: <b id="boostFeeLabel">5 Pi</b></p>
+        <div class="form-grid">
+          <div>
+            <label id="lblPromoTitle">Promotion Title</label>
+            <input type="text" id="promoTitle" placeholder="e.g., My Design Portfolio" />
+          </div>
+          <div>
+            <label id="lblPromoUrl">Target URL</label>
+            <input type="url" id="promoUrl" placeholder="https://..." />
+          </div>
+        </div>
+        <button class="btn btn-purple" id="btnBoost" style="margin-top:14px; width:100%;" onclick="createBoost()">Boost Promotion</button>
       </div>
       <div id="promoList" class="grid"></div>
     </div>
 
-    <!-- 4. AI Tools -->
+    <!-- 5. AI Copy Tool -->
     <div id="ai" class="section">
       <div class="card">
-        <h3 id="aiHeading">🤖 Built-in AI Ad-Copy &amp; Summary Generator</h3>
-        <p class="meta" id="aiSubtext">Generate persuasive promotional copy for your product or file in seconds.</p>
-        <label id="lblAiTopic">Enter your product name</label>
-        <input type="text" id="aiTopic" placeholder="e.g., Digital Marketing Guide in Hindi" />
-        <button class="btn" id="btnAiGen" style="margin-top:12px;" onclick="generateAICopy()">Generate AI Promo Text</button>
-        <div id="aiOutput" class="card" style="margin-top:12px; display:none; background:#0b0f19;"></div>
+        <h3 id="aiHeading">🤖 AI Sales Copy Generator</h3>
+        <p class="meta" id="aiSubtext">Create high-converting promo copy for your digital product.</p>
+        <label id="lblAiTopic">Product Name</label>
+        <input type="text" id="aiTopic" placeholder="e.g., Freelancing Blueprint PDF" />
+        <button class="btn" id="btnAiGen" style="margin-top:12px;" onclick="generateAICopy()">Generate Copy</button>
+        <div id="aiOutput" class="card" style="margin-top:14px; display:none; background:var(--bg);"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Preview & One-Click Checkout Modal -->
+  <div id="previewModal" class="modal-bg" onclick="if(event.target===this) closePreviewModal()">
+    <div class="modal">
+      <button class="modal-close" onclick="closePreviewModal()">×</button>
+      <img id="pvCover" class="modal-cover" alt="Cover" style="display:none;" />
+      <div id="pvCoverFallback" class="cover-placeholder" style="aspect-ratio:16/9;">
+        <span style="font-size:36px;">📄</span>
+        <span>Digital Product</span>
+      </div>
+      <div class="modal-pad">
+        <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px; flex-wrap:wrap;">
+          <span class="badge" id="pvCat">Category</span>
+          <span class="badge badge-boost" id="pvBoost" style="display:none;">⭐ Featured</span>
+          <span class="meta" id="pvFileMeta"></span>
+        </div>
+        <h2 id="pvTitle" style="font-size:22px; margin-bottom:6px;"></h2>
+        <p class="meta" style="margin-bottom:14px;">Creator: <b id="pvSeller" style="color:var(--text);"></b></p>
+        <p id="pvDesc" style="font-size:14px; color:#e2e8f0; white-space:pre-wrap;"></p>
+
+        <div class="checkout-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="meta">One-Click Pi Checkout</span>
+            <span class="price-tag" id="pvPrice" style="font-size:22px;"></span>
+          </div>
+          <button class="btn btn-success" id="pvBuyBtn" style="width:100%; padding:13px; font-size:15px;">Buy &amp; Unlock Instant Download</button>
+          <a id="pvDownloadBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn" style="display:none; width:100%; padding:13px; text-decoration:none;">⬇️ Download File Now</a>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- Admin PIN Modal -->
-  <div id="adminModal" class="modal-bg">
-    <div class="modal">
-      <div id="adminLoginBox">
-        <h3 id="admLoginTitle">🔒 Admin Login</h3>
-        <label id="lblAdmPin">Enter Admin PIN</label>
-        <input type="password" id="adminPinInput" autocomplete="new-password" placeholder="••••••••" />
-        <div style="display:flex; gap:8px; margin-top:14px;">
-          <button class="btn" id="btnAdmLogin" onclick="verifyAdmin()">Login</button>
-          <button class="btn btn-outline" id="btnAdmClose1" onclick="closeAdminModal()">Close</button>
+  <div id="adminModal" class="modal-bg" onclick="if(event.target===this) closeAdminModal()">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-pad">
+        <div id="adminLoginBox">
+          <h3 id="admLoginTitle">🔒 Admin Login</h3>
+          <label id="lblAdmPin">Enter Admin PIN</label>
+          <input type="password" id="adminPinInput" autocomplete="new-password" placeholder="••••••••" />
+          <div style="display:flex; gap:8px; margin-top:16px;">
+            <button class="btn" id="btnAdmLogin" onclick="verifyAdmin()">Login</button>
+            <button class="btn btn-outline" id="btnAdmClose1" onclick="closeAdminModal()">Close</button>
+          </div>
         </div>
-      </div>
-      <div id="adminPanelBox" style="display:none;">
-        <h3 id="admPanelTitle">⚙️ Admin Control Panel</h3>
-        <label id="lblCfgBrand">Brand Name</label>
-        <input type="text" id="cfgBrand" />
-        <label id="lblCfgComm">Commission (%)</label>
-        <input type="number" id="cfgComm" min="1" max="50" />
-        <label id="lblCfgMaxSize">Max File Size (MB)</label>
-        <input type="number" id="cfgMaxSize" min="1" max="100" />
-        <label id="lblCfgLimit">Free Upload Limit (/month)</label>
-        <input type="number" id="cfgLimit" min="1" max="50" />
-        <label id="lblCfgBoostFee">Promotion Boost Fee (Pi)</label>
-        <input type="number" id="cfgBoostFee" min="1" />
-        <div style="display:flex; gap:8px; margin-top:14px;">
-          <button class="btn" id="btnAdmSave" onclick="saveAdminSettings()">Save</button>
-          <button class="btn btn-outline" id="btnAdmClose2" onclick="closeAdminModal()">Close</button>
+        <div id="adminPanelBox" style="display:none;">
+          <h3 id="admPanelTitle">⚙️ Admin Control Panel</h3>
+          <label id="lblCfgBrand">Brand Name</label>
+          <input type="text" id="cfgBrand" />
+          <label id="lblCfgComm">Commission (%)</label>
+          <input type="number" id="cfgComm" min="1" max="50" />
+          <label id="lblCfgMaxSize">Max File Size (MB)</label>
+          <input type="number" id="cfgMaxSize" min="1" max="500" />
+          <label id="lblCfgLimit">Free Upload Limit (/month)</label>
+          <input type="number" id="cfgLimit" min="1" max="100" />
+          <label id="lblCfgBoostFee">Promotion Boost Fee (Pi)</label>
+          <input type="number" id="cfgBoostFee" min="1" />
+          <div style="display:flex; gap:8px; margin-top:16px;">
+            <button class="btn" id="btnAdmSave" onclick="saveAdminSettings()">Save Settings</button>
+            <button class="btn btn-outline" id="btnAdmClose2" onclick="closeAdminModal()">Close</button>
+          </div>
         </div>
       </div>
     </div>
@@ -379,22 +447,17 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- Firebase + App Logic -->
+  <!-- Firebase (Firestore + Storage) + Pi SDK Logic -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
     import {
-      getFirestore,
-      collection,
-      addDoc,
-      doc,
-      setDoc,
-      onSnapshot,
-      query,
-      orderBy
+      getFirestore, collection, addDoc, doc, setDoc, onSnapshot, query, orderBy
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    import {
+      getStorage, ref, uploadBytesResumable, getDownloadURL
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js";
 
-    // Your Firebase Configuration
     const firebaseConfig = {
       apiKey: "AIzaSyD-28cNHlAFsbRuTSzjGcKCA22Y5W90WUc",
       authDomain: "pioneer-digital-market.firebaseapp.com",
@@ -405,244 +468,128 @@
       measurementId: "G-ETQE4MYRN5"
     };
 
-    // Initialize Firebase & Firestore
+    const BACKEND_URL = "https://pioneer-digital-market-backend.onrender.com";
+    const PI_AUTH_SCOPES = ["username", "payments"];
+    const PI_SANDBOX_MODE = true;
+
     let db = null;
+    let storage = null;
+
     try {
       const app = initializeApp(firebaseConfig);
       getAnalytics(app);
       db = getFirestore(app);
-      document.getElementById("syncStatus").innerText = "🟢 Live (Firebase Connected)";
+      storage = getStorage(app);
+      document.getElementById("syncStatus").innerText = "🟢 Live (Firestore + Storage Connected)";
     } catch (e) {
       console.warn("Firebase init error:", e);
       document.getElementById("syncStatus").innerText = "🟡 Offline Mode (Local Storage)";
     }
 
-    // =========================================================================
-    // Admin PIN & Login Settings (change these values before deploying)
-    // =========================================================================
-    const ADMIN_PIN = "PDM@9482#Pi";
-    const PI_AUTH_SCOPES = ["username", "payments"];
-    const PI_SANDBOX_MODE = true;
-    const BACKEND_URL = ""; // Optional: e.g. "https://your-app.onrender.com"
-    // =========================================================================
-
-    const searchEl = document.getElementById("searchInput");
-    searchEl.name = "pdm_search_" + Math.random().toString(36).slice(2, 10);
+    try { Pi.init({ version: "2.0", sandbox: PI_SANDBOX_MODE }); } catch (e) {}
 
     let currentLang = localStorage.getItem("pdm_lang") || "en";
+    let currentUser = { username: "Guest_Pioneer", isLoggedIn: false };
+
+    let settings = JSON.parse(localStorage.getItem("pdm_settings")) || {
+      brandName: "Pioneer Digital Market",
+      commission: 15,
+      maxSizeMB: 100,
+      freeLimit: 3,
+      boostFee: 5
+    };
+
+    // No demo cards — real Firestore data only
+    let items = [];
+    let orders = [];
+    let promos = [];
 
     const I18N = {
       en: {
         htmlLang: "en",
         skipSplash: "Skip →",
-        tagline: "Digital File Marketplace & Promotion Hub",
-        langBtn: "EN | हिं",
+        tagline: "Pro Digital Storefront & Pi Checkout",
         loginBtn: "Pi Login",
-        guestPrefix: "Guest_",
-        welcomeUser: (u) => `Welcome, @${u}`,
-        guestLogin: "Logged in as guest!",
-        statItems: "Total Files",
-        statComm: "Commission Rate",
-        statLimit: "Free Uploads",
-        perMonthSuffix: "/mo",
-        tabMarket: "🛒 Marketplace",
-        tabUpload: "📤 Upload File",
+        tabMarket: "🛒 Storefront",
+        tabUpload: "📤 Publish Product",
+        tabEarnings: "💰 Earnings",
         tabPromo: "🚀 Promotions",
-        tabAi: "🤖 AI Tools",
+        tabAi: "🤖 AI Copy",
         tabAdmin: "🔒 Admin",
-        searchPlaceholder: "Search notes, code, PDFs, or tools...",
-        catAll: "All",
-        catNotes: "Notes / PDF",
-        catCode: "Code / Project",
-        catDesign: "Design",
-        catMarketing: "Marketing Tool",
-        sellerLabel: "Seller",
+        searchPh: "Search PDFs, courses, templates, tools...",
+        emptyTitle: "No products published yet",
+        emptySub: "Be the first creator to publish a real PDF or digital product with cover art.",
         buyBtn: "Buy & Download",
-        noFiles: "No files found.",
-        upHeading: "Upload a New Digital File / Project",
-        upSubtext: (comm, max) => `You keep ${100 - comm}% of sales and ${comm}% goes to platform commission. Max size: <span id="maxSizeLabel">${max}</span> MB`,
-        lblUpTitle: "File Title",
-        upTitlePh: "e.g., JavaScript Complete Notes PDF",
-        lblUpCat: "Category",
-        upCatOpts: ["Notes / PDF", "Code / Project", "Design / Template", "Marketing Tool"],
-        lblUpPrice: "Price (in Pi)",
-        upPricePh: "e.g., 2.5",
-        splitText: (get, comm, pct) => `You get: ${get} Pi | Commission (${pct}%): ${comm} Pi`,
-        lblUpDesc: "Description",
-        upDescPh: "What is inside this file and why is it useful?",
-        lblUpFile: "Select File",
-        btnUpload: "Run AI Check & Publish",
-        promoHeading: "🚀 Digital Marketing & Boost Panel",
-        promoSubtext: (fee) => `Promote your file, website, or video at the top of the homepage. Fee: <b id="boostFeeLabel">${fee} Pi</b>`,
-        lblPromoTitle: "Promotion Title",
-        promoTitlePh: "e.g., My YouTube Channel or Digital Product",
-        lblPromoUrl: "Target Link (URL)",
-        lblPromoBtn: "Boost with Pi",
-        byOwner: (o) => `By: @${o}`,
-        visitBtn: "Visit",
-        aiHeading: "🤖 Built-in AI Ad-Copy & Summary Generator",
-        aiSubtext: "Generate persuasive promotional copy for your product or file in seconds.",
-        lblAiTopic: "Enter your product name",
-        aiTopicPh: "e.g., Digital Marketing Guide in Hindi",
-        btnAiGen: "Generate AI Promo Text",
-        aiReadyTitle: "🚀 Ready Promo Post:",
-        aiReadyBody: (topic, brand) => `🔥 Looking for <b>${topic}</b>? Download it directly from <b>${brand}</b> with secure Pi payments and instant access! Check it out today.`,
-        admLoginTitle: "🔒 Admin Login",
-        lblAdmPin: "Enter Admin PIN",
-        btnAdmLogin: "Login",
-        admPanelTitle: "⚙️ Admin Control Panel",
-        lblCfgBrand: "Brand Name",
-        lblCfgComm: "Commission (%)",
-        lblCfgMaxSize: "Max File Size (MB)",
-        lblCfgLimit: "Free Upload Limit (/month)",
-        lblCfgBoostFee: "Promotion Boost Fee (Pi)",
-        btnAdmSave: "Save",
-        closeBtn: "Close",
-        fillAll: "Please fill in all fields!",
-        fileTooBig: (max) => `File size must be under ${max} MB!`,
-        uploadOk: "AI check passed! File added to marketplace.",
-        payApprove: "Payment approved. Starting download...",
+        upSubtext: (c, m) => `Keep ${100 - c}% of every sale (${c}% platform fee). Max file size: <span id="maxSizeLabel">${m}</span> MB`,
+        splitText: (get, comm, pct) => `You earn: ${get} Pi | Platform fee (${pct}%): ${comm} Pi`,
+        uploadOk: "Product & file published live!",
+        payOk: "Payment verified! Your download is unlocked.",
         payCancel: "Payment cancelled.",
-        payError: "Payment error occurred.",
-        demoBuy: (title, price) => `Demo purchase complete: "${title}" (${price} Pi)`,
-        fillPromo: "Please fill both title and link!",
-        promoLive: (fee) => `Promotion live! (Fee: ${fee} Pi)`,
-        fillAiTopic: "Please enter a product name!",
-        wrongPin: "Invalid PIN!",
-        settingsSaved: "Admin settings saved!",
-        seedItems: [
-          { id: "1", title: "Digital Marketing Blueprint PDF", cat: "Marketing", price: 3, seller: "Arun_Pioneer", desc: "Complete guide to online promotion and boosting sales.", boosted: true },
-          { id: "2", title: "Single-File Web App Template", cat: "Code", price: 5, seller: "Dev_Guru", desc: "Ready-to-use template with HTML, CSS, and JS.", boosted: false }
-        ]
+        payErr: "Payment verification error.",
+        fillAll: "Please fill title, price, description, and select a file.",
+        wrongPin: "Invalid Admin PIN!",
+        settingsSaved: "Admin settings saved!"
       },
       hi: {
         htmlLang: "hi",
         skipSplash: "स्किप करें →",
-        tagline: "डिजिटल फ़ाइल मार्केटप्लेस व प्रमोशन हब",
-        langBtn: "EN | हिं",
+        tagline: "प्रो डिजिटल स्टोरफ्रंट व Pi चेकआउट",
         loginBtn: "Pi लॉगिन",
-        guestPrefix: "Guest_",
-        welcomeUser: (u) => `स्वागत है, @${u}`,
-        guestLogin: "गेस्ट मोड में लॉगिन हो गया!",
-        statItems: "कुल फ़ाइलें",
-        statComm: "कमीशन दर",
-        statLimit: "फ्री अपलोड",
-        perMonthSuffix: "/माह",
-        tabMarket: "🛒 मार्केटप्लेस",
-        tabUpload: "📤 फ़ाइल अपलोड",
-        tabPromo: "🚀 डिजिटल प्रमोशन",
-        tabAi: "🤖 AI टूल्स",
+        tabMarket: "🛒 स्टोरफ्रंट",
+        tabUpload: "📤 प्रोडक्ट पब्लिश",
+        tabEarnings: "💰 कमाई (Earnings)",
+        tabPromo: "🚀 प्रमोशन",
+        tabAi: "🤖 AI कॉपी",
         tabAdmin: "🔒 एडमिन",
-        searchPlaceholder: "नोट्स, कोड, PDF या टूल्स खोजें...",
-        catAll: "सभी",
-        catNotes: "नोट्स / PDF",
-        catCode: "कोड / प्रोजेक्ट",
-        catDesign: "डिज़ाइन",
-        catMarketing: "मार्केटिंग टूल",
-        sellerLabel: "सेलर",
+        searchPh: "PDF, कोर्स, टेम्पलेट या टूल्स खोजें...",
+        emptyTitle: "अभी कोई प्रोडक्ट पब्लिश नहीं है",
+        emptySub: "कवर इमेज और असली PDF/फ़ाइल के साथ अपना पहला प्रोडक्ट पब्लिश करें।",
         buyBtn: "खरीदें व डाउनलोड",
-        noFiles: "कोई फ़ाइल नहीं मिली।",
-        upHeading: "नई डिजिटल फ़ाइल / प्रोजेक्ट अपलोड करें",
-        upSubtext: (comm, max) => `बिक्री का ${100 - comm}% आपको और ${comm}% प्लेटफ़ॉर्म कमीशन रहेगा। अधिकतम साइज़: <span id="maxSizeLabel">${max}</span> MB`,
-        lblUpTitle: "फ़ाइल का नाम (Title)",
-        upTitlePh: "जैसे: JavaScript Complete Notes PDF",
-        lblUpCat: "कैटेगरी",
-        upCatOpts: ["नोट्स / PDF", "कोड / प्रोजेक्ट", "डिज़ाइन / टेम्पलेट", "मार्केटिंग टूल"],
-        lblUpPrice: "कीमत (Pi में)",
-        upPricePh: "जैसे: 2.5",
-        splitText: (get, comm, pct) => `आपको मिलेंगे: ${get} Pi | कमीशन (${pct}%): ${comm} Pi`,
-        lblUpDesc: "विवरण (Description)",
-        upDescPh: "इस फ़ाइल में क्या है और यह क्यों उपयोगी है?",
-        lblUpFile: "फ़ाइल चुनें",
-        btnUpload: "AI जाँच करें और पब्लिश करें",
-        promoHeading: "🚀 डिजिटल मार्केटिंग & बूस्ट पैनल",
-        promoSubtext: (fee) => `अपनी फ़ाइल, वेबसाइट या वीडियो को होमपेज पर सबसे ऊपर (Featured) प्रमोट करें। शुल्क: <b id="boostFeeLabel">${fee} Pi</b>`,
-        lblPromoTitle: "प्रमोशन का टाइटल",
-        promoTitlePh: "जैसे: मेरा यूट्यूब चैनल या डिजिटल प्रोडक्ट",
-        lblPromoUrl: "टारगेट लिंक (URL)",
-        lblPromoBtn: "Pi से प्रमोट (Boost) करें",
-        byOwner: (o) => `द्वारा: @${o}`,
-        visitBtn: "विज़िट करें",
-        aiHeading: "🤖 इन-बिल्ट AI ऐड-कॉपी व समरी जनरेटर",
-        aiSubtext: "अपने प्रोडक्ट या फ़ाइल के लिए तुरंत आकर्षक प्रमोशन टेक्स्ट बनाएँ।",
-        lblAiTopic: "अपने प्रोडक्ट का नाम लिखें",
-        aiTopicPh: "जैसे: डिजिटल मार्केटिंग गाइड हिंदी में",
-        btnAiGen: "AI प्रमोशन टेक्स्ट बनाएँ",
-        aiReadyTitle: "🚀 तैयार प्रमोशन पोस्ट:",
-        aiReadyBody: (topic, brand) => `🔥 क्या आप <b>${topic}</b> ढूँढ रहे हैं? अब इसे सीधे <b>${brand}</b> से डाउनलोड करें—सुरक्षित Pi पेमेंट और तुरंत एक्सेस के साथ! आज ही देखें।`,
-        admLoginTitle: "🔒 एडमिन लॉगिन",
-        lblAdmPin: "एडमिन PIN डालें",
-        btnAdmLogin: "लॉगिन",
-        admPanelTitle: "⚙️ एडमिन कंट्रोल पैनल",
-        lblCfgBrand: "ब्रांड नेम",
-        lblCfgComm: "कमीशन प्रतिशत (%)",
-        lblCfgMaxSize: "अधिकतम फ़ाइल साइज़ (MB)",
-        lblCfgLimit: "फ्री अपलोड लिमिट (/माह)",
-        lblCfgBoostFee: "प्रमोशन बूस्ट शुल्क (Pi)",
-        btnAdmSave: "सेव करें",
-        closeBtn: "बंद करें",
-        fillAll: "कृपया सभी जानकारी भरें!",
-        fileTooBig: (max) => `फ़ाइल साइज़ ${max} MB से कम होना चाहिए!`,
-        uploadOk: "AI जाँच सफल! फ़ाइल मार्केटप्लेस में जुड़ गई।",
-        payApprove: "पेमेंट सफल! डाउनलोड शुरू...",
+        upSubtext: (c, m) => `हर बिक्री का ${100 - c}% आपका (${c}% प्लेटफ़ॉर्म शुल्क)। अधिकतम साइज़: <span id="maxSizeLabel">${m}</span> MB`,
+        splitText: (get, comm, pct) => `आपकी कमाई: ${get} Pi | शुल्क (${pct}%): ${comm} Pi`,
+        uploadOk: "प्रोडक्ट और फ़ाइल लाइव हो गए!",
+        payOk: "पेमेंट वेरीफाई हुआ! डाउनलोड अनलॉक हो गया।",
         payCancel: "पेमेंट रद्द किया गया।",
-        payError: "पेमेंट में त्रुटि आई।",
-        demoBuy: (title, price) => `डेमो खरीद सफल: "${title}" (${price} Pi)`,
-        fillPromo: "टाइटल और लिंक दोनों भरें!",
-        promoLive: (fee) => `प्रमोशन लाइव! (शुल्क: ${fee} Pi)`,
-        fillAiTopic: "प्रोडक्ट का नाम लिखें!",
-        wrongPin: "गलत PIN!",
-        settingsSaved: "एडमिन सेटिंग्स सेव हो गईं!",
-        seedItems: [
-          { id: "1", title: "Digital Marketing Blueprint PDF", cat: "Marketing", price: 3, seller: "Arun_Pioneer", desc: "ऑनलाइन प्रमोशन और सेल बढ़ाने की पूरी हिंदी गाइड।", boosted: true },
-          { id: "2", title: "Single-File Web App Template", cat: "Code", price: 5, seller: "Dev_Guru", desc: "HTML, CSS और JS वाला रेडी-टू-यूज़ टेम्पलेट।", boosted: false }
-        ]
+        payErr: "पेमेंट वेरिफिकेशन में त्रुटि आई।",
+        fillAll: "कृपया टाइटल, कीमत, विवरण भरें और फ़ाइल चुनें।",
+        wrongPin: "गलत एडमिन PIN!",
+        settingsSaved: "एडमिन सेटिंग्स सेव हो गईं!"
       }
     };
-
-    function t() { return I18N[currentLang] || I18N.en; }
-
-    // Splash Screen Logic
-    const splashScreen = document.getElementById("splashScreen");
-    const splashVideo = document.getElementById("splashVideo");
-
-    window.closeSplash = function () {
-      splashScreen.classList.add("hide");
-      setTimeout(() => {
-        splashVideo.pause();
-        splashScreen.style.display = "none";
-      }, 650);
-    };
-
-    splashVideo.addEventListener("ended", window.closeSplash);
-    splashVideo.addEventListener("error", window.closeSplash);
-    setTimeout(window.closeSplash, 8500);
-
-    let currentUser = { username: "Guest_Pioneer", isLoggedIn: false };
-
-    // Pi SDK Init
-    try { Pi.init({ version: "2.0", sandbox: PI_SANDBOX_MODE }); } catch (e) {}
-
-    // Default Settings & Data (loaded from localStorage first, then synced with Firestore)
-    let settings = JSON.parse(localStorage.getItem("pdm_settings")) || {
-      brandName: "Pioneer Digital Market",
-      commission: 15,
-      maxSizeMB: 10,
-      freeLimit: 3,
-      boostFee: 5
-    };
-
-    let items = JSON.parse(localStorage.getItem("pdm_items")) || I18N.en.seedItems;
-
-    let promos = JSON.parse(localStorage.getItem("pdm_promos")) || [
-      { title: "Pioneer Digital Market Launch", url: "https://minepi.com", owner: "Admin" }
-    ];
+    const t = () => I18N[currentLang] || I18N.en;
 
     function showToast(msg) {
-      const toastEl = document.getElementById("toast");
-      toastEl.innerText = msg;
-      toastEl.style.display = "block";
-      setTimeout(() => toastEl.style.display = "none", 3000);
+      const el = document.getElementById("toast");
+      el.innerText = msg;
+      el.style.display = "block";
+      setTimeout(() => el.style.display = "none", 3200);
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return "";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    // Splash
+    const splashScreen = document.getElementById("splashScreen");
+    const splashVideo = document.getElementById("splashVideo");
+    window.closeSplash = () => {
+      splashScreen.classList.add("hide");
+      setTimeout(() => { splashVideo.pause(); splashScreen.style.display = "none"; }, 550);
+    };
+    splashVideo.addEventListener("ended", window.closeSplash);
+    splashVideo.addEventListener("error", window.closeSplash);
+    setTimeout(window.closeSplash, 8000);
+
+    function applySettings() {
+      const L = t();
+      document.getElementById("appBrandName").innerText = settings.brandName;
+      document.getElementById("statComm").innerText = settings.commission + "%";
+      document.getElementById("statLimit").innerText = settings.freeLimit + "/mo";
+      document.getElementById("statItems").innerText = items.length;
+      document.getElementById("upSubtext").innerHTML = L.upSubtext(settings.commission, settings.maxSizeMB);
+      document.getElementById("boostFeeLabel").innerText = settings.boostFee + " Pi";
     }
 
     function applyLanguage() {
@@ -650,364 +597,443 @@
       document.documentElement.lang = L.htmlLang;
       document.getElementById("skipSplashBtn").innerText = L.skipSplash;
       document.getElementById("appTagline").innerText = L.tagline;
-      document.getElementById("langBtn").innerText = L.langBtn;
-      if (!currentUser.isLoggedIn) {
-        document.getElementById("authBtn").innerText = L.loginBtn;
-      }
-      document.getElementById("lblStatItems").innerText = L.statItems;
-      document.getElementById("lblStatComm").innerText = L.statComm;
-      document.getElementById("lblStatLimit").innerText = L.statLimit;
-
+      if (!currentUser.isLoggedIn) document.getElementById("authBtn").innerText = L.loginBtn;
       document.getElementById("tabMarket").innerText = L.tabMarket;
       document.getElementById("tabUpload").innerText = L.tabUpload;
+      document.getElementById("tabEarnings").innerText = L.tabEarnings;
       document.getElementById("tabPromo").innerText = L.tabPromo;
       document.getElementById("tabAi").innerText = L.tabAi;
       document.getElementById("tabAdmin").innerText = L.tabAdmin;
-
-      searchEl.placeholder = L.searchPlaceholder;
-      document.getElementById("catAll").innerText = L.catAll;
-      document.getElementById("catNotes").innerText = L.catNotes;
-      document.getElementById("catCode").innerText = L.catCode;
-      document.getElementById("catDesign").innerText = L.catDesign;
-      document.getElementById("catMarketing").innerText = L.catMarketing;
-
-      document.getElementById("upHeading").innerText = L.upHeading;
-      document.getElementById("lblUpTitle").innerText = L.lblUpTitle;
-      document.getElementById("upTitle").placeholder = L.upTitlePh;
-      document.getElementById("lblUpCat").innerText = L.lblUpCat;
-      const upCatSelect = document.getElementById("upCat");
-      Array.from(upCatSelect.options).forEach((opt, idx) => {
-        if (L.upCatOpts[idx]) opt.innerText = L.upCatOpts[idx];
-      });
-      document.getElementById("lblUpPrice").innerText = L.lblUpPrice;
-      document.getElementById("upPrice").placeholder = L.upPricePh;
-      document.getElementById("lblUpDesc").innerText = L.lblUpDesc;
-      document.getElementById("upDesc").placeholder = L.upDescPh;
-      document.getElementById("lblUpFile").innerText = L.lblUpFile;
-      document.getElementById("btnUpload").innerText = L.btnUpload;
-
-      document.getElementById("promoHeading").innerText = L.promoHeading;
-      document.getElementById("lblPromoTitle").innerText = L.lblPromoTitle;
-      document.getElementById("promoTitle").placeholder = L.promoTitlePh;
-      document.getElementById("lblPromoUrl").innerText = L.lblPromoUrl;
-      document.getElementById("btnBoost").innerText = L.lblPromoBtn;
-
-      document.getElementById("aiHeading").innerText = L.aiHeading;
-      document.getElementById("aiSubtext").innerText = L.aiSubtext;
-      document.getElementById("lblAiTopic").innerText = L.lblAiTopic;
-      document.getElementById("aiTopic").placeholder = L.aiTopicPh;
-      document.getElementById("btnAiGen").innerText = L.btnAiGen;
-
-      document.getElementById("admLoginTitle").innerText = L.admLoginTitle;
-      document.getElementById("lblAdmPin").innerText = L.lblAdmPin;
-      document.getElementById("btnAdmLogin").innerText = L.btnAdmLogin;
-      document.getElementById("btnAdmClose1").innerText = L.closeBtn;
-      document.getElementById("admPanelTitle").innerText = L.admPanelTitle;
-      document.getElementById("lblCfgBrand").innerText = L.lblCfgBrand;
-      document.getElementById("lblCfgComm").innerText = L.lblCfgComm;
-      document.getElementById("lblCfgMaxSize").innerText = L.lblCfgMaxSize;
-      document.getElementById("lblCfgLimit").innerText = L.lblCfgLimit;
-      document.getElementById("lblCfgBoostFee").innerText = L.lblCfgBoostFee;
-      document.getElementById("btnAdmSave").innerText = L.btnAdmSave;
-      document.getElementById("btnAdmClose2").innerText = L.closeBtn;
-
+      document.getElementById("searchInput").placeholder = L.searchPh;
       applySettings();
       window.calcSplit();
       window.renderMarket();
+      renderEarnings();
       renderPromos();
     }
 
-    window.toggleLanguage = function () {
+    window.toggleLanguage = () => {
       currentLang = currentLang === "en" ? "hi" : "en";
       localStorage.setItem("pdm_lang", currentLang);
       applyLanguage();
     };
 
-    function applySettings() {
-      const L = t();
-      document.getElementById("appBrandName").innerText = settings.brandName;
-      document.getElementById("statComm").innerText = settings.commission + "%";
-      document.getElementById("statLimit").innerText = settings.freeLimit + L.perMonthSuffix;
-      document.getElementById("upSubtext").innerHTML = L.upSubtext(settings.commission, settings.maxSizeMB);
-      document.getElementById("promoSubtext").innerHTML = L.promoSubtext(settings.boostFee);
-      document.getElementById("statItems").innerText = items.length;
-    }
-
-    window.switchTab = function (id, el) {
+    window.switchTab = (id, el) => {
       document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".tab").forEach(tb => tb.classList.remove("active"));
       document.getElementById(id).classList.add("active");
       if (el) el.classList.add("active");
+      if (id === "earnings") renderEarnings();
     };
 
-    window.loginWithPi = async function () {
-      const L = t();
+    window.loginWithPi = async () => {
       try {
-        const auth = await Pi.authenticate(PI_AUTH_SCOPES, (p) => console.log(p));
+        const auth = await Pi.authenticate(PI_AUTH_SCOPES, (p) => console.log("Incomplete payment:", p));
         currentUser = { username: auth.user.username, isLoggedIn: true };
         document.getElementById("authBtn").innerText = "@" + currentUser.username;
-        showToast(L.welcomeUser(currentUser.username));
+        showToast("Welcome, @" + currentUser.username);
+        renderEarnings();
       } catch (err) {
-        currentUser = { username: L.guestPrefix + Math.floor(Math.random() * 900), isLoggedIn: true };
+        currentUser = { username: "Guest_" + Math.floor(Math.random() * 900 + 100), isLoggedIn: true };
         document.getElementById("authBtn").innerText = currentUser.username;
-        showToast(L.guestLogin);
+        showToast("Logged in as " + currentUser.username);
+        renderEarnings();
       }
     };
 
-    window.calcSplit = function () {
-      const L = t();
+    window.calcSplit = () => {
       const p = parseFloat(document.getElementById("upPrice").value) || 0;
       const comm = (p * settings.commission / 100).toFixed(2);
-      const sellerGet = (p - comm).toFixed(2);
-      document.getElementById("splitPreview").innerText = p > 0 ? L.splitText(sellerGet, comm, settings.commission) : "";
+      const get = (p - comm).toFixed(2);
+      document.getElementById("splitPreview").innerText = p > 0 ? t().splitText(get, comm, settings.commission) : "";
     };
 
-    window.renderMarket = function () {
-      const L = t();
-      const q = searchEl.value.toLowerCase();
-      const cat = document.getElementById("catFilter").value;
-      const grid = document.getElementById("marketGrid");
-      const filtered = items
-        .filter(i => (cat === "All" || i.cat === cat) && (i.title.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q)))
-        .sort((a, b) => (b.boosted ? 1 : 0) - (a.boosted ? 1 : 0));
+    // Helper: Upload a file to Firebase Storage with progress callback
+    function uploadToStorage(file, folder, onProgress) {
+      return new Promise((resolve, reject) => {
+        if (!storage) return reject(new Error("Firebase Storage is not initialized."));
+        const safeName = Date.now() + "_" + file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const storageRef = ref(storage, `${folder}/${safeName}`);
+        const task = uploadBytesResumable(storageRef, file);
+        task.on("state_changed",
+          (snap) => {
+            const pct = Math.round((snap.bytesTransferred / snap.totalBytes) * 100);
+            if (onProgress) onProgress(pct);
+          },
+          (err) => reject(err),
+          async () => {
+            const url = await getDownloadURL(task.snapshot.ref);
+            resolve({ url, path: storageRef.fullPath, size: file.size, name: file.name });
+          }
+        );
+      });
+    }
 
-      grid.innerHTML = filtered.map(i => `
-        <div class="item-card">
-          <div>
-            <span class="badge">${i.cat}</span>
-            ${i.boosted ? '<span class="badge badge-boost">⭐ Featured</span>' : ''}
-            <h3 style="margin:8px 0 4px; font-size:15px;">${i.title}</h3>
-            <p class="meta">${i.desc}</p>
-            <p class="meta" style="margin-top:6px;">${L.sellerLabel}: <b>@${i.seller}</b></p>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
-            <span class="price">${i.price} Pi</span>
-            <button class="btn" onclick="buyItem('${String(i.id)}')">${L.buyBtn}</button>
-          </div>
-        </div>
-      `).join("") || `<p class="meta">${L.noFiles}</p>`;
-    };
-
-    window.uploadItem = async function () {
+    // Publish Product (Cover Image + Real File -> Firebase Storage -> Firestore)
+    window.uploadItem = async () => {
       const L = t();
       const title = document.getElementById("upTitle").value.trim();
       const cat = document.getElementById("upCat").value;
       const price = parseFloat(document.getElementById("upPrice").value);
       const desc = document.getElementById("upDesc").value.trim();
-      const fileInput = document.getElementById("upFile");
+      const file = document.getElementById("upFile").files[0];
+      const coverFile = document.getElementById("upCover").files[0];
 
-      if (!title || !price || !desc) return showToast(L.fillAll);
-      if (fileInput.files[0] && fileInput.files[0].size > settings.maxSizeMB * 1024 * 1024) {
-        return showToast(L.fileTooBig(settings.maxSizeMB));
+      if (!title || !price || !desc || !file) return showToast(L.fillAll);
+      if (file.size > settings.maxSizeMB * 1024 * 1024) {
+        return showToast(`File size must be under ${settings.maxSizeMB} MB`);
       }
 
-      const newItem = {
-        title,
-        cat,
-        price,
-        desc,
-        seller: currentUser.username,
-        boosted: false,
-        createdAt: Date.now()
-      };
+      const btn = document.getElementById("btnUpload");
+      const wrap = document.getElementById("uploadProgressWrap");
+      const bar = document.getElementById("uploadProgressBar");
+      const txt = document.getElementById("uploadProgressText");
 
-      if (db) {
-        try {
-          await addDoc(collection(db, "items"), newItem);
-        } catch (err) {
-          console.warn("Firestore write failed, saving locally:", err);
-          items.unshift({ ...newItem, id: String(Date.now()) });
-          localStorage.setItem("pdm_items", JSON.stringify(items));
+      btn.disabled = true;
+      wrap.style.display = "block";
+      bar.style.width = "0%";
+      txt.innerText = "Preparing upload...";
+
+      try {
+        let coverUrl = "";
+        if (coverFile) {
+          txt.innerText = "Uploading cover image...";
+          const coverRes = await uploadToStorage(coverFile, "covers", (pct) => {
+            bar.style.width = Math.round(pct * 0.25) + "%";
+            txt.innerText = `Cover: ${pct}%`;
+          });
+          coverUrl = coverRes.url;
         }
-      } else {
-        items.unshift({ ...newItem, id: String(Date.now()) });
-        localStorage.setItem("pdm_items", JSON.stringify(items));
-      }
 
-      document.getElementById("upTitle").value = "";
-      document.getElementById("upPrice").value = "";
-      document.getElementById("upDesc").value = "";
-      document.getElementById("splitPreview").innerText = "";
-
-      applySettings();
-      window.renderMarket();
-      showToast(L.uploadOk);
-      window.switchTab("market", document.getElementById("tabMarket"));
-    };
-
-    window.buyItem = function (id) {
-      const L = t();
-      const item = items.find(i => String(i.id) === String(id));
-      if (!item) return;
-      if (BACKEND_URL) {
-        Pi.createPayment({
-          amount: item.price,
-          memo: "Buy: " + item.title,
-          metadata: { itemId: item.id }
-        }, {
-          onReadyForServerApproval: (pid) => fetch(`${BACKEND_URL}/api/payments/approve`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paymentId: pid }) }),
-          onReadyForServerCompletion: (pid, txid) => fetch(`${BACKEND_URL}/api/payments/complete`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paymentId: pid, txid }) }).then(() => showToast(L.payApprove)),
-          onCancel: () => showToast(L.payCancel),
-          onError: () => showToast(L.payError)
+        const fileRes = await uploadToStorage(file, "products", (pct) => {
+          const totalPct = coverFile ? 25 + Math.round(pct * 0.75) : pct;
+          bar.style.width = totalPct + "%";
+          txt.innerText = `Uploading file: ${pct}%`;
         });
-      } else {
-        showToast(L.demoBuy(item.title, item.price));
+
+        const newItem = {
+          title,
+          cat,
+          price,
+          desc,
+          seller: currentUser.username,
+          coverUrl,
+          fileUrl: fileRes.url,
+          fileName: fileRes.name,
+          fileSize: fileRes.size,
+          boosted: false,
+          salesCount: 0,
+          createdAt: Date.now()
+        };
+
+        await addDoc(collection(db, "items"), newItem);
+
+        // Reset form
+        document.getElementById("upTitle").value = "";
+        document.getElementById("upPrice").value = "";
+        document.getElementById("upDesc").value = "";
+        document.getElementById("upFile").value = "";
+        document.getElementById("upCover").value = "";
+        document.getElementById("splitPreview").innerText = "";
+
+        showToast(L.uploadOk);
+        window.switchTab("market", document.getElementById("tabMarket"));
+      } catch (err) {
+        console.error(err);
+        showToast("Upload failed: " + (err.message || "Check Storage rules"));
+      } finally {
+        btn.disabled = false;
+        setTimeout(() => { wrap.style.display = "none"; }, 1200);
       }
     };
 
-    function renderPromos() {
+    // Render Gumroad / Cosmofeed Storefront Grid
+    window.renderMarket = () => {
       const L = t();
-      document.getElementById("promoList").innerHTML = promos.map(p => `
-        <div class="item-card">
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const cat = document.getElementById("catFilter").value;
+      const grid = document.getElementById("marketGrid");
+
+      const filtered = items
+        .filter(i => (cat === "All" || i.cat === cat) &&
+          ((i.title || "").toLowerCase().includes(q) || (i.desc || "").toLowerCase().includes(q)))
+        .sort((a, b) => (b.boosted ? 1 : 0) - (a.boosted ? 1 : 0));
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <h3>${L.emptyTitle}</h3>
+            <p class="meta">${L.emptySub}</p>
+            <button class="btn" style="margin-top:14px;" onclick="switchTab('upload', document.getElementById('tabUpload'))">📤 Publish Product</button>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(i => `
+        <div class="product-card" onclick="openPreview('${i.id}')">
+          <div class="cover-wrap">
+            ${i.coverUrl
+              ? `<img src="${i.coverUrl}" alt="${i.title}" loading="lazy" />`
+              : `<div class="cover-placeholder"><span style="font-size:32px;">📄</span><span>${i.cat}</span></div>`}
+            <div class="badge-float">
+              <span class="badge">${i.cat}</span>
+              ${i.boosted ? `<span class="badge badge-boost">⭐ Featured</span>` : ""}
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-title">${i.title}</div>
+            <div class="card-desc">${i.desc}</div>
+          </div>
+          <div class="card-footer">
+            <span class="seller-chip">@${i.seller || "Creator"}</span>
+            <span class="price-tag">${i.price} Pi</span>
+          </div>
+        </div>
+      `).join("");
+    };
+
+    // Clean Preview Page + One-Click Pi Checkout
+    window.openPreview = (id) => {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+
+      const pvCover = document.getElementById("pvCover");
+      const pvFallback = document.getElementById("pvCoverFallback");
+      if (item.coverUrl) {
+        pvCover.src = item.coverUrl;
+        pvCover.style.display = "block";
+        pvFallback.style.display = "none";
+      } else {
+        pvCover.style.display = "none";
+        pvFallback.style.display = "flex";
+      }
+
+      document.getElementById("pvCat").innerText = item.cat;
+      document.getElementById("pvBoost").style.display = item.boosted ? "inline-block" : "none";
+      document.getElementById("pvFileMeta").innerText = item.fileSize ? `📦 ${formatBytes(item.fileSize)}` : "";
+      document.getElementById("pvTitle").innerText = item.title;
+      document.getElementById("pvSeller").innerText = "@" + (item.seller || "Creator");
+      document.getElementById("pvDesc").innerText = item.desc;
+      document.getElementById("pvPrice").innerText = `${item.price} Pi`;
+
+      const buyBtn = document.getElementById("pvBuyBtn");
+      const dlBtn = document.getElementById("pvDownloadBtn");
+      buyBtn.style.display = "inline-flex";
+      dlBtn.style.display = "none";
+
+      // Check if buyer already unlocked in this session/device
+      const unlocked = JSON.parse(localStorage.getItem("pdm_unlocked") || "[]");
+      if (unlocked.includes(item.id) && item.fileUrl) {
+        buyBtn.style.display = "none";
+        dlBtn.href = item.fileUrl;
+        dlBtn.style.display = "inline-flex";
+      }
+
+      buyBtn.onclick = () => startPiCheckout(item);
+      document.getElementById("previewModal").classList.add("active");
+    };
+
+    window.closePreviewModal = () => {
+      document.getElementById("previewModal").classList.remove("active");
+    };
+
+    function startPiCheckout(item) {
+      const L = t();
+      if (!window.Pi) return showToast("Please open in Pi Browser to pay with Pi.");
+
+      Pi.createPayment({
+        amount: Number(item.price),
+        memo: "Buy: " + item.title,
+        metadata: { itemId: item.id, seller: item.seller }
+      }, {
+        onReadyForServerApproval: async (paymentId) => {
+          await fetch(`${BACKEND_URL}/api/payments/approve`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ paymentId })
+          });
+        },
+        onReadyForServerCompletion: async (paymentId, txid) => {
+          const res = await fetch(`${BACKEND_URL}/api/payments/complete`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ paymentId, txid })
+          });
+          if (res.ok) {
+            const comm = (item.price * settings.commission) / 100;
+            const net = item.price - comm;
+            if (db) {
+              await addDoc(collection(db, "orders"), {
+                itemId: item.id,
+                title: item.title,
+                seller: item.seller,
+                buyer: currentUser.username,
+                amount: Number(item.price),
+                commission: comm,
+                netAmount: net,
+                txid,
+                createdAt: Date.now()
+              });
+            }
+            const unlocked = JSON.parse(localStorage.getItem("pdm_unlocked") || "[]");
+            if (!unlocked.includes(item.id)) {
+              unlocked.push(item.id);
+              localStorage.setItem("pdm_unlocked", JSON.stringify(unlocked));
+            }
+            document.getElementById("pvBuyBtn").style.display = "none";
+            if (item.fileUrl) {
+              const dlBtn = document.getElementById("pvDownloadBtn");
+              dlBtn.href = item.fileUrl;
+              dlBtn.style.display = "inline-flex";
+            }
+            showToast(L.payOk);
+          } else {
+            showToast(L.payErr);
+          }
+        },
+        onCancel: () => showToast(L.payCancel),
+        onError: () => showToast(L.payErr)
+      });
+    }
+
+    // Seller Earnings Dashboard
+    function renderEarnings() {
+      const myProducts = items.filter(i => i.seller === currentUser.username);
+      const myOrders = orders.filter(o => o.seller === currentUser.username);
+
+      const gross = myOrders.reduce((s, o) => s + (Number(o.amount) || 0), 0);
+      const net = myOrders.reduce((s, o) => s + (Number(o.netAmount) || 0), 0);
+
+      document.getElementById("earnGross").innerText = gross.toFixed(2) + " Pi";
+      document.getElementById("earnNet").innerText = net.toFixed(2) + " Pi";
+      document.getElementById("earnOrders").innerText = myOrders.length;
+
+      const tbody = document.getElementById("earningsTableBody");
+      if (myProducts.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="meta" style="text-align:center; padding:24px;">No products uploaded by @${currentUser.username} yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = myProducts.map(p => {
+        const pOrders = myOrders.filter(o => o.itemId === p.id);
+        const pNet = pOrders.reduce((s, o) => s + (Number(o.netAmount) || 0), 0);
+        return `
+          <tr>
+            <td><b>${p.title}</b></td>
+            <td>${p.price} Pi</td>
+            <td>${pOrders.length}</td>
+            <td style="color:var(--success); font-weight:700;">${pNet.toFixed(2)} Pi</td>
+          </tr>`;
+      }).join("");
+    }
+
+    // Promotions
+    function renderPromos() {
+      const el = document.getElementById("promoList");
+      if (promos.length === 0) {
+        el.innerHTML = `<div class="empty-state"><p class="meta">No active promotions yet.</p></div>`;
+        return;
+      }
+      el.innerHTML = promos.map(p => `
+        <div class="card" style="display:flex; flex-direction:column; gap:8px;">
           <h4>🚀 ${p.title}</h4>
-          <p class="meta">${L.byOwner(p.owner)}</p>
-          <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="text-align:center; text-decoration:none;">${L.visitBtn}</a>
+          <p class="meta">By @${p.owner || "Admin"}</p>
+          <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="text-decoration:none; margin-top:auto;">Visit Link</a>
         </div>
       `).join("");
     }
 
-    window.createBoost = async function () {
-      const L = t();
+    window.createBoost = async () => {
       const title = document.getElementById("promoTitle").value.trim();
       const url = document.getElementById("promoUrl").value.trim();
-      if (!title || !url) return showToast(L.fillPromo);
-
-      const newPromo = {
-        title,
-        url,
-        owner: currentUser.username,
-        createdAt: Date.now()
-      };
-
+      if (!title || !url) return showToast("Enter both title and URL.");
       if (db) {
-        try {
-          await addDoc(collection(db, "promos"), newPromo);
-        } catch (err) {
-          console.warn("Firestore promo write failed, saving locally:", err);
-          promos.unshift(newPromo);
-          localStorage.setItem("pdm_promos", JSON.stringify(promos));
-        }
-      } else {
-        promos.unshift(newPromo);
-        localStorage.setItem("pdm_promos", JSON.stringify(promos));
+        await addDoc(collection(db, "promos"), { title, url, owner: currentUser.username, createdAt: Date.now() });
       }
-
       document.getElementById("promoTitle").value = "";
       document.getElementById("promoUrl").value = "";
-      renderPromos();
-      showToast(L.promoLive(settings.boostFee));
+      showToast("Promotion is now live!");
     };
 
-    window.generateAICopy = function () {
-      const L = t();
+    // AI Ad Copy
+    window.generateAICopy = () => {
       const topic = document.getElementById("aiTopic").value.trim();
-      if (!topic) return showToast(L.fillAiTopic);
+      if (!topic) return showToast("Enter a product name!");
       const out = document.getElementById("aiOutput");
       out.style.display = "block";
-      out.innerHTML = `<b>${L.aiReadyTitle}</b><br><br>${L.aiReadyBody(topic, settings.brandName)}`;
+      out.innerHTML = `<b>🚀 Ready Sales Copy:</b><br><br>🔥 Upgrade your skills with <b>${topic}</b>! Available now on <b>${settings.brandName}</b> with secure Pi checkout and instant file download. Grab your copy today!`;
     };
 
-    // Admin Modal
-    window.openAdminModal = function () {
+    // Admin Modal (Render Backend Verification)
+    window.openAdminModal = () => {
       document.getElementById("adminModal").classList.add("active");
       document.getElementById("adminLoginBox").style.display = "block";
       document.getElementById("adminPanelBox").style.display = "none";
       document.getElementById("adminPinInput").value = "";
     };
-    window.closeAdminModal = function () {
+    window.closeAdminModal = () => {
       document.getElementById("adminModal").classList.remove("active");
-      document.getElementById("adminPinInput").value = "";
     };
-   window.verifyAdmin = async function () {
-  const L = t();
-  const pin = document.getElementById("adminPinInput").value;
-  try {
-    const res = await fetch("https://pioneer-digital-market-backend.onrender.com/api/admin/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ pin })
-    });
-    const data = await res.json();
-    if (res.ok && data.success) {
-      document.getElementById("adminLoginBox").style.display = "none";
-      document.getElementById("adminPanelBox").style.display = "block";
-      document.getElementById("cfgBrand").value = settings.brandName;
-      document.getElementById("cfgComm").value = settings.commission;
-      document.getElementById("cfgMaxSize").value = settings.maxSizeMB;
-      document.getElementById("cfgLimit").value = settings.freeLimit;
-      document.getElementById("cfgBoostFee").value = settings.boostFee;
-    } else {
-      showToast(L.wrongPin);
-    }
-  } catch (err) {
-    showToast("Server error, try again");
-  }
-};
-
-
-    window.saveAdminSettings = async function () {
-      const L = t();
+    window.verifyAdmin = async () => {
+      const pin = document.getElementById("adminPinInput").value;
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/admin/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pin })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          document.getElementById("adminLoginBox").style.display = "none";
+          document.getElementById("adminPanelBox").style.display = "block";
+          document.getElementById("cfgBrand").value = settings.brandName;
+          document.getElementById("cfgComm").value = settings.commission;
+          document.getElementById("cfgMaxSize").value = settings.maxSizeMB;
+          document.getElementById("cfgLimit").value = settings.freeLimit;
+          document.getElementById("cfgBoostFee").value = settings.boostFee;
+        } else {
+          showToast(t().wrongPin);
+        }
+      } catch (err) {
+        showToast("Backend server error, try again.");
+      }
+    };
+    window.saveAdminSettings = async () => {
       settings.brandName = document.getElementById("cfgBrand").value || settings.brandName;
       settings.commission = parseFloat(document.getElementById("cfgComm").value) || 15;
-      settings.maxSizeMB = parseFloat(document.getElementById("cfgMaxSize").value) || 10;
+      settings.maxSizeMB = parseFloat(document.getElementById("cfgMaxSize").value) || 100;
       settings.freeLimit = parseInt(document.getElementById("cfgLimit").value, 10) || 3;
       settings.boostFee = parseFloat(document.getElementById("cfgBoostFee").value) || 5;
-
       localStorage.setItem("pdm_settings", JSON.stringify(settings));
-      if (db) {
-        try {
-          await setDoc(doc(db, "config", "settings"), settings);
-        } catch (err) {
-          console.warn("Firestore settings write failed:", err);
-        }
-      }
-
+      if (db) await setDoc(doc(db, "config", "settings"), settings);
       applySettings();
-      window.closeAdminModal();
-      showToast(L.settingsSaved);
+      closeAdminModal();
+      showToast(t().settingsSaved);
     };
 
     // Real-time Firestore Listeners
     if (db) {
-      try {
-        // 1. Sync Marketplace Items
-        const itemsQuery = query(collection(db, "items"), orderBy("createdAt", "desc"));
-        onSnapshot(itemsQuery, (snapshot) => {
-          if (!snapshot.empty) {
-            items = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-            localStorage.setItem("pdm_items", JSON.stringify(items));
-            applySettings();
-            window.renderMarket();
-          }
-        }, (err) => {
-          console.warn("Firestore items listener error:", err);
-        });
-
-        // 2. Sync Promotions
-        const promosQuery = query(collection(db, "promos"), orderBy("createdAt", "desc"));
-        onSnapshot(promosQuery, (snapshot) => {
-          if (!snapshot.empty) {
-            promos = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-            localStorage.setItem("pdm_promos", JSON.stringify(promos));
-            renderPromos();
-          }
-        }, (err) => {
-          console.warn("Firestore promos listener error:", err);
-        });
-
-        // 3. Sync Admin Settings
-        onSnapshot(doc(db, "config", "settings"), (docSnap) => {
-          if (docSnap.exists()) {
-            settings = { ...settings, ...docSnap.data() };
-            localStorage.setItem("pdm_settings", JSON.stringify(settings));
-            applySettings();
-          }
-        }, (err) => {
-          console.warn("Firestore settings listener error:", err);
-        });
-      } catch (e) {
-        console.warn("Error setting up Firestore listeners:", e);
-      }
+      onSnapshot(query(collection(db, "items"), orderBy("createdAt", "desc")), (snap) => {
+        items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        applySettings();
+        window.renderMarket();
+        renderEarnings();
+      });
+      onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), (snap) => {
+        orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderEarnings();
+      });
+      onSnapshot(query(collection(db, "promos"), orderBy("createdAt", "desc")), (snap) => {
+        promos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderPromos();
+      });
+      onSnapshot(doc(db, "config", "settings"), (snap) => {
+        if (snap.exists()) {
+          settings = { ...settings, ...snap.data() };
+          localStorage.setItem("pdm_settings", JSON.stringify(settings));
+          applySettings();
+        }
+      });
     }
 
     applyLanguage();
