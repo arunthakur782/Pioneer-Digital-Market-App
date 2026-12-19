@@ -20,6 +20,46 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
 
+    /* Welcome Splash Video Screen */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      background: #0b0f19;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    #splashScreen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #splashVideo {
+      width: 100%;
+      max-width: 720px;
+      height: auto;
+      max-height: 85vh;
+      object-fit: contain;
+      border-radius: 12px;
+    }
+    #skipSplashBtn {
+      position: absolute;
+      bottom: 28px;
+      right: 24px;
+      background: rgba(19, 27, 46, 0.85);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+
     /* Header & 3D Logo */
     header {
       background: linear-gradient(135deg, #131b2e, #1e1b4b);
@@ -170,6 +210,12 @@
 </head>
 <body>
 
+  <!-- Welcome Splash Video Overlay -->
+  <div id="splashScreen">
+    <video id="splashVideo" src="logo.mp4" autoplay muted playsinline preload="auto"></video>
+    <button id="skipSplashBtn" onclick="closeSplash()">स्किप करें →</button>
+  </div>
+
   <header>
     <div class="brand">
       <div class="logo-3d">PDM</div>
@@ -298,6 +344,23 @@
   <div id="toast" class="toast"></div>
 
   <script>
+    // Splash Screen Logic
+    const splashScreen = document.getElementById("splashScreen");
+    const splashVideo = document.getElementById("splashVideo");
+
+    function closeSplash() {
+      splashScreen.classList.add("hide");
+      setTimeout(() => {
+        splashVideo.pause();
+        splashScreen.style.display = "none";
+      }, 650);
+    }
+
+    splashVideo.addEventListener("ended", closeSplash);
+    splashVideo.addEventListener("error", closeSplash);
+    // Fallback timer in case autoplay is delayed or blocked
+    setTimeout(closeSplash, 8500);
+
     const BACKEND_URL = ""; // बाद में अपना Render backend URL यहाँ डालें (जैसे: https://your-app.onrender.com)
     let currentUser = { username: "Guest_Pioneer" };
 
@@ -416,7 +479,6 @@
       const item = items.find(i => i.id === id);
       if (!item) return;
       if (BACKEND_URL) {
-        // Real Pi Payment Flow hook (server.js के साथ)
         Pi.createPayment({
           amount: item.price,
           memo: "Buy: " + item.title,
@@ -498,4 +560,3 @@
   </script>
 </body>
 </html>
-
