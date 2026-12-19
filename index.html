@@ -918,20 +918,33 @@
       document.getElementById("adminModal").classList.remove("active");
       document.getElementById("adminPinInput").value = "";
     };
-    window.verifyAdmin = function () {
-      const L = t();
-      if (document.getElementById("adminPinInput").value === ADMIN_PIN) {
-        document.getElementById("adminLoginBox").style.display = "none";
-        document.getElementById("adminPanelBox").style.display = "block";
-        document.getElementById("cfgBrand").value = settings.brandName;
-        document.getElementById("cfgComm").value = settings.commission;
-        document.getElementById("cfgMaxSize").value = settings.maxSizeMB;
-        document.getElementById("cfgLimit").value = settings.freeLimit;
-        document.getElementById("cfgBoostFee").value = settings.boostFee;
-      } else {
-        showToast(L.wrongPin);
-      }
-    };
+   window.verifyAdmin = async function () {
+  const L = t();
+  const pin = document.getElementById("adminPinInput").value;
+  try {
+    const res = await fetch("https://pioneer-digital-market-backend.onrender.com/api/admin/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pin })
+    });
+    const data = await res.json();
+    if (res.ok && data.success) {
+      document.getElementById("adminLoginBox").style.display = "none";
+      document.getElementById("adminPanelBox").style.display = "block";
+      document.getElementById("cfgBrand").value = settings.brandName;
+      document.getElementById("cfgComm").value = settings.commission;
+      document.getElementById("cfgMaxSize").value = settings.maxSizeMB;
+      document.getElementById("cfgLimit").value = settings.freeLimit;
+      document.getElementById("cfgBoostFee").value = settings.boostFee;
+    } else {
+      showToast(L.wrongPin);
+    }
+  } catch (err) {
+    showToast("Server error, try again");
+  }
+};
+
+
     window.saveAdminSettings = async function () {
       const L = t();
       settings.brandName = document.getElementById("cfgBrand").value || settings.brandName;
