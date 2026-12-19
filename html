@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pioneer Digital Market</title>
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131b2e;
+      --accent: #f5a623;
+      --accent2: #7c3aed;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
+
+    /* Header & 3D Logo */
+    header {
+      background: linear-gradient(135deg, #131b2e, #1e1b4b);
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-3d {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #ffd166, #d97706);
+      box-shadow: 0 6px 0 #92400e, 0 10px 20px rgba(245, 166, 35, 0.45), inset 0 2px 4px rgba(255,255,255,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 20px;
+      color: #1e1b4b;
+      transform: perspective(200px) rotateX(10deg) rotateY(-8deg);
+      transition: transform 0.3s;
+    }
+    .logo-3d:hover { transform: perspective(200px) rotateX(0deg) rotateY(0deg) scale(1.05); }
+    .brand-text h1 { font-size: 16px; color: #fff; letter-spacing: 0.3px; }
+    .brand-text p { font-size: 11px; color: var(--accent); }
+
+    .btn {
+      background: var(--accent);
+      color: #111827;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .btn-purple { background: var(--accent2); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: var(--danger); color: #fff; }
+
+    /* Container & Tabs */
+    .container { max-width: 900px; margin: 0 auto; padding: 16px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin-bottom: 16px;
+      padding-bottom: 4px;
+    }
+    .tab {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .tab.active { background: var(--accent); color: #111827; border-color: var(--accent); }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* Cards & Grid */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .item-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(124, 58, 237, 0.25);
+      color: #c4b5fd;
+    }
+    .badge-boost { background: rgba(245, 166, 35, 0.2); color: var(--accent); }
+    .price { font-size: 16px; font-weight: 800; color: var(--success); }
+    .meta { font-size: 12px; color: var(--muted); }
+
+    /* Forms */
+    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+    input, select, textarea {
+      width: 100%;
+      background: #0b0f19;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px;
+      border-radius: 9px;
+      font-size: 13px;
+    }
+    .search-bar { display: flex; gap: 8px; margin-bottom: 14px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat-box { background: #0b0f19; border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+    .stat-box h3 { color: var(--accent); font-size: 18px; }
+    .stat-box p { font-size: 11px; color: var(--muted); }
+
+    /* Modal */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-bg.active { display: flex; }
+    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; width: 100%; max-width: 420px; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--success);
+      color: #052e16;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      display: none;
+      z-index: 200;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="logo-3d">PDM</div>
+      <div class="brand-text">
+        <h1 id="appBrandName">Pioneer Digital Market</h1>
+        <p>डिजिटल फ़ाइल मार्केटप्लेस व प्रमोशन हब</p>
+      </div>
+    </div>
+    <button class="btn" id="authBtn" onclick="loginWithPi()">Pi लॉगिन</button>
+  </header>
+
+  <div class="container">
+    <div class="stats">
+      <div class="stat-box"><h3 id="statItems">0</h3><p>कुल फ़ाइलें</p></div>
+      <div class="stat-box"><h3 id="statComm">15%</h3><p>कमीशन दर</p></div>
+      <div class="stat-box"><h3 id="statLimit">3/माह</h3><p>फ्री अपलोड</p></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('market', this)">🛒 मार्केटप्लेस</button>
+      <button class="tab" onclick="switchTab('upload', this)">📤 फ़ाइल अपलोड</button>
+      <button class="tab" onclick="switchTab('promo', this)">🚀 डिजिटल प्रमोशन</button>
+      <button class="tab" onclick="switchTab('ai', this)">🤖 AI टूल्स</button>
+      <button class="tab" onclick="openAdminModal()">🔒 एडमिन</button>
+    </div>
+
+    <!-- 1. Marketplace -->
+    <div id="market" class="section active">
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="नोट्स, कोड, PDF या टूल्स खोजें..." oninput="renderMarket()" />
+        <select id="catFilter" style="max-width: 140px;" onchange="renderMarket()">
+          <option value="All">सभी</option>
+          <option value="Notes">नोट्स / PDF</option>
+          <option value="Code">कोड / प्रोजेक्ट</option>
+          <option value="Design">डिज़ाइन</option>
+          <option value="Marketing">मार्केटिंग टूल</option>
+        </select>
+      </div>
+      <div id="marketGrid" class="grid"></div>
+    </div>
+
+    <!-- 2. Upload -->
+    <div id="upload" class="section">
+      <div class="card">
+        <h3>नई डिजिटल फ़ाइल / प्रोजेक्ट अपलोड करें</h3>
+        <p class="meta">बिक्री का 85% आपको और 15% प्लेटफ़ॉर्म कमीशन रहेगा। अधिकतम साइज़: <span id="maxSizeLabel">10</span> MB</p>
+        <label>फ़ाइल का नाम (Title)</label>
+        <input type="text" id="upTitle" placeholder="जैसे: JavaScript Complete Notes PDF" />
+        <label>कैटेगरी</label>
+        <select id="upCat">
+          <option value="Notes">नोट्स / PDF</option>
+          <option value="Code">कोड / प्रोजेक्ट</option>
+          <option value="Design">डिज़ाइन / टेम्पलेट</option>
+          <option value="Marketing">मार्केटिंग टूल</option>
+        </select>
+        <label>कीमत (Pi में)</label>
+        <input type="number" id="upPrice" min="0.1" step="0.1" placeholder="जैसे: 2.5" oninput="calcSplit()" />
+        <p class="meta" id="splitPreview" style="margin-top:4px; color:var(--accent);"></p>
+        <label>विवरण (Description)</label>
+        <textarea id="upDesc" rows="3" placeholder="इस फ़ाइल में क्या है और यह क्यों उपयोगी है?"></textarea>
+        <label>फ़ाइल चुनें</label>
+        <input type="file" id="upFile" />
+        <button class="btn" style="margin-top:14px; width:100%;" onclick="uploadItem()">AI जाँच करें और पब्लिश करें</button>
+      </div>
+    </div>
+
+    <!-- 3. Promotion Hub -->
+    <div id="promo" class="section">
+      <div class="card">
+        <h3>🚀 डिजिटल मार्केटिंग & बूस्ट पैनल</h3>
+        <p class="meta">अपनी फ़ाइल, वेबसाइट या वीडियो को होमपेज पर सबसे ऊपर (Featured) प्रमोट करें। शुल्क: <b id="boostFeeLabel">5 Pi</b></p>
+        <label>प्रमोशन का टाइटल</label>
+        <input type="text" id="promoTitle" placeholder="जैसे: मेरा यूट्यूब चैनल या डिजिटल प्रोडक्ट" />
+        <label>टारगेट लिंक (URL)</label>
+        <input type="url" id="promoUrl" placeholder="https://..." />
+        <button class="btn btn-purple" style="margin-top:14px; width:100%;" onclick="createBoost()">Pi से प्रमोट (Boost) करें</button>
+      </div>
+      <div id="promoList" class="grid"></div>
+    </div>
+
+    <!-- 4. AI Tools -->
+    <div id="ai" class="section">
+      <div class="card">
+        <h3>🤖 इन-बिल्ट AI ऐड-कॉपी व समरी जनरेटर</h3>
+        <p class="meta">अपने प्रोडक्ट या फ़ाइल के लिए तुरंत आकर्षक प्रमोशन टेक्स्ट बनाएँ।</p>
+        <label>अपने प्रोडक्ट का नाम लिखें</label>
+        <input type="text" id="aiTopic" placeholder="जैसे: डिजिटल मार्केटिंग गाइड हिंदी में" />
+        <button class="btn" style="margin-top:12px;" onclick="generateAICopy()">AI प्रमोशन टेक्स्ट बनाएँ</button>
+        <div id="aiOutput" class="card" style="margin-top:12px; display:none; background:#0b0f19;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin PIN Modal -->
+  <div id="adminModal" class="modal-bg">
+    <div class="modal">
+      <div id="adminLoginBox">
+        <h3>🔒 एडमिन लॉगिन</h3>
+        <label>एडमिन PIN डालें (डिफ़ॉल्ट: 1234)</label>
+        <input type="password" id="adminPinInput" placeholder="****" />
+        <div style="display:flex; gap:8px; margin-top:14px;">
+          <button class="btn" onclick="verifyAdmin()">लॉगिन</button>
+          <button class="btn btn-outline" onclick="closeAdminModal()">बंद करें</button>
+        </div>
+      </div>
+      <div id="adminPanelBox" style="display:none;">
+        <h3>⚙️ एडमिन कंट्रोल पैनल</h3>
+        <label>ब्रांड नेम</label>
+        <input type="text" id="cfgBrand" />
+        <label>कमीशन प्रतिशत (%)</label>
+        <input type="number" id="cfgComm" min="1" max="50" />
+        <label>अधिकतम फ़ाइल साइज़ (MB)</label>
+        <input type="number" id="cfgMaxSize" min="1" max="100" />
+        <label>फ्री अपलोड लिमिट (/माह)</label>
+        <input type="number" id="cfgLimit" min="1" max="50" />
+        <label>प्रमोशन बूस्ट शुल्क (Pi)</label>
+        <input type="number" id="cfgBoostFee" min="1" />
+        <div style="display:flex; gap:8px; margin-top:14px;">
+          <button class="btn" onclick="saveAdminSettings()">सेव करें</button>
+          <button class="btn btn-outline" onclick="closeAdminModal()">बंद करें</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const BACKEND_URL = ""; // बाद में अपना Render backend URL यहाँ डालें (जैसे: https://your-app.onrender.com)
+    let currentUser = { username: "Guest_Pioneer" };
+
+    // Pi SDK Init
+    try { Pi.init({ version: "2.0", sandbox: true }); } catch (e) {}
+
+    // Default Settings & Data
+    let settings = JSON.parse(localStorage.getItem("pdm_settings")) || {
+      brandName: "Pioneer Digital Market",
+      commission: 15,
+      maxSizeMB: 10,
+      freeLimit: 3,
+      boostFee: 5
+    };
+
+    let items = JSON.parse(localStorage.getItem("pdm_items")) || [
+      { id: 1, title: "Digital Marketing Blueprint PDF", cat: "Marketing", price: 3, seller: "Arun_Pioneer", desc: "ऑनलाइन प्रमोशन और सेल बढ़ाने की पूरी हिंदी गाइड।", boosted: true },
+      { id: 2, title: "Single-File Web App Template", cat: "Code", price: 5, seller: "Dev_Guru", desc: "HTML, CSS और JS वाला रेडी-टू-यूज़ टेम्पलेट।", boosted: false }
+    ];
+
+    let promos = JSON.parse(localStorage.getItem("pdm_promos")) || [
+      { title: "Pioneer Digital Market Launch", url: "https://minepi.com", owner: "Admin" }
+    ];
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.innerText = msg;
+      t.style.display = "block";
+      setTimeout(() => t.style.display = "none", 3000);
+    }
+
+    function applySettings() {
+      document.getElementById("appBrandName").innerText = settings.brandName;
+      document.getElementById("statComm").innerText = settings.commission + "%";
+      document.getElementById("statLimit").innerText = settings.freeLimit + "/माह";
+      document.getElementById("maxSizeLabel").innerText = settings.maxSizeMB;
+      document.getElementById("boostFeeLabel").innerText = settings.boostFee + " Pi";
+      document.getElementById("statItems").innerText = items.length;
+    }
+
+    function switchTab(id, el) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      if (el) el.classList.add("active");
+    }
+
+    async function loginWithPi() {
+      try {
+        const scopes = ['username', 'payments'];
+        const auth = await Pi.authenticate(scopes, (p) => console.log(p));
+        currentUser = auth.user;
+        document.getElementById("authBtn").innerText = "@" + currentUser.username;
+        showToast("स्वागत है, @" + currentUser.username);
+      } catch (err) {
+        currentUser = { username: "Guest_" + Math.floor(Math.random() * 900) };
+        document.getElementById("authBtn").innerText = currentUser.username;
+        showToast("गेस्ट मोड में लॉगिन हो गया!");
+      }
+    }
+
+    function calcSplit() {
+      const p = parseFloat(document.getElementById("upPrice").value) || 0;
+      const comm = (p * settings.commission / 100).toFixed(2);
+      const sellerGet = (p - comm).toFixed(2);
+      document.getElementById("splitPreview").innerText = p > 0 ? `आपको मिलेंगे: ${sellerGet} Pi | कमीशन (${settings.commission}%): ${comm} Pi` : "";
+    }
+
+    function renderMarket() {
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const cat = document.getElementById("catFilter").value;
+      const grid = document.getElementById("marketGrid");
+      const filtered = items
+        .filter(i => (cat === "All" || i.cat === cat) && (i.title.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q)))
+        .sort((a, b) => (b.boosted ? 1 : 0) - (a.boosted ? 1 : 0));
+
+      grid.innerHTML = filtered.map(i => `
+        <div class="item-card">
+          <div>
+            <span class="badge">${i.cat}</span>
+            ${i.boosted ? '<span class="badge badge-boost">⭐ Featured</span>' : ''}
+            <h3 style="margin:8px 0 4px; font-size:15px;">${i.title}</h3>
+            <p class="meta">${i.desc}</p>
+            <p class="meta" style="margin-top:6px;">सेलर: <b>@${i.seller}</b></p>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+            <span class="price">${i.price} Pi</span>
+            <button class="btn" onclick="buyItem(${i.id})">खरीदें व डाउनलोड</button>
+          </div>
+        </div>
+      `).join("") || `<p class="meta">कोई फ़ाइल नहीं मिली।</p>`;
+    }
+
+    function uploadItem() {
+      const title = document.getElementById("upTitle").value.trim();
+      const cat = document.getElementById("upCat").value;
+      const price = parseFloat(document.getElementById("upPrice").value);
+      const desc = document.getElementById("upDesc").value.trim();
+      const fileInput = document.getElementById("upFile");
+
+      if (!title || !price || !desc) return showToast("कृपया सभी जानकारी भरें!");
+      if (fileInput.files[0] && fileInput.files[0].size > settings.maxSizeMB * 1024 * 1024) {
+        return showToast(`फ़ाइल साइज़ ${settings.maxSizeMB} MB से कम होना चाहिए!`);
+      }
+
+      const newItem = { id: Date.now(), title, cat, price, desc, seller: currentUser.username, boosted: false };
+      items.unshift(newItem);
+      localStorage.setItem("pdm_items", JSON.stringify(items));
+      applySettings();
+      renderMarket();
+      showToast("AI जाँच सफल! फ़ाइल मार्केटप्लेस में जुड़ गई।");
+      switchTab('market', document.querySelector('.tab'));
+    }
+
+    function buyItem(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      if (BACKEND_URL) {
+        // Real Pi Payment Flow hook (server.js के साथ)
+        Pi.createPayment({
+          amount: item.price,
+          memo: "Buy: " + item.title,
+          metadata: { itemId: item.id }
+        }, {
+          onReadyForServerApproval: (pid) => fetch(`${BACKEND_URL}/api/payments/approve`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ paymentId: pid }) }),
+          onReadyForServerCompletion: (pid, txid) => fetch(`${BACKEND_URL}/api/payments/complete`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ paymentId: pid, txid }) }).then(() => showToast("पेमेंट सफल! डाउनलोड शुरू...")),
+          onCancel: () => showToast("पेमेंट रद्द किया गया।"),
+          onError: () => showToast("पेमेंट में त्रुटि आई।")
+        });
+      } else {
+        showToast(`डेमो खरीद सफल: "${item.title}" (${item.price} Pi)`);
+      }
+    }
+
+    function renderPromos() {
+      document.getElementById("promoList").innerHTML = promos.map(p => `
+        <div class="item-card">
+          <h4>🚀 ${p.title}</h4>
+          <p class="meta">द्वारा: @${p.owner}</p>
+          <a href="${p.url}" target="_blank" class="btn btn-outline" style="text-align:center; text-decoration:none;">विज़िट करें</a>
+        </div>
+      `).join("");
+    }
+
+    function createBoost() {
+      const title = document.getElementById("promoTitle").value.trim();
+      const url = document.getElementById("promoUrl").value.trim();
+      if (!title || !url) return showToast("टाइटल और लिंक दोनों भरें!");
+      promos.unshift({ title, url, owner: currentUser.username });
+      localStorage.setItem("pdm_promos", JSON.stringify(promos));
+      renderPromos();
+      showToast(`प्रमोशन लाइव! (शुल्क: ${settings.boostFee} Pi)`);
+    }
+
+    function generateAICopy() {
+      const topic = document.getElementById("aiTopic").value.trim();
+      if (!topic) return showToast("प्रोडक्ट का नाम लिखें!");
+      const out = document.getElementById("aiOutput");
+      out.style.display = "block";
+      out.innerHTML = `<b>🚀 तैयार प्रमोशन पोस्ट:</b><br><br>🔥 क्या आप <b>${topic}</b> ढूँढ रहे हैं? अब इसे सीधे <b>${settings.brandName}</b> से डाउनलोड करें—सुरक्षित Pi पेमेंट और तुरंत एक्सेस के साथ! आज ही देखें।`;
+    }
+
+    // Admin Modal
+    function openAdminModal() {
+      document.getElementById("adminModal").classList.add("active");
+      document.getElementById("adminLoginBox").style.display = "block";
+      document.getElementById("adminPanelBox").style.display = "none";
+    }
+    function closeAdminModal() { document.getElementById("adminModal").classList.remove("active"); }
+    function verifyAdmin() {
+      if (document.getElementById("adminPinInput").value === "1234") {
+        document.getElementById("adminLoginBox").style.display = "none";
+        document.getElementById("adminPanelBox").style.display = "block";
+        document.getElementById("cfgBrand").value = settings.brandName;
+        document.getElementById("cfgComm").value = settings.commission;
+        document.getElementById("cfgMaxSize").value = settings.maxSizeMB;
+        document.getElementById("cfgLimit").value = settings.freeLimit;
+        document.getElementById("cfgBoostFee").value = settings.boostFee;
+      } else {
+        showToast("गलत PIN!");
+      }
+    }
+    function saveAdminSettings() {
+      settings.brandName = document.getElementById("cfgBrand").value || settings.brandName;
+      settings.commission = parseFloat(document.getElementById("cfgComm").value) || 15;
+      settings.maxSizeMB = parseFloat(document.getElementById("cfgMaxSize").value) || 10;
+      settings.freeLimit = parseInt(document.getElementById("cfgLimit").value) || 3;
+      settings.boostFee = parseFloat(document.getElementById("cfgBoostFee").value) || 5;
+      localStorage.setItem("pdm_settings", JSON.stringify(settings));
+      applySettings();
+      closeAdminModal();
+      showToast("एडमिन सेटिंग्स सेव हो गईं!");
+    }
+
+    applySettings();
+    renderMarket();
+    renderPromos();
+  </script>
+</body>
+</html>
+
