@@ -222,6 +222,12 @@
       display: none;
       z-index: 200;
     }
+    .sync-status {
+      font-size: 10px;
+      color: var(--muted);
+      text-align: right;
+      margin-bottom: 8px;
+    }
   </style>
 </head>
 <body>
@@ -247,6 +253,7 @@
   </header>
 
   <div class="container">
+    <div class="sync-status" id="syncStatus">Connecting to Firebase...</div>
     <div class="stats">
       <div class="stat-box"><h3 id="statItems">0</h3><p id="lblStatItems">Total Files</p></div>
       <div class="stat-box"><h3 id="statComm">15%</h3><p id="lblStatComm">Commission Rate</p></div>
@@ -372,21 +379,56 @@
 
   <div id="toast" class="toast"></div>
 
-  <script>
+  <!-- Firebase + App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      doc,
+      setDoc,
+      onSnapshot,
+      query,
+      orderBy
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    // Your Firebase Configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyD-28cNHlAFsbRuTSzjGcKCA22Y5W90WUc",
+      authDomain: "pioneer-digital-market.firebaseapp.com",
+      projectId: "pioneer-digital-market",
+      storageBucket: "pioneer-digital-market.firebasestorage.app",
+      messagingSenderId: "13594959360",
+      appId: "1:13594959360:web:72aa7f3a916966426c02e5",
+      measurementId: "G-ETQE4MYRN5"
+    };
+
+    // Initialize Firebase & Firestore
+    let db = null;
+    try {
+      const app = initializeApp(firebaseConfig);
+      getAnalytics(app);
+      db = getFirestore(app);
+      document.getElementById("syncStatus").innerText = "🟢 Live (Firebase Connected)";
+    } catch (e) {
+      console.warn("Firebase init error:", e);
+      document.getElementById("syncStatus").innerText = "🟡 Offline Mode (Local Storage)";
+    }
+
     // =========================================================================
     // Admin PIN & Login Settings (change these values before deploying)
     // =========================================================================
-    const ADMIN_PIN = "PDM@9482#Pi"; // Stronger default PIN; no hint shown in UI
+    const ADMIN_PIN = "PDM@9482#Pi";
     const PI_AUTH_SCOPES = ["username", "payments"];
     const PI_SANDBOX_MODE = true;
     const BACKEND_URL = ""; // Optional: e.g. "https://your-app.onrender.com"
     // =========================================================================
 
-    // Randomize search input name on each load to prevent browser autofill
     const searchEl = document.getElementById("searchInput");
     searchEl.name = "pdm_search_" + Math.random().toString(36).slice(2, 10);
 
-    // Language state (English is default)
     let currentLang = localStorage.getItem("pdm_lang") || "en";
 
     const I18N = {
@@ -469,8 +511,8 @@
         wrongPin: "Invalid PIN!",
         settingsSaved: "Admin settings saved!",
         seedItems: [
-          { id: 1, title: "Digital Marketing Blueprint PDF", cat: "Marketing", price: 3, seller: "Arun_Pioneer", desc: "Complete guide to online promotion and boosting sales.", boosted: true },
-          { id: 2, title: "Single-File Web App Template", cat: "Code", price: 5, seller: "Dev_Guru", desc: "Ready-to-use template with HTML, CSS, and JS.", boosted: false }
+          { id: "1", title: "Digital Marketing Blueprint PDF", cat: "Marketing", price: 3, seller: "Arun_Pioneer", desc: "Complete guide to online promotion and boosting sales.", boosted: true },
+          { id: "2", title: "Single-File Web App Template", cat: "Code", price: 5, seller: "Dev_Guru", desc: "Ready-to-use template with HTML, CSS, and JS.", boosted: false }
         ]
       },
       hi: {
@@ -552,8 +594,8 @@
         wrongPin: "गलत PIN!",
         settingsSaved: "एडमिन सेटिंग्स सेव हो गईं!",
         seedItems: [
-          { id: 1, title: "Digital Marketing Blueprint PDF", cat: "Marketing", price: 3, seller: "Arun_Pioneer", desc: "ऑनलाइन प्रमोशन और सेल बढ़ाने की पूरी हिंदी गाइड।", boosted: true },
-          { id: 2, title: "Single-File Web App Template", cat: "Code", price: 5, seller: "Dev_Guru", desc: "HTML, CSS और JS वाला रेडी-टू-यूज़ टेम्पलेट।", boosted: false }
+          { id: "1", title: "Digital Marketing Blueprint PDF", cat: "Marketing", price: 3, seller: "Arun_Pioneer", desc: "ऑनलाइन प्रमोशन और सेल बढ़ाने की पूरी हिंदी गाइड।", boosted: true },
+          { id: "2", title: "Single-File Web App Template", cat: "Code", price: 5, seller: "Dev_Guru", desc: "HTML, CSS और JS वाला रेडी-टू-यूज़ टेम्पलेट।", boosted: false }
         ]
       }
     };
@@ -564,24 +606,24 @@
     const splashScreen = document.getElementById("splashScreen");
     const splashVideo = document.getElementById("splashVideo");
 
-    function closeSplash() {
+    window.closeSplash = function () {
       splashScreen.classList.add("hide");
       setTimeout(() => {
         splashVideo.pause();
         splashScreen.style.display = "none";
       }, 650);
-    }
+    };
 
-    splashVideo.addEventListener("ended", closeSplash);
-    splashVideo.addEventListener("error", closeSplash);
-    setTimeout(closeSplash, 8500);
+    splashVideo.addEventListener("ended", window.closeSplash);
+    splashVideo.addEventListener("error", window.closeSplash);
+    setTimeout(window.closeSplash, 8500);
 
     let currentUser = { username: "Guest_Pioneer", isLoggedIn: false };
 
     // Pi SDK Init
     try { Pi.init({ version: "2.0", sandbox: PI_SANDBOX_MODE }); } catch (e) {}
 
-    // Default Settings & Data
+    // Default Settings & Data (loaded from localStorage first, then synced with Firestore)
     let settings = JSON.parse(localStorage.getItem("pdm_settings")) || {
       brandName: "Pioneer Digital Market",
       commission: 15,
@@ -670,16 +712,16 @@
       document.getElementById("btnAdmClose2").innerText = L.closeBtn;
 
       applySettings();
-      calcSplit();
-      renderMarket();
+      window.calcSplit();
+      window.renderMarket();
       renderPromos();
     }
 
-    function toggleLanguage() {
+    window.toggleLanguage = function () {
       currentLang = currentLang === "en" ? "hi" : "en";
       localStorage.setItem("pdm_lang", currentLang);
       applyLanguage();
-    }
+    };
 
     function applySettings() {
       const L = t();
@@ -691,14 +733,14 @@
       document.getElementById("statItems").innerText = items.length;
     }
 
-    function switchTab(id, el) {
+    window.switchTab = function (id, el) {
       document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
       document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
       document.getElementById(id).classList.add("active");
       if (el) el.classList.add("active");
-    }
+    };
 
-    async function loginWithPi() {
+    window.loginWithPi = async function () {
       const L = t();
       try {
         const auth = await Pi.authenticate(PI_AUTH_SCOPES, (p) => console.log(p));
@@ -710,17 +752,17 @@
         document.getElementById("authBtn").innerText = currentUser.username;
         showToast(L.guestLogin);
       }
-    }
+    };
 
-    function calcSplit() {
+    window.calcSplit = function () {
       const L = t();
       const p = parseFloat(document.getElementById("upPrice").value) || 0;
       const comm = (p * settings.commission / 100).toFixed(2);
       const sellerGet = (p - comm).toFixed(2);
       document.getElementById("splitPreview").innerText = p > 0 ? L.splitText(sellerGet, comm, settings.commission) : "";
-    }
+    };
 
-    function renderMarket() {
+    window.renderMarket = function () {
       const L = t();
       const q = searchEl.value.toLowerCase();
       const cat = document.getElementById("catFilter").value;
@@ -740,13 +782,13 @@
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
             <span class="price">${i.price} Pi</span>
-            <button class="btn" onclick="buyItem(${i.id})">${L.buyBtn}</button>
+            <button class="btn" onclick="buyItem('${String(i.id)}')">${L.buyBtn}</button>
           </div>
         </div>
       `).join("") || `<p class="meta">${L.noFiles}</p>`;
-    }
+    };
 
-    function uploadItem() {
+    window.uploadItem = async function () {
       const L = t();
       const title = document.getElementById("upTitle").value.trim();
       const cat = document.getElementById("upCat").value;
@@ -759,18 +801,43 @@
         return showToast(L.fileTooBig(settings.maxSizeMB));
       }
 
-      const newItem = { id: Date.now(), title, cat, price, desc, seller: currentUser.username, boosted: false };
-      items.unshift(newItem);
-      localStorage.setItem("pdm_items", JSON.stringify(items));
-      applySettings();
-      renderMarket();
-      showToast(L.uploadOk);
-      switchTab("market", document.querySelector(".tab"));
-    }
+      const newItem = {
+        title,
+        cat,
+        price,
+        desc,
+        seller: currentUser.username,
+        boosted: false,
+        createdAt: Date.now()
+      };
 
-    function buyItem(id) {
+      if (db) {
+        try {
+          await addDoc(collection(db, "items"), newItem);
+        } catch (err) {
+          console.warn("Firestore write failed, saving locally:", err);
+          items.unshift({ ...newItem, id: String(Date.now()) });
+          localStorage.setItem("pdm_items", JSON.stringify(items));
+        }
+      } else {
+        items.unshift({ ...newItem, id: String(Date.now()) });
+        localStorage.setItem("pdm_items", JSON.stringify(items));
+      }
+
+      document.getElementById("upTitle").value = "";
+      document.getElementById("upPrice").value = "";
+      document.getElementById("upDesc").value = "";
+      document.getElementById("splitPreview").innerText = "";
+
+      applySettings();
+      window.renderMarket();
+      showToast(L.uploadOk);
+      window.switchTab("market", document.getElementById("tabMarket"));
+    };
+
+    window.buyItem = function (id) {
       const L = t();
-      const item = items.find(i => i.id === id);
+      const item = items.find(i => String(i.id) === String(id));
       if (!item) return;
       if (BACKEND_URL) {
         Pi.createPayment({
@@ -786,7 +853,7 @@
       } else {
         showToast(L.demoBuy(item.title, item.price));
       }
-    }
+    };
 
     function renderPromos() {
       const L = t();
@@ -799,38 +866,59 @@
       `).join("");
     }
 
-    function createBoost() {
+    window.createBoost = async function () {
       const L = t();
       const title = document.getElementById("promoTitle").value.trim();
       const url = document.getElementById("promoUrl").value.trim();
       if (!title || !url) return showToast(L.fillPromo);
-      promos.unshift({ title, url, owner: currentUser.username });
-      localStorage.setItem("pdm_promos", JSON.stringify(promos));
+
+      const newPromo = {
+        title,
+        url,
+        owner: currentUser.username,
+        createdAt: Date.now()
+      };
+
+      if (db) {
+        try {
+          await addDoc(collection(db, "promos"), newPromo);
+        } catch (err) {
+          console.warn("Firestore promo write failed, saving locally:", err);
+          promos.unshift(newPromo);
+          localStorage.setItem("pdm_promos", JSON.stringify(promos));
+        }
+      } else {
+        promos.unshift(newPromo);
+        localStorage.setItem("pdm_promos", JSON.stringify(promos));
+      }
+
+      document.getElementById("promoTitle").value = "";
+      document.getElementById("promoUrl").value = "";
       renderPromos();
       showToast(L.promoLive(settings.boostFee));
-    }
+    };
 
-    function generateAICopy() {
+    window.generateAICopy = function () {
       const L = t();
       const topic = document.getElementById("aiTopic").value.trim();
       if (!topic) return showToast(L.fillAiTopic);
       const out = document.getElementById("aiOutput");
       out.style.display = "block";
       out.innerHTML = `<b>${L.aiReadyTitle}</b><br><br>${L.aiReadyBody(topic, settings.brandName)}`;
-    }
+    };
 
     // Admin Modal
-    function openAdminModal() {
+    window.openAdminModal = function () {
       document.getElementById("adminModal").classList.add("active");
       document.getElementById("adminLoginBox").style.display = "block";
       document.getElementById("adminPanelBox").style.display = "none";
       document.getElementById("adminPinInput").value = "";
-    }
-    function closeAdminModal() {
+    };
+    window.closeAdminModal = function () {
       document.getElementById("adminModal").classList.remove("active");
       document.getElementById("adminPinInput").value = "";
-    }
-    function verifyAdmin() {
+    };
+    window.verifyAdmin = function () {
       const L = t();
       if (document.getElementById("adminPinInput").value === ADMIN_PIN) {
         document.getElementById("adminLoginBox").style.display = "none";
@@ -843,18 +931,70 @@
       } else {
         showToast(L.wrongPin);
       }
-    }
-    function saveAdminSettings() {
+    };
+    window.saveAdminSettings = async function () {
       const L = t();
       settings.brandName = document.getElementById("cfgBrand").value || settings.brandName;
       settings.commission = parseFloat(document.getElementById("cfgComm").value) || 15;
       settings.maxSizeMB = parseFloat(document.getElementById("cfgMaxSize").value) || 10;
       settings.freeLimit = parseInt(document.getElementById("cfgLimit").value, 10) || 3;
       settings.boostFee = parseFloat(document.getElementById("cfgBoostFee").value) || 5;
+
       localStorage.setItem("pdm_settings", JSON.stringify(settings));
+      if (db) {
+        try {
+          await setDoc(doc(db, "config", "settings"), settings);
+        } catch (err) {
+          console.warn("Firestore settings write failed:", err);
+        }
+      }
+
       applySettings();
-      closeAdminModal();
+      window.closeAdminModal();
       showToast(L.settingsSaved);
+    };
+
+    // Real-time Firestore Listeners
+    if (db) {
+      try {
+        // 1. Sync Marketplace Items
+        const itemsQuery = query(collection(db, "items"), orderBy("createdAt", "desc"));
+        onSnapshot(itemsQuery, (snapshot) => {
+          if (!snapshot.empty) {
+            items = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+            localStorage.setItem("pdm_items", JSON.stringify(items));
+            applySettings();
+            window.renderMarket();
+          }
+        }, (err) => {
+          console.warn("Firestore items listener error:", err);
+        });
+
+        // 2. Sync Promotions
+        const promosQuery = query(collection(db, "promos"), orderBy("createdAt", "desc"));
+        onSnapshot(promosQuery, (snapshot) => {
+          if (!snapshot.empty) {
+            promos = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+            localStorage.setItem("pdm_promos", JSON.stringify(promos));
+            renderPromos();
+          }
+        }, (err) => {
+          console.warn("Firestore promos listener error:", err);
+        });
+
+        // 3. Sync Admin Settings
+        onSnapshot(doc(db, "config", "settings"), (docSnap) => {
+          if (docSnap.exists()) {
+            settings = { ...settings, ...docSnap.data() };
+            localStorage.setItem("pdm_settings", JSON.stringify(settings));
+            applySettings();
+          }
+        }, (err) => {
+          console.warn("Firestore settings listener error:", err);
+        });
+      } catch (e) {
+        console.warn("Error setting up Firestore listeners:", e);
+      }
     }
 
     applyLanguage();
