@@ -216,7 +216,6 @@
       background: var(--pink); border: 1.5px solid #000; box-shadow: 2px 2px 0 #000;
       padding: 4px 10px; border-radius: 4px; font-size: 15px; font-weight: 700; color: var(--ink);
     }
-    .price-tag { font-size: 16px; font-weight: 700; color: var(--ink); }
     .seller-chip { font-size: 12px; font-weight: 600; color: var(--muted); }
 
     /* Cards & Forms */
@@ -238,7 +237,6 @@
       transition: box-shadow 0.12s;
     }
     input:focus, select:focus, textarea:focus { box-shadow: var(--shadow-sm); background: #fffdf5; }
-    input[type="file"] { padding: 9px; cursor: pointer; }
     .meta { font-size: 12px; color: var(--muted); font-weight: 500; }
 
     .free-quota-box {
@@ -538,7 +536,7 @@
             <input type="number" id="newCouponPct" min="1" max="90" placeholder="e.g., 15" />
           </div>
         </div>
-        <button class="btn btn-purple" style="margin-top:14px;" onclick="addGlobalCoupon()">Save Coupon Code</button>
+        <button class="btn btn-purple" id="btnSaveCoupon" style="margin-top:14px;" onclick="addGlobalCoupon()">Save Coupon Code</button>
         <div id="globalCouponList" style="margin-top:14px; display:flex; flex-wrap:wrap; gap:8px;"></div>
       </div>
     </div>
@@ -609,7 +607,7 @@
   <!-- Product Preview Modal -->
   <div id="previewModal" class="modal-bg" onclick="if(event.target===this) closePreviewModal()">
     <div class="modal">
-      <button class="modal-close" onclick="closePreviewModal()">×</button>
+      <button class="modal-close" aria-label="Close modal" onclick="closePreviewModal()">×</button>
       <img id="pvCover" class="modal-cover" alt="Cover" style="display:none;" />
       <div id="pvCoverFallback" class="cover-placeholder" style="aspect-ratio:16/9; border-bottom: var(--border);">
         <span style="font-size:40px;">📄</span>
@@ -662,7 +660,7 @@
           </div>
           <div style="display:flex; gap:8px;">
             <input type="text" id="pvReviewInput" placeholder="Write a short review about this product..." />
-            <button class="btn" type="button" onclick="submitReview()">Post</button>
+            <button class="btn" id="btnPostReview" type="button" onclick="submitReview()">Post</button>
           </div>
           <div id="pvReviewList" style="margin-top:10px;"></div>
         </div>
@@ -707,7 +705,7 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- Firebase (Firestore) + Pi SDK Logic (Untouched) -->
+  <!-- Firebase (Firestore) + Pi SDK Logic -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
@@ -743,6 +741,30 @@
     }
 
     try { Pi.init({ version: "2.0", sandbox: PI_SANDBOX_MODE }); } catch (e) {}
+
+    // Security & sanitization helpers
+    const esc = (str = "") => String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+
+    const isSafeUrl = (url = "") => {
+      try {
+        const parsed = new URL(url.trim());
+        return parsed.protocol === "https:" || parsed.protocol === "http:";
+      } catch {
+        return false;
+      }
+    };
+
+    const calcDiscountedPrice = (basePrice, discountPct) => {
+      const base = Number(basePrice) || 0;
+      const pct = Math.min(90, Math.max(0, Number(discountPct) || 0));
+      if (pct <= 0) return Number(base.toFixed(2));
+      return Number(Math.max(0.01, base * (1 - pct / 100)).toFixed(2));
+    };
 
     let currentLang = localStorage.getItem("pdm_lang") || "en";
     let currentUser = { username: "Guest_Pioneer", isLoggedIn: false };
@@ -792,6 +814,13 @@
       const statEl = document.getElementById("statMyQuota");
       const bannerEl = document.getElementById("quotaBannerText");
       const resetEl = document.getElementById("quotaResetText");
+      const isFreeLbl = document.getElementById("lblIsFreeText");
+
+      if (isFreeLbl) {
+        isFreeLbl.innerText = currentLang === "hi"
+          ? `फ्री फ़ाइल के रूप में मार्क करें (${maxL}/माह कोटा में गिना जाएगा)`
+          : `Mark as Free File (Counts in ${maxL}/mo quota)`;
+      }
 
       if (isAdminLoggedIn) {
         if (statEl) {
@@ -950,7 +979,8 @@
         payOk: "Payment verified! Your download is unlocked.",
         payCancel: "Payment cancelled.",
         payErr: "Payment verification error.",
-        fillAll: "Please fill title, file size (MB), description, and paste a valid download URL.",
+        fillAll: "Please fill title, file size (MB), description, and paste a valid http/https download URL.",
+        invalidUrl: "Please enter a valid URL starting with https:// or http://",
         sizeLimitErr: (m) => `File size cannot exceed ${m} MB!`,
         quotaLimitErr: (l) => `Monthly limit reached! You have already used ${l} free uploads/downloads this month.`,
         wrongPin: "Invalid Admin PIN!",
@@ -991,7 +1021,8 @@
         payOk: "पेमेंट वेरीफाई हुआ! डाउनलोड अनलॉक हो गया।",
         payCancel: "पेमेंट रद्द किया गया।",
         payErr: "पेमेंट वेरिफिकेशन में त्रुटि आई।",
-        fillAll: "कृपया टाइटल, फ़ाइल साइज़ (MB), विवरण भरें और सही डाउनलोड URL पेस्ट करें।",
+        fillAll: "कृपया टाइटल, फ़ाइल साइज़ (MB), विवरण भरें और सही http/https डाउनलोड URL पेस्ट करें।",
+        invalidUrl: "कृपया https:// या http:// से शुरू होने वाला सही URL डालें।",
         sizeLimitErr: (m) => `फ़ाइल साइज़ ${m} MB से ज़्यादा नहीं हो सकता!`,
         quotaLimitErr: (l) => `इस महीने की सीमा पूरी हो गई! आप ${l} फ्री अपलोड/डाउनलोड उपयोग कर चुके हैं।`,
         wrongPin: "गलत एडमिन PIN!",
@@ -1039,7 +1070,7 @@
             : "👑 Admin Free file (Unlimited size & quota)";
         } else {
           document.getElementById("splitPreview").innerText = currentLang === "hi"
-            ? `फ्री फ़ाइल (अधिकतम ${getMaxFreeSizeMB()} MB, 3/माह कोटा लागू)`
+            ? `फ्री फ़ाइल (अधिकतम ${getMaxFreeSizeMB()} MB, ${getMaxFreeLimit()}/माह कोटा लागू)`
             : `Free file (Max ${getMaxFreeSizeMB()} MB, counts toward monthly quota)`;
         }
       } else {
@@ -1058,6 +1089,13 @@
     splashVideo.addEventListener("ended", window.closeSplash);
     splashVideo.addEventListener("error", window.closeSplash);
     setTimeout(window.closeSplash, 8000);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        window.closePreviewModal();
+        window.closeAdminModal();
+      }
+    });
 
     function applySettings() {
       const L = t();
@@ -1155,8 +1193,11 @@
       const couponCode = document.getElementById("upCoupon").value.trim().toUpperCase();
       const discountPct = Math.min(90, Math.max(0, parseInt(document.getElementById("upDiscount").value, 10) || 0));
 
-      if (!title || isNaN(fileSizeMB) || fileSizeMB <= 0 || !desc || !fileUrl || (!isFree && (!price || price <= 0))) {
+      if (!title || isNaN(fileSizeMB) || fileSizeMB <= 0 || !desc || !isSafeUrl(fileUrl) || (!isFree && (!price || price <= 0))) {
         return showToast(L.fillAll, true);
+      }
+      if (coverUrl && !isSafeUrl(coverUrl)) {
+        return showToast(L.invalidUrl, true);
       }
 
       if (!isAdminLoggedIn) {
@@ -1203,7 +1244,13 @@
           createdAt: Date.now()
         };
 
-        await addDoc(collection(db, "items"), newItem);
+        if (db) {
+          await addDoc(collection(db, "items"), newItem);
+        } else {
+          items.unshift({ id: "local_" + Date.now(), ...newItem });
+          window.renderMarket();
+          renderEarnings();
+        }
 
         if (isFree && !isAdminLoggedIn) {
           await incrementUserFreeCount(currentUser.username);
@@ -1252,8 +1299,8 @@
       if (filtered.length === 0) {
         grid.innerHTML = `
           <div class="empty-state">
-            <h3>${L.emptyTitle}</h3>
-            <p class="meta">${L.emptySub}</p>
+            <h3>${esc(L.emptyTitle)}</h3>
+            <p class="meta">${esc(L.emptySub)}</p>
             <button class="btn" style="margin-top:16px;" onclick="switchTab('upload', document.getElementById('tabUpload'))">📤 Publish Product</button>
           </div>`;
         return;
@@ -1262,27 +1309,28 @@
       grid.innerHTML = filtered.map(i => {
         const isFreeItem = i.isFree || Number(i.price) === 0 || i.cat === "Free";
         const rStats = getItemRatingStats(i.id);
+        const safeCover = i.coverUrl && isSafeUrl(i.coverUrl) ? esc(i.coverUrl) : "";
         return `
-        <div class="product-card" onclick="openPreview('${i.id}')">
+        <div class="product-card" onclick="openPreview('${esc(i.id)}')">
           <div class="cover-wrap">
-            ${i.coverUrl
-              ? `<img src="${i.coverUrl}" alt="${i.title}" loading="lazy" />`
-              : `<div class="cover-placeholder"><span style="font-size:36px;">📄</span><span>${i.cat}</span></div>`}
+            ${safeCover
+              ? `<img src="${safeCover}" alt="${esc(i.title)}" loading="lazy" />`
+              : `<div class="cover-placeholder"><span style="font-size:36px;">📄</span><span>${esc(i.cat)}</span></div>`}
             <div class="badge-float">
-              <span class="badge">${i.cat}</span>
+              <span class="badge">${esc(i.cat)}</span>
               ${isFreeItem ? `<span class="badge badge-free">FREE</span>` : ""}
-              ${i.couponCode ? `<span class="badge badge-coupon">🎟️ ${i.discountPct}% OFF</span>` : ""}
+              ${i.couponCode ? `<span class="badge badge-coupon">🎟️ ${esc(i.discountPct)}% OFF</span>` : ""}
               ${i.boosted ? `<span class="badge badge-boost">⭐ Featured</span>` : ""}
             </div>
           </div>
           <div class="card-body">
-            <div class="card-title">${i.title}</div>
-            <div class="card-desc">${i.desc}</div>
+            <div class="card-title">${esc(i.title)}</div>
+            <div class="card-desc">${esc(i.desc)}</div>
             <div class="card-rating">${rStats.count > 0 ? `★ ${rStats.avg.toFixed(1)} (${rStats.count})` : "☆ New"}</div>
           </div>
           <div class="card-footer">
-            <span class="seller-chip">@${i.seller || "Creator"}${formatFileSizeMB(i) ? ` • ${formatFileSizeMB(i)}` : ""}</span>
-            <span class="price-pill">${isFreeItem ? "FREE" : `${i.price} Pi`}</span>
+            <span class="seller-chip">@${esc(i.seller || "Creator")}${formatFileSizeMB(i) ? ` • ${esc(formatFileSizeMB(i))}` : ""}</span>
+            <span class="price-pill">${isFreeItem ? "FREE" : `${esc(i.price)} Pi`}</span>
           </div>
         </div>`;
       }).join("");
@@ -1300,7 +1348,7 @@
 
       const pvCover = document.getElementById("pvCover");
       const pvFallback = document.getElementById("pvCoverFallback");
-      if (item.coverUrl) {
+      if (item.coverUrl && isSafeUrl(item.coverUrl)) {
         pvCover.src = item.coverUrl;
         pvCover.style.display = "block";
         pvFallback.style.display = "none";
@@ -1341,13 +1389,13 @@
       couponBox.style.display = "none";
 
       const unlocked = JSON.parse(localStorage.getItem("pdm_unlocked") || "[]");
-      if (unlocked.includes(item.id) && item.fileUrl) {
+      if (unlocked.includes(item.id) && item.fileUrl && isSafeUrl(item.fileUrl)) {
         dlBtn.href = item.fileUrl;
         dlBtn.style.display = "inline-flex";
       } else if (isFreeItem) {
         freeBtn.innerText = isAdminLoggedIn
           ? "Unlock Free Download (Admin Unlimited)"
-          : "Unlock Free Download (Uses 1/3 Monthly Quota)";
+          : `Unlock Free Download (Uses 1/${getMaxFreeLimit()} Monthly Quota)`;
         freeBtn.style.display = "inline-flex";
         freeBtn.onclick = () => unlockFreeDownload(item);
       } else {
@@ -1389,7 +1437,7 @@
         activeDiscountPct = pct;
         activeCouponCode = code;
         const base = Number(activePreviewItem.price) || 0;
-        const finalPrice = Math.max(0.01, base * (1 - pct / 100));
+        const finalPrice = calcDiscountedPrice(base, pct);
         document.getElementById("pvOriginalPrice").innerText = `${base.toFixed(2)} Pi`;
         document.getElementById("pvOriginalPrice").style.display = "inline";
         document.getElementById("pvPrice").innerText = `${finalPrice.toFixed(2)} Pi`;
@@ -1414,7 +1462,7 @@
       document.getElementById("pvBuyBtn").style.display = "none";
       document.getElementById("pvDemoUnlockBtn").style.display = "none";
       document.getElementById("pvCouponBox").style.display = "none";
-      if (item.fileUrl) {
+      if (item.fileUrl && isSafeUrl(item.fileUrl)) {
         const dlBtn = document.getElementById("pvDownloadBtn");
         dlBtn.href = item.fileUrl;
         dlBtn.style.display = "inline-flex";
@@ -1441,10 +1489,10 @@
       container.innerHTML = list.map(r => `
         <div class="review-item">
           <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-            <b>@${r.user || "Pioneer"}</b>
-            <span style="color:#000; font-weight:700;">${"★".repeat(Number(r.rating) || 5)}</span>
+            <b>@${esc(r.user || "Pioneer")}</b>
+            <span style="color:#000; font-weight:700;">${"★".repeat(Math.min(5, Math.max(1, Number(r.rating) || 5)))}</span>
           </div>
-          <p style="color:#1f2937;">${r.comment}</p>
+          <p style="color:#1f2937;">${esc(r.comment)}</p>
         </div>
       `).join("");
     }
@@ -1453,6 +1501,9 @@
       if (!activePreviewItem) return;
       const comment = document.getElementById("pvReviewInput").value.trim();
       if (!comment) return showToast("Please write a short review.", true);
+
+      const btn = document.getElementById("btnPostReview");
+      btn.disabled = true;
 
       const newReview = {
         itemId: activePreviewItem.id,
@@ -1474,6 +1525,8 @@
         showToast("Thank you for your review!");
       } catch (err) {
         showToast("Could not post review.", true);
+      } finally {
+        btn.disabled = false;
       }
     };
 
@@ -1504,7 +1557,7 @@
         }
 
         document.getElementById("pvFreeUnlockBtn").style.display = "none";
-        if (item.fileUrl) {
+        if (item.fileUrl && isSafeUrl(item.fileUrl)) {
           const dlBtn = document.getElementById("pvDownloadBtn");
           dlBtn.href = item.fileUrl;
           dlBtn.style.display = "inline-flex";
@@ -1520,9 +1573,7 @@
       const L = t();
       if (!window.Pi) return showToast("Please open in Pi Browser to pay with Pi.", true);
 
-      const finalAmount = activeDiscountPct > 0
-        ? Number((Number(item.price) * (1 - activeDiscountPct / 100)).toFixed(2))
-        : Number(item.price);
+      const finalAmount = calcDiscountedPrice(item.price, activeDiscountPct);
 
       Pi.createPayment({
         amount: finalAmount,
@@ -1567,7 +1618,7 @@
             document.getElementById("pvBuyBtn").style.display = "none";
             document.getElementById("pvDemoUnlockBtn").style.display = "none";
             document.getElementById("pvCouponBox").style.display = "none";
-            if (item.fileUrl) {
+            if (item.fileUrl && isSafeUrl(item.fileUrl)) {
               const dlBtn = document.getElementById("pvDownloadBtn");
               dlBtn.href = item.fileUrl;
               dlBtn.style.display = "inline-flex";
@@ -1587,18 +1638,24 @@
       const pct = Math.min(90, Math.max(1, parseInt(document.getElementById("newCouponPct").value, 10) || 0));
       if (!code || !pct) return showToast("Enter coupon code and discount %.", true);
 
-      const exists = globalCoupons.findIndex(c => c.code === code);
-      if (exists >= 0) globalCoupons[exists].pct = pct;
-      else globalCoupons.push({ code, pct, createdBy: currentUser.username });
+      const btn = document.getElementById("btnSaveCoupon");
+      btn.disabled = true;
+      try {
+        const exists = globalCoupons.findIndex(c => c.code === code);
+        if (exists >= 0) globalCoupons[exists].pct = pct;
+        else globalCoupons.push({ code, pct, createdBy: currentUser.username });
 
-      localStorage.setItem("pdm_coupons", JSON.stringify(globalCoupons));
-      if (db) {
-        await setDoc(doc(db, "config", "coupons"), { list: globalCoupons });
+        localStorage.setItem("pdm_coupons", JSON.stringify(globalCoupons));
+        if (db) {
+          await setDoc(doc(db, "config", "coupons"), { list: globalCoupons });
+        }
+        document.getElementById("newCouponCode").value = "";
+        document.getElementById("newCouponPct").value = "";
+        renderGlobalCoupons();
+        showToast(`Coupon ${code} (${pct}% OFF) saved!`);
+      } finally {
+        btn.disabled = false;
       }
-      document.getElementById("newCouponCode").value = "";
-      document.getElementById("newCouponPct").value = "";
-      renderGlobalCoupons();
-      showToast(`Coupon ${code} (${pct}% OFF) saved!`);
     };
 
     function renderGlobalCoupons() {
@@ -1608,7 +1665,7 @@
         box.innerHTML = `<span class="meta">No store-wide coupons created yet.</span>`;
         return;
       }
-      box.innerHTML = globalCoupons.map(c => `<span class="coupon-chip">🎟️ ${c.code} — ${c.pct}% OFF</span>`).join("");
+      box.innerHTML = globalCoupons.map(c => `<span class="coupon-chip">🎟️ ${esc(c.code)} — ${esc(c.pct)}% OFF</span>`).join("");
     }
 
     function renderEarnings() {
@@ -1635,7 +1692,7 @@
 
       const tbody = document.getElementById("earningsTableBody");
       if (myProducts.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="meta" style="text-align:center; padding:24px;">No products uploaded by @${currentUser.username} yet.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="meta" style="text-align:center; padding:24px;">No products uploaded by @${esc(currentUser.username)} yet.</td></tr>`;
         return;
       }
 
@@ -1646,9 +1703,9 @@
         const rStats = getItemRatingStats(p.id);
         return `
           <tr>
-            <td><b>${p.title}</b></td>
-            <td>${p.isFree || Number(p.price) === 0 ? "FREE" : `${p.price} Pi`}</td>
-            <td>${p.couponCode ? `${p.couponCode} (${p.discountPct}%)` : "-"}</td>
+            <td><b>${esc(p.title)}</b></td>
+            <td>${p.isFree || Number(p.price) === 0 ? "FREE" : `${esc(p.price)} Pi`}</td>
+            <td>${p.couponCode ? `${esc(p.couponCode)} (${esc(p.discountPct)}%)` : "-"}</td>
             <td>${pOrders.length}</td>
             <td>${rStats.count > 0 ? `${rStats.avg.toFixed(1)}★ (${rStats.count})` : "-"}</td>
             <td>${pGross.toFixed(2)} Pi</td>
@@ -1663,25 +1720,37 @@
         el.innerHTML = `<div class="empty-state"><p class="meta">No active promotions yet.</p></div>`;
         return;
       }
-      el.innerHTML = promos.map(p => `
+      el.innerHTML = promos.map(p => {
+        const safeUrl = isSafeUrl(p.url) ? esc(p.url) : "#";
+        return `
         <div class="card" style="display:flex; flex-direction:column; gap:8px;">
-          <h4>🚀 ${p.title}</h4>
-          <p class="meta">By @${p.owner || "Admin"}</p>
-          <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="text-decoration:none; margin-top:auto;">Visit Link →</a>
-        </div>
-      `).join("");
+          <h4>🚀 ${esc(p.title)}</h4>
+          <p class="meta">By @${esc(p.owner || "Admin")}</p>
+          <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="text-decoration:none; margin-top:auto;">Visit Link →</a>
+        </div>`;
+      }).join("");
     }
 
     window.createBoost = async () => {
       const title = document.getElementById("promoTitle").value.trim();
       const url = document.getElementById("promoUrl").value.trim();
-      if (!title || !url) return showToast("Enter both title and URL.", true);
-      if (db) {
-        await addDoc(collection(db, "promos"), { title, url, owner: currentUser.username, createdAt: Date.now() });
+      if (!title || !isSafeUrl(url)) return showToast(t().invalidUrl, true);
+
+      const btn = document.getElementById("btnBoost");
+      btn.disabled = true;
+      try {
+        if (db) {
+          await addDoc(collection(db, "promos"), { title, url, owner: currentUser.username, createdAt: Date.now() });
+        } else {
+          promos.unshift({ title, url, owner: currentUser.username, createdAt: Date.now() });
+          renderPromos();
+        }
+        document.getElementById("promoTitle").value = "";
+        document.getElementById("promoUrl").value = "";
+        showToast("Promotion is now live!");
+      } finally {
+        btn.disabled = false;
       }
-      document.getElementById("promoTitle").value = "";
-      document.getElementById("promoUrl").value = "";
-      showToast("Promotion is now live!");
     };
 
     window.generateAICopy = () => {
@@ -1689,7 +1758,7 @@
       if (!topic) return showToast("Enter a product name!", true);
       const out = document.getElementById("aiOutput");
       out.style.display = "block";
-      out.innerHTML = `<b>🚀 Ready Sales Copy:</b><br><br>🔥 Upgrade your skills with <b>${topic}</b>! Available now on <b>${settings.brandName}</b> with secure Pi checkout and instant file download. Grab your copy today!`;
+      out.innerHTML = `<b>🚀 Ready Sales Copy:</b><br><br>🔥 Upgrade your skills with <b>${esc(topic)}</b>! Available now on <b>${esc(settings.brandName)}</b> with secure Pi checkout and instant file download. Grab your copy today!`;
     };
 
     window.openAdminModal = () => {
