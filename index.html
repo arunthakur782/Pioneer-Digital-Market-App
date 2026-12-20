@@ -510,6 +510,7 @@
           <input type="number" id="cfgBoostFee" min="1" />
           <div style="display:flex; gap:8px; margin-top:16px;">
             <button class="btn" id="btnAdmSave" onclick="saveAdminSettings()">Save Settings</button>
+            <button class="btn btn-outline" id="btnAdmLogout" onclick="logoutAdmin()">Logout Admin</button>
             <button class="btn btn-outline" id="btnAdmClose2" onclick="closeAdminModal()">Close</button>
           </div>
         </div>
@@ -558,6 +559,7 @@
 
     let currentLang = localStorage.getItem("pdm_lang") || "en";
     let currentUser = { username: "Guest_Pioneer", isLoggedIn: false };
+    let isAdminLoggedIn = localStorage.getItem("pdm_is_admin") === "true";
 
     let settings = JSON.parse(localStorage.getItem("pdm_settings")) || {
       brandName: "Pioneer Digital Market",
@@ -595,18 +597,46 @@
       const maxL = getMaxFreeLimit();
       const used = userQuota.monthlyFreeCount || 0;
       const statEl = document.getElementById("statMyQuota");
+      const bannerEl = document.getElementById("quotaBannerText");
+      const resetEl = document.getElementById("quotaResetText");
+
+      if (isAdminLoggedIn) {
+        if (statEl) {
+          statEl.innerText = currentLang === "hi" ? "अनलिमिटेड" : "Unlimited";
+          statEl.style.color = "var(--accent)";
+        }
+        if (bannerEl) {
+          bannerEl.innerHTML = currentLang === "hi"
+            ? "👑 <b>एडमिन मोड:</b> अनलिमिटेड प्रोडक्ट अपलोड और फ़ाइल साइज़ (कोई लिमिट नहीं)"
+            : "👑 <b>Admin Mode:</b> Unlimited uploads &amp; file size (no limits)";
+        }
+        if (resetEl) {
+          resetEl.innerText = currentLang === "hi" ? "सभी लिमिट हटा दी गई हैं" : "All limits bypassed";
+        }
+        return;
+      }
+
       if (statEl) {
         statEl.innerText = `${used} / ${maxL}`;
         statEl.style.color = used >= maxL ? "var(--danger)" : "var(--success)";
       }
-      const fCount = document.getElementById("formQuotaCount");
-      const fMax = document.getElementById("formQuotaMax");
-      if (fCount) fCount.innerText = used;
-      if (fMax) fMax.innerText = maxL;
+      if (bannerEl) {
+        bannerEl.innerHTML = currentLang === "hi"
+          ? `इस महीने उपयोग किए गए फ्री अपलोड/डाउनलोड: <b><span id="formQuotaCount">${used}</span> / <span id="formQuotaMax">${maxL}</span></b>`
+          : `Monthly Free Uploads/Downloads used: <b><span id="formQuotaCount">${used}</span> / <span id="formQuotaMax">${maxL}</span></b>`;
+      }
+      if (resetEl) {
+        resetEl.innerText = currentLang === "hi" ? "हर महीने ऑटोमैटिक रीसेट होता है" : "Resets automatically every month";
+      }
     }
 
     // Load user quota from Firestore & reset to 0 on a new month
     async function loadAndResetUserQuota(username) {
+      if (isAdminLoggedIn) {
+        updateQuotaUI();
+        return userQuota;
+      }
+
       const currentMonth = getCurrentMonthKey();
       const localKey = `pdm_quota_${username}`;
 
@@ -661,6 +691,8 @@
 
     // Increment monthlyFreeCount by 1 on every free upload or free download
     async function incrementUserFreeCount(username) {
+      if (isAdminLoggedIn) return userQuota;
+
       const currentMonth = getCurrentMonthKey();
       await loadAndResetUserQuota(username);
       const nextCount = (Number(userQuota.monthlyFreeCount) || 0) + 1;
@@ -804,9 +836,15 @@
       if (isFree) {
         priceInput.value = "0";
         priceInput.disabled = true;
-        document.getElementById("splitPreview").innerText = currentLang === "hi"
-          ? `फ्री फ़ाइल (अधिकतम ${getMaxFreeSizeMB()} MB, 3/माह कोटा लागू)`
-          : `Free file (Max ${getMaxFreeSizeMB()} MB, counts toward monthly quota)`;
+        if (isAdminLoggedIn) {
+          document.getElementById("splitPreview").innerText = currentLang === "hi"
+            ? "👑 एडमिन फ्री फ़ाइल (अनलिमिटेड साइज़ व कोटा)"
+            : "👑 Admin Free file (Unlimited size & quota)";
+        } else {
+          document.getElementById("splitPreview").innerText = currentLang === "hi"
+            ? `फ्री फ़ाइल (अधिकतम ${getMaxFreeSizeMB()} MB, 3/माह कोटा लागू)`
+            : `Free file (Max ${getMaxFreeSizeMB()} MB, counts toward monthly quota)`;
+        }
       } else {
         priceInput.disabled = false;
         if (priceInput.value === "0") priceInput.value = "";
@@ -831,7 +869,9 @@
       document.getElementById("statComm").innerText = settings.commission + "%";
       document.getElementById("statLimit").innerText = settings.freeLimit + "/mo";
       document.getElementById("statItems").innerText = items.length;
-      document.getElementById("upSubtext").innerHTML = L.upSubtext(settings.commission, getMaxFreeSizeMB());
+      document.getElementById("upSubtext").innerHTML = isAdminLoggedIn
+        ? (currentLang === "hi" ? "👑 एडमिन के लिए सभी लिमिट अनलिमिटेड हैं।" : "👑 All upload &amp; file size limits are unlimited for Admin.")
+        : L.upSubtext(settings.commission, getMaxFreeSizeMB());
       document.getElementById("boostFeeLabel").innerText = settings.boostFee + " Pi";
       updateQuotaUI();
     }
@@ -902,7 +942,7 @@
       document.getElementById("splitPreview").innerText = p > 0 ? t().splitText(get, comm, settings.commission) : "";
     };
 
-    // Publish Product with File Size (15 MB) & Monthly 3 Free Quota Check
+    // Publish Product with File Size (15 MB) & Monthly 3 Free Quota Check (Bypassed for Admin)
     window.uploadItem = async () => {
       const L = t();
       const title = document.getElementById("upTitle").value.trim();
@@ -918,18 +958,20 @@
         return showToast(L.fillAll, true);
       }
 
-      const maxAllowedMB = getMaxFreeSizeMB();
-      const maxFreeUploads = getMaxFreeLimit();
+      if (!isAdminLoggedIn) {
+        const maxAllowedMB = getMaxFreeSizeMB();
+        const maxFreeUploads = getMaxFreeLimit();
 
-      // Check 1: Block if file size > 15 MB
-      if (fileSizeMB > maxAllowedMB) {
-        return showToast(L.sizeLimitErr(maxAllowedMB), true);
-      }
+        // Check 1: Block if file size > 15 MB
+        if (fileSizeMB > maxAllowedMB) {
+          return showToast(L.sizeLimitErr(maxAllowedMB), true);
+        }
 
-      // Check 2: Sync monthly quota from Firestore & block if >= 3 free uploads/downloads used
-      await loadAndResetUserQuota(currentUser.username);
-      if (isFree && userQuota.monthlyFreeCount >= maxFreeUploads) {
-        return showToast(L.quotaLimitErr(maxFreeUploads), true);
+        // Check 2: Sync monthly quota from Firestore & block if >= 3 free uploads/downloads used
+        await loadAndResetUserQuota(currentUser.username);
+        if (isFree && userQuota.monthlyFreeCount >= maxFreeUploads) {
+          return showToast(L.quotaLimitErr(maxFreeUploads), true);
+        }
       }
 
       const btn = document.getElementById("btnUpload");
@@ -962,8 +1004,8 @@
 
         await addDoc(collection(db, "items"), newItem);
 
-        // Increase monthlyFreeCount if Free upload
-        if (isFree) {
+        // Increase monthlyFreeCount if Free upload (Regular users only)
+        if (isFree && !isAdminLoggedIn) {
           await incrementUserFreeCount(currentUser.username);
         }
 
@@ -1068,7 +1110,9 @@
       document.getElementById("pvTitle").innerText = item.title;
       document.getElementById("pvSeller").innerText = "@" + (item.seller || "Creator");
       document.getElementById("pvDesc").innerText = item.desc;
-      document.getElementById("pvCheckoutLabel").innerText = isFreeItem ? "Free Download (Monthly Quota)" : "One-Click Pi Checkout";
+      document.getElementById("pvCheckoutLabel").innerText = isFreeItem
+        ? (isAdminLoggedIn ? "Admin Free Download (Unlimited)" : "Free Download (Monthly Quota)")
+        : "One-Click Pi Checkout";
       document.getElementById("pvPrice").innerText = isFreeItem ? "FREE" : `${item.price} Pi`;
 
       const buyBtn = document.getElementById("pvBuyBtn");
@@ -1084,6 +1128,9 @@
         dlBtn.href = item.fileUrl;
         dlBtn.style.display = "inline-flex";
       } else if (isFreeItem) {
+        freeBtn.innerText = isAdminLoggedIn
+          ? "Unlock Free Download (Admin Unlimited)"
+          : "Unlock Free Download (Uses 1/3 Monthly Quota)";
         freeBtn.style.display = "inline-flex";
         freeBtn.onclick = () => unlockFreeDownload(item);
       } else {
@@ -1100,20 +1147,24 @@
 
     async function unlockFreeDownload(item) {
       const L = t();
-      const maxAllowedMB = getMaxFreeSizeMB();
-      const maxFreeLimit = getMaxFreeLimit();
+      if (!isAdminLoggedIn) {
+        const maxAllowedMB = getMaxFreeSizeMB();
+        const maxFreeLimit = getMaxFreeLimit();
 
-      if (item.fileSizeMB && Number(item.fileSizeMB) > maxAllowedMB) {
-        return showToast(L.sizeLimitErr(maxAllowedMB), true);
-      }
+        if (item.fileSizeMB && Number(item.fileSizeMB) > maxAllowedMB) {
+          return showToast(L.sizeLimitErr(maxAllowedMB), true);
+        }
 
-      await loadAndResetUserQuota(currentUser.username);
-      if (userQuota.monthlyFreeCount >= maxFreeLimit) {
-        return showToast(L.quotaLimitErr(maxFreeLimit), true);
+        await loadAndResetUserQuota(currentUser.username);
+        if (userQuota.monthlyFreeCount >= maxFreeLimit) {
+          return showToast(L.quotaLimitErr(maxFreeLimit), true);
+        }
       }
 
       try {
-        await incrementUserFreeCount(currentUser.username);
+        if (!isAdminLoggedIn) {
+          await incrementUserFreeCount(currentUser.username);
+        }
         const unlocked = JSON.parse(localStorage.getItem("pdm_unlocked") || "[]");
         if (!unlocked.includes(item.id)) {
           unlocked.push(item.id);
@@ -1263,12 +1314,30 @@
     // Admin Modal (Render Backend Verification)
     window.openAdminModal = () => {
       document.getElementById("adminModal").classList.add("active");
-      document.getElementById("adminLoginBox").style.display = "block";
-      document.getElementById("adminPanelBox").style.display = "none";
-      document.getElementById("adminPinInput").value = "";
+      if (isAdminLoggedIn) {
+        document.getElementById("adminLoginBox").style.display = "none";
+        document.getElementById("adminPanelBox").style.display = "block";
+        document.getElementById("cfgBrand").value = settings.brandName;
+        document.getElementById("cfgComm").value = settings.commission;
+        document.getElementById("cfgMaxSize").value = settings.maxSizeMB;
+        document.getElementById("cfgLimit").value = settings.freeLimit;
+        document.getElementById("cfgBoostFee").value = settings.boostFee;
+      } else {
+        document.getElementById("adminLoginBox").style.display = "block";
+        document.getElementById("adminPanelBox").style.display = "none";
+        document.getElementById("adminPinInput").value = "";
+      }
     };
     window.closeAdminModal = () => {
       document.getElementById("adminModal").classList.remove("active");
+    };
+    window.logoutAdmin = () => {
+      isAdminLoggedIn = false;
+      localStorage.removeItem("pdm_is_admin");
+      applySettings();
+      loadAndResetUserQuota(currentUser.username);
+      closeAdminModal();
+      showToast("Admin mode disabled.");
     };
     window.verifyAdmin = async () => {
       const pin = document.getElementById("adminPinInput").value;
@@ -1280,6 +1349,9 @@
         });
         const data = await res.json();
         if (res.ok && data.success) {
+          isAdminLoggedIn = true;
+          localStorage.setItem("pdm_is_admin", "true");
+          applySettings();
           document.getElementById("adminLoginBox").style.display = "none";
           document.getElementById("adminPanelBox").style.display = "block";
           document.getElementById("cfgBrand").value = settings.brandName;
@@ -1287,6 +1359,7 @@
           document.getElementById("cfgMaxSize").value = settings.maxSizeMB;
           document.getElementById("cfgLimit").value = settings.freeLimit;
           document.getElementById("cfgBoostFee").value = settings.boostFee;
+          showToast("Admin mode active: Unlimited uploads & size enabled!");
         } else {
           showToast(t().wrongPin, true);
         }
