@@ -5,253 +5,334 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pioneer Digital Market</title>
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #070b14;
-      --surface: #0f1629;
-      --card: #131c33;
-      --accent: #f5a623;
-      --accent-hover: #fbbf24;
-      --accent2: #7c3aed;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #1e293b;
-      --success: #10b981;
-      --danger: #ef4444;
+      --bg: #f4f4f0;
+      --surface: #ffffff;
+      --card: #ffffff;
+      --ink: #000000;
+      --muted: #4b5563;
+      --pink: #ff90e8;
+      --pink-hover: #ff70e0;
+      --yellow: #ffc900;
+      --green: #23a094;
+      --mint: #86efac;
+      --purple: #90a8ed;
+      --danger: #dc341e;
+      --border: 2px solid #000000;
+      --shadow-sm: 3px 3px 0px #000000;
+      --shadow: 5px 5px 0px #000000;
+      --shadow-lg: 8px 8px 0px #000000;
+      --radius: 6px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 80px; line-height: 1.5; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 80px;
+      line-height: 1.5;
+    }
 
     /* Splash Video Screen */
     #splashScreen {
-      position: fixed; inset: 0; background: var(--bg); z-index: 9999;
+      position: fixed; inset: 0; background: #000000; z-index: 9999;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       transition: opacity 0.5s ease, visibility 0.5s ease;
     }
     #splashScreen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
-    #splashVideo { width: 100%; max-width: 720px; max-height: 85vh; object-fit: contain; border-radius: 12px; }
+    #splashVideo { width: 100%; max-width: 720px; max-height: 85vh; object-fit: contain; border: 3px solid var(--pink); border-radius: 8px; }
     #skipSplashBtn {
       position: absolute; bottom: 28px; right: 24px;
-      background: rgba(15, 22, 41, 0.9); color: var(--accent); border: 1px solid var(--accent);
-      padding: 8px 18px; border-radius: 20px; font-size: 13px; font-weight: 700; cursor: pointer;
+      background: var(--pink); color: var(--ink); border: var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 10px 20px; border-radius: 4px; font-size: 14px; font-weight: 700; cursor: pointer;
     }
+    #skipSplashBtn:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow); }
 
     /* Header */
     header {
-      background: rgba(15, 22, 41, 0.92); backdrop-filter: blur(12px);
-      padding: 12px 20px; display: flex; justify-content: space-between; align-items: center;
-      gap: 12px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50;
+      background: var(--surface);
+      padding: 14px 24px; display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; border-bottom: var(--border); position: sticky; top: 0; z-index: 50;
     }
     .brand { display: flex; align-items: center; gap: 12px; min-width: 0; cursor: pointer; }
     .logo-3d {
-      width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px;
-      background: linear-gradient(145deg, #ffd166, #d97706);
-      box-shadow: 0 4px 0 #92400e, 0 8px 18px rgba(245, 166, 35, 0.35);
+      width: 44px; height: 44px; flex-shrink: 0; border-radius: 4px;
+      background: var(--pink);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
       display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 17px; color: #1e1b4b;
+      font-weight: 700; font-size: 16px; color: var(--ink); letter-spacing: -0.5px;
     }
-    .brand-text h1 { font-size: 16px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .brand-text p { font-size: 11px; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .brand-text h1 { font-size: 18px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.3px; }
+    .brand-text p { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 
-    /* Buttons */
+    /* Gumroad Buttons */
     .btn {
-      background: var(--accent); color: #0f172a; border: none; padding: 9px 16px;
-      border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 13px;
-      transition: transform 0.15s, background 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      background: var(--pink); color: var(--ink); border: var(--border);
+      padding: 10px 18px; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
-    .btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-    .btn-purple { background: var(--accent2); color: #fff; }
-    .btn-purple:hover { background: #6d28d9; }
-    .btn-success { background: var(--success); color: #052e16; }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-    .btn-outline:hover { border-color: var(--accent); color: var(--accent); background: rgba(245,166,35,0.06); }
+    .btn:hover { background: var(--pink-hover); transform: translate(-2px, -2px); box-shadow: var(--shadow); }
+    .btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #000; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: var(--shadow-sm); }
+
+    .btn-dark { background: var(--ink); color: #fff; }
+    .btn-dark:hover { background: #1f2937; color: var(--pink); }
+    .btn-purple { background: var(--purple); color: var(--ink); }
+    .btn-purple:hover { background: #7b96ea; }
+    .btn-success { background: var(--yellow); color: var(--ink); }
+    .btn-success:hover { background: #e6b500; }
+    .btn-outline { background: var(--surface); border: var(--border); color: var(--ink); }
+    .btn-outline:hover { background: var(--yellow); color: var(--ink); }
+
     .lang-btn {
-      background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      padding: 8px 12px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 12px;
+      background: var(--surface); color: var(--ink); border: var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 9px 14px; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 12px;
+      transition: transform 0.12s, box-shadow 0.12s;
     }
+    .lang-btn:hover { background: var(--yellow); transform: translate(-1px, -1px); }
+
+    /* Hero Banner (Gumroad Style) */
+    .hero {
+      background: var(--yellow);
+      border-bottom: var(--border);
+      padding: 36px 20px;
+      text-align: center;
+    }
+    .hero-inner { max-width: 820px; margin: 0 auto; }
+    .hero-pill {
+      display: inline-block; background: var(--surface); border: var(--border);
+      box-shadow: var(--shadow-sm); padding: 4px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .hero h2 {
+      font-size: clamp(28px, 5vw, 46px); font-weight: 700; line-height: 1.08;
+      letter-spacing: -1px; color: var(--ink); margin-bottom: 12px;
+    }
+    .hero p {
+      font-size: 16px; font-weight: 500; color: #1f2937; max-width: 600px; margin: 0 auto 20px;
+    }
+    .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 
     /* Layout & Navigation */
-    .container { max-width: 1080px; margin: 0 auto; padding: 18px; }
-    .sync-status { font-size: 11px; color: var(--muted); text-align: right; margin-bottom: 10px; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 20px; }
+    .sync-status {
+      display: inline-block; font-size: 11px; font-weight: 700; color: var(--ink);
+      background: var(--surface); border: var(--border); padding: 4px 10px;
+      border-radius: 999px; margin-bottom: 14px;
+    }
 
     .tabs {
-      display: flex; gap: 8px; overflow-x: auto; margin-bottom: 20px; padding-bottom: 6px;
-      border-bottom: 1px solid var(--border);
+      display: flex; gap: 10px; overflow-x: auto; margin-bottom: 22px; padding: 4px 2px 10px;
     }
     .tab {
-      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
-      padding: 10px 16px; border-radius: 10px; cursor: pointer; white-space: nowrap;
-      font-size: 13px; font-weight: 600; transition: 0.2s;
+      background: var(--surface); color: var(--ink); border: var(--border);
+      padding: 10px 16px; border-radius: 4px; cursor: pointer; white-space: nowrap;
+      font-size: 13px; font-weight: 700; transition: 0.15s; box-shadow: var(--shadow-sm);
     }
-    .tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .tab:hover { background: var(--mint); transform: translate(-1px, -1px); }
+    .tab.active { background: var(--ink); color: #ffffff; transform: translate(1px, 1px); box-shadow: 1px 1px 0 #000; }
     .section { display: none; }
     .section.active { display: block; }
 
-    /* Stats Bar */
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    /* Stats Bar (Gumroad Dashboard Tiles) */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 22px; }
     .stat-box {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px 16px; display: flex; flex-direction: column; gap: 4px;
+      background: var(--surface); border: var(--border); border-radius: var(--radius);
+      padding: 16px; display: flex; flex-direction: column; gap: 4px; box-shadow: var(--shadow-sm);
     }
-    .stat-box h3 { color: var(--accent); font-size: 20px; font-weight: 800; }
-    .stat-box p { font-size: 12px; color: var(--muted); }
+    .stat-box:nth-child(4n+1) { background: #fff; }
+    .stat-box:nth-child(4n+2) { background: #fef08a; }
+    .stat-box:nth-child(4n+3) { background: #fbcfe8; }
+    .stat-box:nth-child(4n+4) { background: #bbf7d0; }
+    .stat-box h3 { color: var(--ink); font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+    .stat-box p { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
 
     /* Search & Filter */
-    .search-bar { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-    .search-bar input { flex: 1; min-width: 200px; }
-    .search-bar select { width: auto; min-width: 160px; }
+    .search-bar { display: flex; gap: 12px; margin-bottom: 22px; flex-wrap: wrap; }
+    .search-bar input { flex: 1; min-width: 220px; box-shadow: var(--shadow-sm); }
+    .search-bar select { width: auto; min-width: 180px; box-shadow: var(--shadow-sm); font-weight: 600; cursor: pointer; }
 
-    /* Gumroad / Cosmofeed Style Product Grid */
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+    /* Gumroad Product Grid */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 22px; }
     .product-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      overflow: hidden; display: flex; flex-direction: column; transition: transform 0.2s, border-color 0.2s;
+      background: var(--card); border: var(--border); border-radius: var(--radius);
+      overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
       cursor: pointer;
     }
-    .product-card:hover { transform: translateY(-4px); border-color: rgba(245, 166, 35, 0.5); }
+    .product-card:hover { transform: translate(-3px, -3px); box-shadow: var(--shadow-lg); }
     .cover-wrap {
-      width: 100%; aspect-ratio: 16 / 10; background: #0a0f1f;
+      width: 100%; aspect-ratio: 16 / 10; background: #e5e7eb;
+      border-bottom: var(--border);
       position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
     }
     .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .cover-placeholder {
-      width: 100%; height: 100%; background: linear-gradient(135deg, #1e1b4b, #0f172a);
+      width: 100%; height: 100%; background: var(--purple);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      color: var(--muted); font-size: 12px; gap: 6px;
+      color: var(--ink); font-size: 13px; font-weight: 700; gap: 6px;
     }
     .badge-float {
       position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; flex-wrap: wrap;
     }
     .badge {
-      padding: 4px 9px; border-radius: 6px; font-size: 11px; font-weight: 700;
-      background: rgba(15, 23, 42, 0.85); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.12);
-      backdrop-filter: blur(6px);
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: var(--surface); color: var(--ink); border: 1.5px solid #000;
+      box-shadow: 2px 2px 0 #000;
     }
-    .badge-boost { background: var(--accent); color: #0f172a; border-color: var(--accent); }
-    .badge-free { background: var(--success); color: #052e16; border-color: var(--success); }
-    .card-body { padding: 14px 16px; display: flex; flex-direction: column; flex: 1; gap: 8px; }
-    .card-title { font-size: 16px; font-weight: 700; color: #fff; line-height: 1.3; }
+    .badge-boost { background: var(--yellow); color: var(--ink); }
+    .badge-free { background: var(--mint); color: var(--ink); }
+    .badge-coupon { background: var(--pink); color: var(--ink); }
+
+    .card-body { padding: 16px; display: flex; flex-direction: column; flex: 1; gap: 8px; }
+    .card-title { font-size: 18px; font-weight: 700; color: var(--ink); line-height: 1.25; }
     .card-desc {
       font-size: 13px; color: var(--muted); display: -webkit-box;
       -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
-    .card-rating { font-size: 12px; color: var(--accent); font-weight: 600; }
+    .card-rating { font-size: 13px; color: var(--ink); font-weight: 700; }
     .card-footer {
-      margin-top: auto; padding: 12px 16px; border-top: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center; background: rgba(7, 11, 20, 0.35);
+      margin-top: auto; padding: 12px 16px; border-top: var(--border);
+      display: flex; justify-content: space-between; align-items: center; background: #fafaf7;
     }
-    .price-tag { font-size: 17px; font-weight: 800; color: var(--success); }
-    .seller-chip { font-size: 12px; color: var(--muted); }
+    .price-pill {
+      background: var(--pink); border: 1.5px solid #000; box-shadow: 2px 2px 0 #000;
+      padding: 4px 10px; border-radius: 4px; font-size: 15px; font-weight: 700; color: var(--ink);
+    }
+    .price-tag { font-size: 16px; font-weight: 700; color: var(--ink); }
+    .seller-chip { font-size: 12px; font-weight: 600; color: var(--muted); }
 
     /* Cards & Forms */
     .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 20px; margin-bottom: 16px;
+      background: var(--card); border: var(--border); box-shadow: var(--shadow);
+      border-radius: var(--radius); padding: 24px; margin-bottom: 20px;
     }
+    .card h3 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
     .info-list {
-      margin: 12px 0 0 18px; display: flex; flex-direction: column; gap: 8px;
-      color: #e2e8f0; font-size: 14px;
+      margin: 14px 0 0 20px; display: flex; flex-direction: column; gap: 10px;
+      color: var(--ink); font-size: 14px;
     }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
-    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 12px 0 6px; }
+    label { display: block; font-size: 13px; font-weight: 700; color: var(--ink); margin: 14px 0 6px; }
     input, select, textarea {
-      width: 100%; background: var(--bg); border: 1px solid var(--border);
-      color: var(--text); padding: 11px 12px; border-radius: 10px; font-size: 13px; outline: none;
+      width: 100%; background: var(--surface); border: var(--border);
+      color: var(--ink); padding: 11px 13px; border-radius: 4px; font-size: 14px; outline: none;
+      transition: box-shadow 0.12s;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    input:focus, select:focus, textarea:focus { box-shadow: var(--shadow-sm); background: #fffdf5; }
     input[type="file"] { padding: 9px; cursor: pointer; }
-    .meta { font-size: 12px; color: var(--muted); }
+    .meta { font-size: 12px; color: var(--muted); font-weight: 500; }
 
     .free-quota-box {
-      background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35);
-      border-radius: 10px; padding: 10px 14px; margin-top: 12px; font-size: 12px; color: #d1fae5;
+      background: var(--mint); border: var(--border); box-shadow: var(--shadow-sm);
+      border-radius: 4px; padding: 12px 14px; margin-top: 14px; font-size: 13px; color: var(--ink);
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      font-weight: 600;
     }
     .checkbox-row {
-      display: flex; align-items: center; gap: 10px; background: var(--bg);
-      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-top: 6px; cursor: pointer;
+      display: flex; align-items: center; gap: 10px; background: var(--surface);
+      border: var(--border); border-radius: 4px; padding: 10px 12px; margin-top: 6px; cursor: pointer;
+      font-weight: 600; font-size: 13px;
     }
-    .checkbox-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+    .checkbox-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: #000; cursor: pointer; }
 
     /* Coupon Row */
     .coupon-row { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
-    .coupon-row input { flex: 1; text-transform: uppercase; }
+    .coupon-row input { flex: 1; text-transform: uppercase; font-weight: 700; }
     .coupon-chip {
-      display: inline-flex; align-items: center; gap: 6px; background: rgba(124, 58, 237, 0.18);
-      border: 1px solid rgba(124, 58, 237, 0.45); color: #ddd6fe; padding: 4px 10px;
-      border-radius: 8px; font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px; background: var(--pink);
+      border: var(--border); box-shadow: 2px 2px 0 #000; color: var(--ink); padding: 5px 12px;
+      border-radius: 999px; font-size: 12px; font-weight: 700;
     }
 
     /* Progress Bar */
     .progress-wrap {
-      display: none; margin-top: 14px; background: var(--bg); border: 1px solid var(--border);
-      border-radius: 10px; overflow: hidden; height: 22px; position: relative;
+      display: none; margin-top: 14px; background: var(--surface); border: var(--border);
+      border-radius: 4px; overflow: hidden; height: 26px; position: relative;
     }
-    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent2), var(--accent)); transition: width 0.2s; }
+    .progress-bar { height: 100%; width: 0%; background: var(--yellow); transition: width 0.2s; border-right: var(--border); }
     .progress-text {
       position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      font-size: 11px; font-weight: 700; color: #fff; text-shadow: 0 1px 2px #000;
+      font-size: 12px; font-weight: 700; color: var(--ink);
     }
 
     /* Empty State */
     .empty-state {
-      grid-column: 1 / -1; text-align: center; padding: 48px 20px;
-      background: var(--surface); border: 1px dashed var(--border); border-radius: 16px;
+      grid-column: 1 / -1; text-align: center; padding: 52px 20px;
+      background: var(--surface); border: 2px dashed #000; border-radius: var(--radius);
     }
-    .empty-state h3 { margin-bottom: 6px; color: #fff; }
+    .empty-state h3 { margin-bottom: 6px; color: var(--ink); font-size: 20px; }
 
     /* Table for Earnings */
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
-    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; border: var(--border); }
+    th, td { text-align: left; padding: 12px 12px; border-bottom: 1.5px solid #000; border-right: 1px solid #e5e7eb; }
+    th { background: var(--yellow); color: var(--ink); font-weight: 700; font-size: 12px; text-transform: uppercase; }
+    tr:nth-child(even) td { background: #fafaf7; }
 
     /* Modal (Product Preview & Checkout / Admin) */
     .modal-bg {
-      display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85);
-      backdrop-filter: blur(6px); z-index: 100; align-items: center; justify-content: center; padding: 16px;
+      display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
+      z-index: 100; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-bg.active { display: flex; }
     .modal {
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      width: 100%; max-width: 580px; max-height: 92vh; overflow-y: auto; position: relative;
+      background: var(--card); border: 3px solid #000; box-shadow: 10px 10px 0 #000;
+      border-radius: var(--radius); width: 100%; max-width: 600px; max-height: 92vh; overflow-y: auto; position: relative;
     }
-    .modal-pad { padding: 20px; }
-    .modal-cover { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #0a0f1f; display: block; }
+    .modal-pad { padding: 24px; }
+    .modal-cover { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #e5e7eb; border-bottom: var(--border); display: block; }
     .modal-close {
-      position: absolute; top: 12px; right: 12px; background: rgba(15, 23, 42, 0.85);
-      color: #fff; border: 1px solid rgba(255,255,255,0.2); width: 34px; height: 34px;
-      border-radius: 50%; cursor: pointer; font-weight: 700; font-size: 16px; z-index: 2;
+      position: absolute; top: 12px; right: 12px; background: var(--surface);
+      color: var(--ink); border: var(--border); box-shadow: 2px 2px 0 #000; width: 36px; height: 36px;
+      border-radius: 4px; cursor: pointer; font-weight: 700; font-size: 18px; z-index: 2;
     }
+    .modal-close:hover { background: var(--pink); }
+
     .checkout-box {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
-      padding: 16px; margin-top: 16px; display: flex; flex-direction: column; gap: 10px;
+      background: #fafaf7; border: var(--border); box-shadow: var(--shadow-sm); border-radius: var(--radius);
+      padding: 18px; margin-top: 18px; display: flex; flex-direction: column; gap: 12px;
     }
 
     /* Reviews Box */
     .reviews-box {
-      margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border);
+      margin-top: 20px; padding-top: 18px; border-top: var(--border);
     }
-    .star-picker { display: flex; gap: 6px; margin: 6px 0 10px; }
+    .star-picker { display: flex; gap: 6px; margin: 8px 0 12px; }
     .star-btn {
-      background: var(--bg); border: 1px solid var(--border); color: var(--muted);
-      padding: 5px 10px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 700;
+      background: var(--surface); border: var(--border); color: var(--ink);
+      padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 700;
     }
-    .star-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(245, 166, 35, 0.14); }
+    .star-btn.active { background: var(--yellow); box-shadow: 2px 2px 0 #000; }
     .review-item {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 12px; margin-top: 8px; font-size: 13px;
+      background: var(--surface); border: var(--border); border-radius: 4px;
+      padding: 12px 14px; margin-top: 10px; font-size: 13px; box-shadow: 2px 2px 0 #000;
     }
 
     /* Toast */
     .toast {
-      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
-      background: var(--success); color: #052e16; padding: 11px 20px;
-      border-radius: 10px; font-weight: 700; font-size: 13px; display: none; z-index: 300;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: var(--mint); color: var(--ink); border: var(--border);
+      padding: 12px 22px; border-radius: 4px; font-weight: 700; font-size: 14px; display: none; z-index: 300;
+      box-shadow: var(--shadow);
     }
   </style>
 </head>
@@ -278,15 +359,30 @@
     </div>
   </header>
 
+  <!-- Gumroad-Style Hero Section -->
+  <section class="hero">
+    <div class="hero-inner">
+      <span class="hero-pill">⚡ Powered by Pi Network</span>
+      <h2>Go from zero to selling digital goods.</h2>
+      <p>Discover PDFs, code, templates, and tools — or publish your own and keep 85% of every sale with instant Pi checkout.</p>
+      <div class="hero-actions">
+        <button class="btn" onclick="switchTab('upload', document.getElementById('tabUpload'))">📤 Start Selling</button>
+        <button class="btn btn-outline" onclick="switchTab('market', document.getElementById('tabMarket')); document.getElementById('searchInput').focus();">🛒 Explore Market</button>
+      </div>
+    </div>
+  </section>
+
   <div class="container">
-    <div class="sync-status" id="syncStatus">Connecting to Firebase...</div>
+    <div style="text-align:right;">
+      <div class="sync-status" id="syncStatus">Connecting to Firebase...</div>
+    </div>
 
     <!-- Global Stats -->
     <div class="stats">
       <div class="stat-box"><h3 id="statItems">0</h3><p id="lblStatItems">Live Products</p></div>
       <div class="stat-box"><h3 id="statComm">15%</h3><p id="lblStatComm">Platform Fee</p></div>
       <div class="stat-box"><h3 id="statLimit">3/mo</h3><p id="lblStatLimit">Free Uploads/Downloads</p></div>
-      <div class="stat-box"><h3 id="statMyQuota" style="color:var(--success);">0 / 3</h3><p id="lblStatMyQuota">Used This Month</p></div>
+      <div class="stat-box"><h3 id="statMyQuota">0 / 3</h3><p id="lblStatMyQuota">Used This Month</p></div>
     </div>
 
     <!-- Navigation Tabs -->
@@ -317,7 +413,7 @@
       <div id="marketGrid" class="grid"></div>
     </div>
 
-    <!-- 2. Publish Product (Spark Plan Free: URL links + 15 MB & 3/mo Free Rule + Coupon) -->
+    <!-- 2. Publish Product -->
     <div id="upload" class="section">
       <div class="card">
         <h3 id="upHeading">Publish a Digital Product</h3>
@@ -325,7 +421,7 @@
 
         <div class="free-quota-box">
           <span id="quotaBannerText">Monthly Free Uploads/Downloads used: <b><span id="formQuotaCount">0</span> / <span id="formQuotaMax">3</span></b></span>
-          <span class="meta" id="quotaResetText" style="color:#a7f3d0;">Resets automatically every month</span>
+          <span class="meta" id="quotaResetText" style="color:#000;">Resets automatically every month</span>
         </div>
 
         <div class="form-grid">
@@ -363,7 +459,7 @@
           <div>
             <label id="lblUpPrice">Price (in Pi) *</label>
             <input type="number" id="upPrice" min="0" step="0.1" placeholder="e.g., 2.5 (0 for Free)" oninput="calcSplit()" />
-            <p class="meta" id="splitPreview" style="margin-top:4px; color:var(--accent);"></p>
+            <p class="meta" id="splitPreview" style="margin-top:6px; color:#000; font-weight:700;"></p>
           </div>
           <div>
             <label id="lblUpCover">Cover Image URL (Direct JPG/PNG/WebP Link)</label>
@@ -393,7 +489,7 @@
           <div class="progress-text" id="uploadProgressText">0%</div>
         </div>
 
-        <button class="btn" id="btnUpload" style="margin-top:16px; width:100%; padding:12px;" onclick="uploadItem()">Publish Live</button>
+        <button class="btn" id="btnUpload" style="margin-top:18px; width:100%; padding:14px; font-size:15px;" onclick="uploadItem()">Publish Live →</button>
       </div>
     </div>
 
@@ -401,9 +497,9 @@
     <div id="earnings" class="section">
       <div class="stats">
         <div class="stat-box"><h3 id="earnGross">0 Pi</h3><p id="lblEarnGross">Gross Sales</p></div>
-        <div class="stat-box"><h3 id="earnNet" style="color:var(--success);">0 Pi</h3><p id="lblEarnNet">Net Earnings</p></div>
+        <div class="stat-box"><h3 id="earnNet">0 Pi</h3><p id="lblEarnNet">Net Earnings</p></div>
         <div class="stat-box"><h3 id="earnOrders">0</h3><p id="lblEarnOrders">Total Orders</p></div>
-        <div class="stat-box"><h3 id="earnFee" style="color:var(--muted);">0 Pi</h3><p id="lblEarnFee">Platform Fee</p></div>
+        <div class="stat-box"><h3 id="earnFee">0 Pi</h3><p id="lblEarnFee">Platform Fee</p></div>
         <div class="stat-box"><h3 id="earnAvg">0 Pi</h3><p id="lblEarnAvg">Avg. Order Value</p></div>
         <div class="stat-box"><h3 id="earnRating">0.0 ★</h3><p id="lblEarnRating">Avg. Rating</p></div>
       </div>
@@ -442,8 +538,8 @@
             <input type="number" id="newCouponPct" min="1" max="90" placeholder="e.g., 15" />
           </div>
         </div>
-        <button class="btn btn-purple" style="margin-top:12px;" onclick="addGlobalCoupon()">Save Coupon Code</button>
-        <div id="globalCouponList" style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px;"></div>
+        <button class="btn btn-purple" style="margin-top:14px;" onclick="addGlobalCoupon()">Save Coupon Code</button>
+        <div id="globalCouponList" style="margin-top:14px; display:flex; flex-wrap:wrap; gap:8px;"></div>
       </div>
     </div>
 
@@ -462,7 +558,7 @@
             <input type="url" id="promoUrl" placeholder="https://..." />
           </div>
         </div>
-        <button class="btn btn-purple" id="btnBoost" style="margin-top:14px; width:100%;" onclick="createBoost()">Boost Promotion</button>
+        <button class="btn btn-purple" id="btnBoost" style="margin-top:16px; width:100%;" onclick="createBoost()">Boost Promotion</button>
       </div>
       <div id="promoList" class="grid"></div>
     </div>
@@ -474,8 +570,8 @@
         <p class="meta" id="aiSubtext">Create high-converting promo copy for your digital product.</p>
         <label id="lblAiTopic">Product Name</label>
         <input type="text" id="aiTopic" placeholder="e.g., Freelancing Blueprint PDF" />
-        <button class="btn" id="btnAiGen" style="margin-top:12px;" onclick="generateAICopy()">Generate Copy</button>
-        <div id="aiOutput" class="card" style="margin-top:14px; display:none; background:var(--bg);"></div>
+        <button class="btn" id="btnAiGen" style="margin-top:14px;" onclick="generateAICopy()">Generate Copy</button>
+        <div id="aiOutput" class="card" style="margin-top:16px; display:none; background:var(--yellow);"></div>
       </div>
     </div>
 
@@ -483,7 +579,7 @@
     <div id="about" class="section">
       <div class="card">
         <h3 id="aboutHeading">About Us</h3>
-        <p id="aboutIntro" style="margin-top:10px; font-size:14px; color:#e2e8f0;">
+        <p id="aboutIntro" style="margin-top:10px; font-size:15px; color:var(--ink);">
           Welcome to Pioneer Digital Market! Your one-stop destination for smart digital marketing blueprints and professional services.
         </p>
         <ul class="info-list" id="aboutList">
@@ -498,7 +594,7 @@
     <div id="privacy" class="section">
       <div class="card">
         <h3 id="privacyHeading">Privacy Policy</h3>
-        <p id="privacyIntro" style="margin-top:10px; font-size:14px; color:#e2e8f0;">
+        <p id="privacyIntro" style="margin-top:10px; font-size:15px; color:var(--ink);">
           We respect your privacy and are committed to protecting your data.
         </p>
         <ul class="info-list" id="privacyList">
@@ -510,32 +606,32 @@
     </div>
   </div>
 
-  <!-- Product Preview, Coupon, Secure Download / Demo Unlock & Reviews Modal -->
+  <!-- Product Preview Modal -->
   <div id="previewModal" class="modal-bg" onclick="if(event.target===this) closePreviewModal()">
     <div class="modal">
       <button class="modal-close" onclick="closePreviewModal()">×</button>
       <img id="pvCover" class="modal-cover" alt="Cover" style="display:none;" />
-      <div id="pvCoverFallback" class="cover-placeholder" style="aspect-ratio:16/9;">
-        <span style="font-size:36px;">📄</span>
+      <div id="pvCoverFallback" class="cover-placeholder" style="aspect-ratio:16/9; border-bottom: var(--border);">
+        <span style="font-size:40px;">📄</span>
         <span>Digital Product</span>
       </div>
       <div class="modal-pad">
-        <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px; flex-wrap:wrap;">
+        <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px; flex-wrap:wrap;">
           <span class="badge" id="pvCat">Category</span>
           <span class="badge badge-boost" id="pvBoost" style="display:none;">⭐ Featured</span>
           <span class="badge badge-free" id="pvFreeBadge" style="display:none;">FREE</span>
-          <span class="meta" id="pvFileMeta"></span>
+          <span class="meta" id="pvFileMeta" style="font-weight:700;"></span>
         </div>
-        <h2 id="pvTitle" style="font-size:22px; margin-bottom:6px;"></h2>
-        <p class="meta" style="margin-bottom:14px;">Creator: <b id="pvSeller" style="color:var(--text);"></b> • <span id="pvAvgRating" style="color:var(--accent);">No ratings yet</span></p>
-        <p id="pvDesc" style="font-size:14px; color:#e2e8f0; white-space:pre-wrap;"></p>
+        <h2 id="pvTitle" style="font-size:24px; font-weight:700; margin-bottom:6px;"></h2>
+        <p class="meta" style="margin-bottom:14px;">Creator: <b id="pvSeller" style="color:var(--ink);"></b> • <span id="pvAvgRating" style="color:var(--ink); font-weight:700;">No ratings yet</span></p>
+        <p id="pvDesc" style="font-size:14px; color:var(--ink); white-space:pre-wrap;"></p>
 
         <div class="checkout-box">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span class="meta" id="pvCheckoutLabel">One-Click Pi Checkout</span>
+            <span class="meta" id="pvCheckoutLabel" style="font-weight:700; color:var(--ink);">One-Click Pi Checkout</span>
             <div style="text-align:right;">
               <span class="meta" id="pvOriginalPrice" style="text-decoration:line-through; margin-right:6px; display:none;"></span>
-              <span class="price-tag" id="pvPrice" style="font-size:22px;"></span>
+              <span class="price-pill" id="pvPrice" style="font-size:18px;"></span>
             </div>
           </div>
 
@@ -545,7 +641,7 @@
               <input type="text" id="pvCouponInput" placeholder="Enter Coupon Code (optional)" />
               <button class="btn btn-outline" type="button" onclick="applyCoupon()">Apply</button>
             </div>
-            <p class="meta" id="pvCouponMsg" style="margin-top:4px;"></p>
+            <p class="meta" id="pvCouponMsg" style="margin-top:6px; font-weight:700;"></p>
           </div>
 
           <button class="btn btn-success" id="pvBuyBtn" style="width:100%; padding:13px; font-size:15px;">Buy &amp; Unlock Instant Download</button>
@@ -556,7 +652,7 @@
 
         <!-- Customer Ratings & Reviews Section -->
         <div class="reviews-box">
-          <h4 id="pvReviewsTitle">⭐ Customer Ratings &amp; Reviews</h4>
+          <h4 id="pvReviewsTitle" style="font-weight:700;">⭐ Customer Ratings &amp; Reviews</h4>
           <div class="star-picker" id="starPicker">
             <button type="button" class="star-btn active" onclick="selectStar(5)">5★</button>
             <button type="button" class="star-btn" onclick="selectStar(4)">4★</button>
@@ -579,7 +675,7 @@
     <div class="modal" style="max-width:440px;">
       <div class="modal-pad">
         <div id="adminLoginBox">
-          <h3 id="admLoginTitle">🔒 Admin Login</h3>
+          <h3 id="admLoginTitle" style="font-weight:700;">🔒 Admin Login</h3>
           <label id="lblAdmPin">Enter Admin PIN</label>
           <input type="password" id="adminPinInput" autocomplete="new-password" placeholder="••••••••" />
           <div style="display:flex; gap:8px; margin-top:16px;">
@@ -588,7 +684,7 @@
           </div>
         </div>
         <div id="adminPanelBox" style="display:none;">
-          <h3 id="admPanelTitle">⚙️ Admin Control Panel</h3>
+          <h3 id="admPanelTitle" style="font-weight:700;">⚙️ Admin Control Panel</h3>
           <label id="lblCfgBrand">Brand Name</label>
           <input type="text" id="cfgBrand" />
           <label id="lblCfgComm">Commission (%)</label>
@@ -599,7 +695,7 @@
           <input type="number" id="cfgLimit" min="1" max="100" />
           <label id="lblCfgBoostFee">Promotion Boost Fee (Pi)</label>
           <input type="number" id="cfgBoostFee" min="1" />
-          <div style="display:flex; gap:8px; margin-top:16px;">
+          <div style="display:flex; gap:8px; margin-top:16px; flex-wrap:wrap;">
             <button class="btn" id="btnAdmSave" onclick="saveAdminSettings()">Save Settings</button>
             <button class="btn btn-outline" id="btnAdmLogout" onclick="logoutAdmin()">Logout Admin</button>
             <button class="btn btn-outline" id="btnAdmClose2" onclick="closeAdminModal()">Close</button>
@@ -611,7 +707,7 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- Firebase (Firestore) + Pi SDK Logic -->
+  <!-- Firebase (Firestore) + Pi SDK Logic (Untouched) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
@@ -660,7 +756,6 @@
       boostFee: 5
     };
 
-    // Monthly Free Quota state (synced with Firestore users/{username})
     let userQuota = {
       monthlyFreeCount: 0,
       lastResetMonth: getCurrentMonthKey()
@@ -672,7 +767,6 @@
     let reviews = [];
     let globalCoupons = JSON.parse(localStorage.getItem("pdm_coupons")) || [];
 
-    // Active preview modal state
     let activePreviewItem = null;
     let activeDiscountPct = 0;
     let activeCouponCode = "";
@@ -702,7 +796,7 @@
       if (isAdminLoggedIn) {
         if (statEl) {
           statEl.innerText = currentLang === "hi" ? "अनलिमिटेड" : "Unlimited";
-          statEl.style.color = "var(--accent)";
+          statEl.style.color = "#000";
         }
         if (bannerEl) {
           bannerEl.innerHTML = currentLang === "hi"
@@ -717,7 +811,7 @@
 
       if (statEl) {
         statEl.innerText = `${used} / ${maxL}`;
-        statEl.style.color = used >= maxL ? "var(--danger)" : "var(--success)";
+        statEl.style.color = used >= maxL ? "var(--danger)" : "#000";
       }
       if (bannerEl) {
         bannerEl.innerHTML = currentLang === "hi"
@@ -729,7 +823,6 @@
       }
     }
 
-    // Load user quota from Firestore & reset to 0 on a new month
     async function loadAndResetUserQuota(username) {
       if (isAdminLoggedIn) {
         updateQuotaUI();
@@ -788,7 +881,6 @@
       return userQuota;
     }
 
-    // Increment monthlyFreeCount by 1 on every free upload or free download
     async function incrementUserFreeCount(username) {
       if (isAdminLoggedIn) return userQuota;
 
@@ -911,8 +1003,8 @@
     function showToast(msg, isError = false) {
       const el = document.getElementById("toast");
       el.innerText = msg;
-      el.style.background = isError ? "var(--danger)" : "var(--success)";
-      el.style.color = isError ? "#fff" : "#052e16";
+      el.style.background = isError ? "var(--danger)" : "var(--mint)";
+      el.style.color = isError ? "#fff" : "#000";
       el.style.display = "block";
       setTimeout(() => el.style.display = "none", 3600);
     }
@@ -926,7 +1018,6 @@
       return "";
     }
 
-    // Free Category & Checkbox Sync
     window.handleCategoryChange = () => {
       const cat = document.getElementById("upCat").value;
       const isFreeBox = document.getElementById("upIsFree");
@@ -958,7 +1049,6 @@
       }
     };
 
-    // Splash
     const splashScreen = document.getElementById("splashScreen");
     const splashVideo = document.getElementById("splashVideo");
     window.closeSplash = () => {
@@ -1052,7 +1142,6 @@
       document.getElementById("splitPreview").innerText = p > 0 ? t().splitText(get, comm, settings.commission) : "";
     };
 
-    // Publish Product with File Size (15 MB), Monthly 3 Free Quota Check (Bypassed for Admin), & Coupon
     window.uploadItem = async () => {
       const L = t();
       const title = document.getElementById("upTitle").value.trim();
@@ -1074,12 +1163,10 @@
         const maxAllowedMB = getMaxFreeSizeMB();
         const maxFreeUploads = getMaxFreeLimit();
 
-        // Check 1: Block if file size > 15 MB
         if (fileSizeMB > maxAllowedMB) {
           return showToast(L.sizeLimitErr(maxAllowedMB), true);
         }
 
-        // Check 2: Sync monthly quota from Firestore & block if >= 3 free uploads/downloads used
         await loadAndResetUserQuota(currentUser.username);
         if (isFree && userQuota.monthlyFreeCount >= maxFreeUploads) {
           return showToast(L.quotaLimitErr(maxFreeUploads), true);
@@ -1118,7 +1205,6 @@
 
         await addDoc(collection(db, "items"), newItem);
 
-        // Increase monthlyFreeCount if Free upload (Regular users only)
         if (isFree && !isAdminLoggedIn) {
           await incrementUserFreeCount(currentUser.username);
         }
@@ -1126,7 +1212,6 @@
         bar.style.width = "100%";
         txt.innerText = "100%";
 
-        // Reset form
         document.getElementById("upTitle").value = "";
         document.getElementById("upFileSize").value = "";
         document.getElementById("upIsFree").checked = false;
@@ -1150,7 +1235,6 @@
       }
     };
 
-    // Render Gumroad / Cosmofeed Storefront Grid
     window.renderMarket = () => {
       const L = t();
       const q = document.getElementById("searchInput").value.toLowerCase();
@@ -1170,7 +1254,7 @@
           <div class="empty-state">
             <h3>${L.emptyTitle}</h3>
             <p class="meta">${L.emptySub}</p>
-            <button class="btn" style="margin-top:14px;" onclick="switchTab('upload', document.getElementById('tabUpload'))">📤 Publish Product</button>
+            <button class="btn" style="margin-top:16px;" onclick="switchTab('upload', document.getElementById('tabUpload'))">📤 Publish Product</button>
           </div>`;
         return;
       }
@@ -1183,11 +1267,11 @@
           <div class="cover-wrap">
             ${i.coverUrl
               ? `<img src="${i.coverUrl}" alt="${i.title}" loading="lazy" />`
-              : `<div class="cover-placeholder"><span style="font-size:32px;">📄</span><span>${i.cat}</span></div>`}
+              : `<div class="cover-placeholder"><span style="font-size:36px;">📄</span><span>${i.cat}</span></div>`}
             <div class="badge-float">
               <span class="badge">${i.cat}</span>
               ${isFreeItem ? `<span class="badge badge-free">FREE</span>` : ""}
-              ${i.couponCode ? `<span class="badge" style="color:#ddd6fe; border-color:rgba(124,58,237,0.7);">🎟️ ${i.discountPct}% OFF</span>` : ""}
+              ${i.couponCode ? `<span class="badge badge-coupon">🎟️ ${i.discountPct}% OFF</span>` : ""}
               ${i.boosted ? `<span class="badge badge-boost">⭐ Featured</span>` : ""}
             </div>
           </div>
@@ -1198,13 +1282,12 @@
           </div>
           <div class="card-footer">
             <span class="seller-chip">@${i.seller || "Creator"}${formatFileSizeMB(i) ? ` • ${formatFileSizeMB(i)}` : ""}</span>
-            <span class="price-tag">${isFreeItem ? "FREE" : `${i.price} Pi`}</span>
+            <span class="price-pill">${isFreeItem ? "FREE" : `${i.price} Pi`}</span>
           </div>
         </div>`;
       }).join("");
     };
 
-    // Clean Preview Page + Coupon + One-Click Pi Checkout + Demo Unlock + Reviews
     window.openPreview = (id) => {
       const item = items.find(i => i.id === id);
       if (!item) return;
@@ -1243,7 +1326,7 @@
       document.getElementById("pvPrice").innerText = isFreeItem ? "FREE" : `${item.price} Pi`;
       document.getElementById("pvCouponInput").value = "";
       document.getElementById("pvCouponMsg").innerText = item.couponCode ? `Tip: Use code ${item.couponCode} for ${item.discountPct}% off!` : "";
-      document.getElementById("pvCouponMsg").style.color = "var(--accent)";
+      document.getElementById("pvCouponMsg").style.color = "#000";
 
       const buyBtn = document.getElementById("pvBuyBtn");
       const demoBtn = document.getElementById("pvDemoUnlockBtn");
@@ -1257,7 +1340,6 @@
       dlBtn.style.display = "none";
       couponBox.style.display = "none";
 
-      // Check if buyer already unlocked in this session/device
       const unlocked = JSON.parse(localStorage.getItem("pdm_unlocked") || "[]");
       if (unlocked.includes(item.id) && item.fileUrl) {
         dlBtn.href = item.fileUrl;
@@ -1285,7 +1367,6 @@
       activePreviewItem = null;
     };
 
-    // Coupon Code Validation
     window.applyCoupon = () => {
       if (!activePreviewItem) return;
       const code = document.getElementById("pvCouponInput").value.trim().toUpperCase();
@@ -1313,7 +1394,7 @@
         document.getElementById("pvOriginalPrice").style.display = "inline";
         document.getElementById("pvPrice").innerText = `${finalPrice.toFixed(2)} Pi`;
         msgEl.innerText = `✅ Coupon ${code} applied! You save ${pct}%.`;
-        msgEl.style.color = "var(--success)";
+        msgEl.style.color = "#065f46";
       } else {
         activeDiscountPct = 0;
         activeCouponCode = "";
@@ -1324,7 +1405,6 @@
       }
     };
 
-    // Demo Unlock (Test Without Pi Payment)
     async function demoUnlockProduct(item) {
       const unlocked = JSON.parse(localStorage.getItem("pdm_unlocked") || "[]");
       if (!unlocked.includes(item.id)) {
@@ -1342,7 +1422,6 @@
       showToast("🔓 Demo unlock successful! Download link is now open for testing.");
     }
 
-    // Reviews Functions
     window.selectStar = (n) => {
       selectedStar = n;
       const btns = document.querySelectorAll("#starPicker .star-btn");
@@ -1363,9 +1442,9 @@
         <div class="review-item">
           <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
             <b>@${r.user || "Pioneer"}</b>
-            <span style="color:var(--accent);">${"★".repeat(Number(r.rating) || 5)}</span>
+            <span style="color:#000; font-weight:700;">${"★".repeat(Number(r.rating) || 5)}</span>
           </div>
-          <p style="color:#e2e8f0;">${r.comment}</p>
+          <p style="color:#1f2937;">${r.comment}</p>
         </div>
       `).join("");
     }
@@ -1503,7 +1582,6 @@
       });
     }
 
-    // Seller Coupon Manager
     window.addGlobalCoupon = async () => {
       const code = document.getElementById("newCouponCode").value.trim().toUpperCase();
       const pct = Math.min(90, Math.max(1, parseInt(document.getElementById("newCouponPct").value, 10) || 0));
@@ -1533,7 +1611,6 @@
       box.innerHTML = globalCoupons.map(c => `<span class="coupon-chip">🎟️ ${c.code} — ${c.pct}% OFF</span>`).join("");
     }
 
-    // Seller Earnings Dashboard & Analytics
     function renderEarnings() {
       const myProducts = items.filter(i => i.seller === currentUser.username);
       const myOrders = orders.filter(o => o.seller === currentUser.username);
@@ -1575,12 +1652,11 @@
             <td>${pOrders.length}</td>
             <td>${rStats.count > 0 ? `${rStats.avg.toFixed(1)}★ (${rStats.count})` : "-"}</td>
             <td>${pGross.toFixed(2)} Pi</td>
-            <td style="color:var(--success); font-weight:700;">${pNet.toFixed(2)} Pi</td>
+            <td style="font-weight:700;">${pNet.toFixed(2)} Pi</td>
           </tr>`;
       }).join("");
     }
 
-    // Promotions
     function renderPromos() {
       const el = document.getElementById("promoList");
       if (promos.length === 0) {
@@ -1591,7 +1667,7 @@
         <div class="card" style="display:flex; flex-direction:column; gap:8px;">
           <h4>🚀 ${p.title}</h4>
           <p class="meta">By @${p.owner || "Admin"}</p>
-          <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="text-decoration:none; margin-top:auto;">Visit Link</a>
+          <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="text-decoration:none; margin-top:auto;">Visit Link →</a>
         </div>
       `).join("");
     }
@@ -1608,7 +1684,6 @@
       showToast("Promotion is now live!");
     };
 
-    // AI Ad Copy
     window.generateAICopy = () => {
       const topic = document.getElementById("aiTopic").value.trim();
       if (!topic) return showToast("Enter a product name!", true);
@@ -1617,7 +1692,6 @@
       out.innerHTML = `<b>🚀 Ready Sales Copy:</b><br><br>🔥 Upgrade your skills with <b>${topic}</b>! Available now on <b>${settings.brandName}</b> with secure Pi checkout and instant file download. Grab your copy today!`;
     };
 
-    // Admin Modal (Render Backend Verification)
     window.openAdminModal = () => {
       document.getElementById("adminModal").classList.add("active");
       if (isAdminLoggedIn) {
@@ -1686,7 +1760,6 @@
       showToast(t().settingsSaved);
     };
 
-    // Real-time Firestore Listeners
     if (db) {
       onSnapshot(query(collection(db, "items"), orderBy("createdAt", "desc")), (snap) => {
         items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
