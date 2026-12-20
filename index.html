@@ -96,6 +96,8 @@
     .btn-purple:hover { background: #7b96ea; }
     .btn-success { background: var(--yellow); color: var(--ink); }
     .btn-success:hover { background: #e6b500; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #b91c1c; color: #fff; }
     .btn-outline { background: var(--surface); border: var(--border); color: var(--ink); }
     .btn-outline:hover { background: var(--yellow); color: var(--ink); }
 
@@ -192,6 +194,14 @@
     .badge-float {
       position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; flex-wrap: wrap;
     }
+    .card-del-btn {
+      position: absolute; top: 10px; right: 10px; z-index: 5;
+      background: var(--danger); color: #fff; border: 1.5px solid #000;
+      box-shadow: 2px 2px 0 #000; padding: 4px 10px; border-radius: 4px;
+      font-size: 11px; font-weight: 700; cursor: pointer;
+      transition: transform 0.1s ease, background 0.1s ease;
+    }
+    .card-del-btn:hover { background: #b91c1c; transform: translate(-1px, -1px); }
     .badge {
       padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
       background: var(--surface); color: var(--ink); border: 1.5px solid #000;
@@ -703,6 +713,22 @@
     </div>
   </div>
 
+  <!-- Admin Delete Product Modal -->
+  <div id="deleteProductModal" class="modal-bg" onclick="if(event.target===this) closeDeleteModal()">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-pad">
+        <h3 id="delModalTitle" style="font-weight:700;">🗑️ Delete Product</h3>
+        <p class="meta" id="delModalDesc" style="margin-top:6px; color:var(--ink);">Enter Admin PIN to permanently delete this product from Firebase.</p>
+        <label id="lblDelPin">Enter Admin PIN</label>
+        <input type="password" id="deletePinInput" autocomplete="new-password" placeholder="••••••••" />
+        <div style="display:flex; gap:8px; margin-top:16px;">
+          <button class="btn btn-danger" id="btnConfirmDelete" onclick="confirmDeleteProduct()">Delete Permanently</button>
+          <button class="btn btn-outline" id="btnCancelDelete" onclick="closeDeleteModal()">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <!-- Firebase (Firestore) + Pi SDK Logic -->
@@ -710,7 +736,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
     import {
-      getFirestore, collection, addDoc, doc, getDoc, setDoc, onSnapshot, query, orderBy
+      getFirestore, collection, addDoc, doc, getDoc, setDoc, deleteDoc, onSnapshot, query, orderBy
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -793,6 +819,7 @@
     let activeDiscountPct = 0;
     let activeCouponCode = "";
     let selectedStar = 5;
+    let pendingDeleteId = null;
 
     function getCurrentMonthKey() {
       const d = new Date();
@@ -984,7 +1011,8 @@
         sizeLimitErr: (m) => `File size cannot exceed ${m} MB!`,
         quotaLimitErr: (l) => `Monthly limit reached! You have already used ${l} free uploads/downloads this month.`,
         wrongPin: "Invalid Admin PIN!",
-        settingsSaved: "Admin settings saved!"
+        settingsSaved: "Admin settings saved!",
+        deletedOk: "Product permanently deleted from Firebase!"
       },
       hi: {
         htmlLang: "hi",
@@ -1020,13 +1048,14 @@
         uploadOk: "प्रोडक्ट और लिंक लाइव हो गए!",
         payOk: "पेमेंट वेरीफाई हुआ! डाउनलोड अनलॉक हो गया।",
         payCancel: "पेमेंट रद्द किया गया।",
-        payErr: "पेमेंट वेरिफिकेशन में त्रुटि आई।",
+        payErr: "पेमेंट वेरीफिकेशन में त्रुटि आई।",
         fillAll: "कृपया टाइटल, फ़ाइल साइज़ (MB), विवरण भरें और सही http/https डाउनलोड URL पेस्ट करें।",
         invalidUrl: "कृपया https:// या http:// से शुरू होने वाला सही URL डालें।",
         sizeLimitErr: (m) => `फ़ाइल साइज़ ${m} MB से ज़्यादा नहीं हो सकता!`,
         quotaLimitErr: (l) => `इस महीने की सीमा पूरी हो गई! आप ${l} फ्री अपलोड/डाउनलोड उपयोग कर चुके हैं।`,
         wrongPin: "गलत एडमिन PIN!",
-        settingsSaved: "एडमिन सेटिंग्स सेव हो गईं!"
+        settingsSaved: "एडमिन सेटिंग्स सेव हो गईं!",
+        deletedOk: "प्रोडक्ट Firebase से परमानेंट डिलीट हो गया!"
       }
     };
     const t = () => I18N[currentLang] || I18N.en;
@@ -1094,6 +1123,7 @@
       if (e.key === "Escape") {
         window.closePreviewModal();
         window.closeAdminModal();
+        window.closeDeleteModal();
       }
     });
 
@@ -1282,6 +1312,57 @@
       }
     };
 
+    window.promptDeleteProduct = (e, id) => {
+      e.stopPropagation();
+      pendingDeleteId = id;
+      document.getElementById("deletePinInput").value = "";
+      document.getElementById("deleteProductModal").classList.add("active");
+    };
+
+    window.closeDeleteModal = () => {
+      document.getElementById("deleteProductModal").classList.remove("active");
+      pendingDeleteId = null;
+    };
+
+    window.confirmDeleteProduct = async () => {
+      if (!pendingDeleteId) return;
+      const pin = document.getElementById("deletePinInput").value;
+      if (!pin) return showToast(t().wrongPin, true);
+
+      const btn = document.getElementById("btnConfirmDelete");
+      btn.disabled = true;
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/admin/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pin })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          const targetId = pendingDeleteId;
+          if (db) {
+            await deleteDoc(doc(db, "items", targetId));
+          } else {
+            items = items.filter(i => i.id !== targetId);
+            window.renderMarket();
+            renderEarnings();
+          }
+          if (activePreviewItem && activePreviewItem.id === targetId) {
+            window.closePreviewModal();
+          }
+          window.closeDeleteModal();
+          showToast(t().deletedOk);
+        } else {
+          showToast(t().wrongPin, true);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast("Delete failed: check server or Firestore rules.", true);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
     window.renderMarket = () => {
       const L = t();
       const q = document.getElementById("searchInput").value.toLowerCase();
@@ -1322,6 +1403,7 @@
               ${i.couponCode ? `<span class="badge badge-coupon">🎟️ ${esc(i.discountPct)}% OFF</span>` : ""}
               ${i.boosted ? `<span class="badge badge-boost">⭐ Featured</span>` : ""}
             </div>
+            <button type="button" class="card-del-btn" onclick="promptDeleteProduct(event, '${esc(i.id)}')">Delete</button>
           </div>
           <div class="card-body">
             <div class="card-title">${esc(i.title)}</div>
