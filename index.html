@@ -59,6 +59,13 @@
     }
     #skipSplashBtn:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow); }
 
+    /* Guest Banner */
+    .guest-banner {
+      display: none; background: #fef08a; color: #000; border-bottom: var(--border);
+      padding: 10px 16px; text-align: center; font-size: 13px; font-weight: 700;
+    }
+    .guest-banner.show { display: block; }
+
     /* Header */
     header {
       background: var(--surface);
@@ -68,9 +75,7 @@
     .brand { display: flex; align-items: center; gap: 12px; min-width: 0; cursor: pointer; }
     .logo-3d {
       width: 44px; height: 44px; flex-shrink: 0; border-radius: 4px;
-      background: var(--pink);
-      border: var(--border);
-      box-shadow: var(--shadow-sm);
+      background: var(--pink); border: var(--border); box-shadow: var(--shadow-sm);
       display: flex; align-items: center; justify-content: center;
       font-weight: 700; font-size: 16px; color: var(--ink); letter-spacing: -0.5px;
     }
@@ -78,7 +83,7 @@
     .brand-text p { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .header-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 
-    /* Gumroad Buttons */
+    /* Buttons */
     .btn {
       background: var(--pink); color: var(--ink); border: var(--border);
       padding: 10px 18px; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 14px;
@@ -89,9 +94,6 @@
     .btn:hover { background: var(--pink-hover); transform: translate(-2px, -2px); box-shadow: var(--shadow); }
     .btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #000; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: var(--shadow-sm); }
-
-    .btn-dark { background: var(--ink); color: #fff; }
-    .btn-dark:hover { background: #1f2937; color: var(--pink); }
     .btn-purple { background: var(--purple); color: var(--ink); }
     .btn-purple:hover { background: #7b96ea; }
     .btn-success { background: var(--yellow); color: var(--ink); }
@@ -100,6 +102,7 @@
     .btn-danger:hover { background: #b91c1c; color: #fff; }
     .btn-outline { background: var(--surface); border: var(--border); color: var(--ink); }
     .btn-outline:hover { background: var(--yellow); color: var(--ink); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
 
     .lang-btn {
       background: var(--surface); color: var(--ink); border: var(--border);
@@ -109,12 +112,10 @@
     }
     .lang-btn:hover { background: var(--yellow); transform: translate(-1px, -1px); }
 
-    /* Hero Banner (Gumroad Style) */
+    /* Hero Banner */
     .hero {
-      background: var(--yellow);
-      border-bottom: var(--border);
-      padding: 36px 20px;
-      text-align: center;
+      background: var(--yellow); border-bottom: var(--border);
+      padding: 36px 20px; text-align: center;
     }
     .hero-inner { max-width: 820px; margin: 0 auto; }
     .hero-pill {
@@ -126,9 +127,7 @@
       font-size: clamp(28px, 5vw, 46px); font-weight: 700; line-height: 1.08;
       letter-spacing: -1px; color: var(--ink); margin-bottom: 12px;
     }
-    .hero p {
-      font-size: 16px; font-weight: 500; color: #1f2937; max-width: 600px; margin: 0 auto 20px;
-    }
+    .hero p { font-size: 16px; font-weight: 500; color: #1f2937; max-width: 600px; margin: 0 auto 20px; }
     .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 
     /* Layout & Navigation */
@@ -139,9 +138,7 @@
       border-radius: 999px; margin-bottom: 14px;
     }
 
-    .tabs {
-      display: flex; gap: 10px; overflow-x: auto; margin-bottom: 22px; padding: 4px 2px 10px;
-    }
+    .tabs { display: flex; gap: 10px; overflow-x: auto; margin-bottom: 22px; padding: 4px 2px 10px; }
     .tab {
       background: var(--surface); color: var(--ink); border: var(--border);
       padding: 10px 16px; border-radius: 4px; cursor: pointer; white-space: nowrap;
@@ -152,7 +149,7 @@
     .section { display: none; }
     .section.active { display: block; }
 
-    /* Stats Bar (Gumroad Dashboard Tiles) */
+    /* Stats Bar */
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 22px; }
     .stat-box {
       background: var(--surface); border: var(--border); border-radius: var(--radius);
@@ -166,12 +163,21 @@
     .stat-box p { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
 
     /* Search & Filter */
-    .search-bar { display: flex; gap: 12px; margin-bottom: 22px; flex-wrap: wrap; }
+    .search-bar { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
     .search-bar input { flex: 1; min-width: 220px; box-shadow: var(--shadow-sm); }
-    .search-bar select { width: auto; min-width: 180px; box-shadow: var(--shadow-sm); font-weight: 600; cursor: pointer; }
+    .search-bar select { width: auto; min-width: 170px; box-shadow: var(--shadow-sm); font-weight: 600; cursor: pointer; }
+    .filter-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .filter-chip {
+      background: var(--surface); color: var(--ink); border: var(--border);
+      box-shadow: 2px 2px 0 #000; padding: 6px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.12s;
+    }
+    .filter-chip:hover { background: var(--yellow); transform: translate(-1px, -1px); }
+    .filter-chip.active { background: var(--ink); color: #fff; }
 
-    /* Gumroad Product Grid */
+    /* Product Grid */
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 22px; }
+    .load-more-wrap { text-align: center; margin-top: 24px; }
     .product-card {
       background: var(--card); border: var(--border); border-radius: var(--radius);
       overflow: hidden; display: flex; flex-direction: column;
@@ -193,13 +199,21 @@
     }
     .badge-float {
       position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; flex-wrap: wrap;
+      max-width: 65%;
     }
+    .card-action-btns {
+      position: absolute; top: 10px; right: 10px; z-index: 5; display: flex; gap: 6px;
+    }
+    .card-edit-btn {
+      background: var(--yellow); color: var(--ink); border: 1.5px solid #000;
+      box-shadow: 2px 2px 0 #000; padding: 4px 10px; border-radius: 4px;
+      font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .card-edit-btn:hover { background: #eab308; transform: translate(-1px, -1px); }
     .card-del-btn {
-      position: absolute; top: 10px; right: 10px; z-index: 5;
       background: var(--danger); color: #fff; border: 1.5px solid #000;
       box-shadow: 2px 2px 0 #000; padding: 4px 10px; border-radius: 4px;
       font-size: 11px; font-weight: 700; cursor: pointer;
-      transition: transform 0.1s ease, background 0.1s ease;
     }
     .card-del-btn:hover { background: #b91c1c; transform: translate(-1px, -1px); }
     .badge {
@@ -210,6 +224,11 @@
     .badge-boost { background: var(--yellow); color: var(--ink); }
     .badge-free { background: var(--mint); color: var(--ink); }
     .badge-coupon { background: var(--pink); color: var(--ink); }
+    .badge-verified {
+      display: inline-block; background: var(--mint); color: #000;
+      border: 1px solid #000; padding: 1px 6px; border-radius: 999px;
+      font-size: 10px; font-weight: 700; margin-left: 6px;
+    }
 
     .card-body { padding: 16px; display: flex; flex-direction: column; flex: 1; gap: 8px; }
     .card-title { font-size: 18px; font-weight: 700; color: var(--ink); line-height: 1.25; }
@@ -296,7 +315,7 @@
     th { background: var(--yellow); color: var(--ink); font-weight: 700; font-size: 12px; text-transform: uppercase; }
     tr:nth-child(even) td { background: #fafaf7; }
 
-    /* Modal (Product Preview & Checkout / Admin) */
+    /* Modal */
     .modal-bg {
       display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72);
       z-index: 100; align-items: center; justify-content: center; padding: 16px;
@@ -321,9 +340,7 @@
     }
 
     /* Reviews Box */
-    .reviews-box {
-      margin-top: 20px; padding-top: 18px; border-top: var(--border);
-    }
+    .reviews-box { margin-top: 20px; padding-top: 18px; border-top: var(--border); }
     .star-picker { display: flex; gap: 6px; margin: 8px 0 12px; }
     .star-btn {
       background: var(--surface); border: var(--border); color: var(--ink);
@@ -352,6 +369,9 @@
     <button id="skipSplashBtn" onclick="closeSplash()">Skip →</button>
   </div>
 
+  <!-- Guest Banner (shown if outside Pi Browser / not Pi authenticated) -->
+  <div id="guestBanner" class="guest-banner"></div>
+
   <!-- Header -->
   <header>
     <div class="brand" onclick="switchTab('market', document.getElementById('tabMarket'))">
@@ -367,15 +387,15 @@
     </div>
   </header>
 
-  <!-- Gumroad-Style Hero Section -->
+  <!-- Hero Section -->
   <section class="hero">
     <div class="hero-inner">
-      <span class="hero-pill">⚡ Powered by Pi Network</span>
-      <h2>Go from zero to selling digital goods.</h2>
-      <p>Discover PDFs, code, templates, and tools — or publish your own and keep 85% of every sale with instant Pi checkout.</p>
+      <span class="hero-pill" id="heroPill">⚡ Powered by Pi Network</span>
+      <h2 id="heroTitle">Go from zero to selling digital goods.</h2>
+      <p id="heroDesc">Discover PDFs, code, templates, and tools — or publish your own and keep 85% of every sale with instant Pi checkout.</p>
       <div class="hero-actions">
-        <button class="btn" onclick="switchTab('upload', document.getElementById('tabUpload'))">📤 Start Selling</button>
-        <button class="btn btn-outline" onclick="switchTab('market', document.getElementById('tabMarket')); document.getElementById('searchInput').focus();">🛒 Explore Market</button>
+        <button class="btn" id="heroStartBtn" onclick="switchTab('upload', document.getElementById('tabUpload'))">📤 Start Selling</button>
+        <button class="btn btn-outline" id="heroExploreBtn" onclick="switchTab('market', document.getElementById('tabMarket')); document.getElementById('searchInput').focus();">🛒 Explore Market</button>
       </div>
     </div>
   </section>
@@ -396,6 +416,7 @@
     <!-- Navigation Tabs -->
     <div class="tabs">
       <button class="tab active" id="tabMarket" onclick="switchTab('market', this)">🛒 Storefront</button>
+      <button class="tab" id="tabLibrary" onclick="switchTab('library', this)">📚 My Library</button>
       <button class="tab" id="tabUpload" onclick="switchTab('upload', this)">📤 Publish Product</button>
       <button class="tab" id="tabEarnings" onclick="switchTab('earnings', this)">💰 Earnings</button>
       <button class="tab" id="tabPromo" onclick="switchTab('promo', this)">🚀 Promotions</button>
@@ -409,7 +430,7 @@
     <div id="market" class="section active">
       <div class="search-bar">
         <input type="search" id="searchInput" autocomplete="off" placeholder="Search PDFs, courses, templates, tools..." oninput="renderMarket()" />
-        <select id="catFilter" onchange="renderMarket()">
+        <select id="catFilter" onchange="syncCatChips(); renderMarket();">
           <option value="All" id="catAll">All Categories</option>
           <option value="Notes" id="catNotes">Notes / PDF</option>
           <option value="Code" id="catCode">Code / Project</option>
@@ -417,8 +438,34 @@
           <option value="Marketing" id="catMarketing">Marketing Tool</option>
           <option value="Free" id="catFree">Free Files</option>
         </select>
+        <select id="sortFilter" onchange="renderMarket()">
+          <option value="featured" id="sortFeatured">Sort: Featured &amp; Newest</option>
+          <option value="priceAsc" id="sortPriceAsc">Price: Low to High</option>
+          <option value="priceDesc" id="sortPriceDesc">Price: High to Low</option>
+          <option value="topRated" id="sortTopRated">Rating: Highest First</option>
+        </select>
+      </div>
+      <div class="filter-chips" id="filterChips">
+        <button type="button" class="filter-chip active" data-cat="All" id="chipAll" onclick="selectCatChip('All')">All</button>
+        <button type="button" class="filter-chip" data-cat="Notes" id="chipNotes" onclick="selectCatChip('Notes')">📄 Notes / PDF</button>
+        <button type="button" class="filter-chip" data-cat="Code" id="chipCode" onclick="selectCatChip('Code')">💻 Code</button>
+        <button type="button" class="filter-chip" data-cat="Design" id="chipDesign" onclick="selectCatChip('Design')">🎨 Design</button>
+        <button type="button" class="filter-chip" data-cat="Marketing" id="chipMarketing" onclick="selectCatChip('Marketing')">📈 Marketing</button>
+        <button type="button" class="filter-chip" data-cat="Free" id="chipFree" onclick="selectCatChip('Free')">🎁 Free</button>
       </div>
       <div id="marketGrid" class="grid"></div>
+      <div class="load-more-wrap" id="loadMoreWrap" style="display:none;">
+        <button class="btn btn-outline" id="btnLoadMore" onclick="loadMoreItems()">Load More Products ↓</button>
+      </div>
+    </div>
+
+    <!-- 1B. My Library (Unlocked / Purchased Products) -->
+    <div id="library" class="section">
+      <div class="card">
+        <h3 id="libHeading">📚 My Library</h3>
+        <p class="meta" id="libSubtext">All digital products you have purchased or unlocked for download.</p>
+      </div>
+      <div id="libraryGrid" class="grid"></div>
     </div>
 
     <!-- 2. Publish Product -->
@@ -490,7 +537,8 @@
         <textarea id="upDesc" rows="4" placeholder="Explain what buyers get, page count, features, and why it's valuable..."></textarea>
 
         <label id="lblUpFile">Google Drive / PDF / File Download URL *</label>
-        <input type="url" id="upFile" placeholder="https://drive.google.com/file/d/... or direct PDF/ZIP link" />
+        <input type="url" id="upFile" placeholder="https://drive.google.com/file/d/... or direct PDF/ZIP link" oninput="previewDriveHint('upFile', 'upDriveHint')" />
+        <p class="meta" id="upDriveHint" style="margin-top:4px; color:#065f46; font-weight:700;"></p>
 
         <div class="progress-wrap" id="uploadProgressWrap">
           <div class="progress-bar" id="uploadProgressBar"></div>
@@ -525,6 +573,7 @@
                 <th>Rating</th>
                 <th>Gross</th>
                 <th>Net Earned</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody id="earningsTableBody"></tbody>
@@ -621,7 +670,7 @@
       <img id="pvCover" class="modal-cover" alt="Cover" style="display:none;" />
       <div id="pvCoverFallback" class="cover-placeholder" style="aspect-ratio:16/9; border-bottom: var(--border);">
         <span style="font-size:40px;">📄</span>
-        <span>Digital Product</span>
+        <span id="pvFallbackTxt">Digital Product</span>
       </div>
       <div class="modal-pad">
         <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px; flex-wrap:wrap;">
@@ -631,7 +680,7 @@
           <span class="meta" id="pvFileMeta" style="font-weight:700;"></span>
         </div>
         <h2 id="pvTitle" style="font-size:24px; font-weight:700; margin-bottom:6px;"></h2>
-        <p class="meta" style="margin-bottom:14px;">Creator: <b id="pvSeller" style="color:var(--ink);"></b> • <span id="pvAvgRating" style="color:var(--ink); font-weight:700;">No ratings yet</span></p>
+        <p class="meta" style="margin-bottom:14px;"><span id="pvCreatorLbl">Creator:</span> <b id="pvSeller" style="color:var(--ink);"></b> • <span id="pvAvgRating" style="color:var(--ink); font-weight:700;">No ratings yet</span></p>
         <p id="pvDesc" style="font-size:14px; color:var(--ink); white-space:pre-wrap;"></p>
 
         <div class="checkout-box">
@@ -643,36 +692,113 @@
             </div>
           </div>
 
-          <!-- Coupon Input -->
           <div id="pvCouponBox" style="display:none;">
             <div class="coupon-row">
               <input type="text" id="pvCouponInput" placeholder="Enter Coupon Code (optional)" />
-              <button class="btn btn-outline" type="button" onclick="applyCoupon()">Apply</button>
+              <button class="btn btn-outline" id="btnApplyCoupon" type="button" onclick="applyCoupon()">Apply</button>
             </div>
             <p class="meta" id="pvCouponMsg" style="margin-top:6px; font-weight:700;"></p>
           </div>
 
           <button class="btn btn-success" id="pvBuyBtn" style="width:100%; padding:13px; font-size:15px;">Buy &amp; Unlock Instant Download</button>
-          <button class="btn btn-purple" id="pvDemoUnlockBtn" style="display:none; width:100%; padding:11px; font-size:13px;">🔓 Demo Unlock (Test Without Pi Payment)</button>
+          <button class="btn btn-purple" id="pvDemoUnlockBtn" style="display:none; width:100%; padding:11px; font-size:13px;">🔓 Admin Test Unlock</button>
           <button class="btn btn-success" id="pvFreeUnlockBtn" style="display:none; width:100%; padding:13px; font-size:15px;">Unlock Free Download (Uses 1/3 Monthly Quota)</button>
           <a id="pvDownloadBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn" style="display:none; width:100%; padding:13px; text-decoration:none;">⬇️ Open / Download File Now</a>
         </div>
 
-        <!-- Customer Ratings & Reviews Section -->
         <div class="reviews-box">
           <h4 id="pvReviewsTitle" style="font-weight:700;">⭐ Customer Ratings &amp; Reviews</h4>
-          <div class="star-picker" id="starPicker">
-            <button type="button" class="star-btn active" onclick="selectStar(5)">5★</button>
-            <button type="button" class="star-btn" onclick="selectStar(4)">4★</button>
-            <button type="button" class="star-btn" onclick="selectStar(3)">3★</button>
-            <button type="button" class="star-btn" onclick="selectStar(2)">2★</button>
-            <button type="button" class="star-btn" onclick="selectStar(1)">1★</button>
+          <div id="pvReviewFormWrap">
+            <div class="star-picker" id="starPicker">
+              <button type="button" class="star-btn active" onclick="selectStar(5)">5★</button>
+              <button type="button" class="star-btn" onclick="selectStar(4)">4★</button>
+              <button type="button" class="star-btn" onclick="selectStar(3)">3★</button>
+              <button type="button" class="star-btn" onclick="selectStar(2)">2★</button>
+              <button type="button" class="star-btn" onclick="selectStar(1)">1★</button>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="pvReviewInput" placeholder="Write a short review about this product..." />
+              <button class="btn" id="btnPostReview" type="button" onclick="submitReview()">Post</button>
+            </div>
           </div>
-          <div style="display:flex; gap:8px;">
-            <input type="text" id="pvReviewInput" placeholder="Write a short review about this product..." />
-            <button class="btn" id="btnPostReview" type="button" onclick="submitReview()">Post</button>
-          </div>
+          <p class="meta" id="pvReviewLockMsg" style="display:none; margin-top:6px; font-weight:600;"></p>
           <div id="pvReviewList" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Listing Modal -->
+  <div id="editProductModal" class="modal-bg" onclick="if(event.target===this) closeEditModal()">
+    <div class="modal">
+      <button class="modal-close" aria-label="Close modal" onclick="closeEditModal()">×</button>
+      <div class="modal-pad">
+        <h3 style="font-weight:700; margin-bottom:6px;">✏️ Edit Product Listing</h3>
+        <p class="meta">Update your product details below. Changes sync live to Firebase.</p>
+
+        <div class="form-grid">
+          <div>
+            <label>Product Title *</label>
+            <input type="text" id="edTitle" />
+          </div>
+          <div>
+            <label>Category</label>
+            <select id="edCat" onchange="handleEditCategoryChange()">
+              <option value="Notes">Notes / PDF</option>
+              <option value="Code">Code / Project</option>
+              <option value="Design">Design / Template</option>
+              <option value="Marketing">Marketing Tool</option>
+              <option value="Free">Free File</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label>File Size (MB) *</label>
+            <input type="number" id="edFileSize" min="0.1" step="0.1" />
+          </div>
+          <div>
+            <label>Listing Type</label>
+            <label class="checkbox-row" for="edIsFree">
+              <input type="checkbox" id="edIsFree" onchange="handleEditFreeToggle()" />
+              <span>Mark as Free File</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label>Price (Pi) *</label>
+            <input type="number" id="edPrice" min="0" step="0.1" />
+          </div>
+          <div>
+            <label>Cover Image URL</label>
+            <input type="url" id="edCover" placeholder="https://example.com/cover.jpg" />
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label>Coupon Code (Optional)</label>
+            <input type="text" id="edCoupon" style="text-transform:uppercase;" />
+          </div>
+          <div>
+            <label>Discount (%)</label>
+            <input type="number" id="edDiscount" min="0" max="90" step="1" />
+          </div>
+        </div>
+
+        <label>Product Description *</label>
+        <textarea id="edDesc" rows="3"></textarea>
+
+        <label>Download URL *</label>
+        <input type="url" id="edFile" oninput="previewDriveHint('edFile', 'edDriveHint')" />
+        <p class="meta" id="edDriveHint" style="margin-top:4px; color:#065f46; font-weight:700;"></p>
+
+        <div style="display:flex; gap:10px; margin-top:18px; flex-wrap:wrap;">
+          <button class="btn" id="btnSaveEdit" onclick="saveEditedProduct()">💾 Save Changes</button>
+          <button class="btn btn-outline" type="button" onclick="closeEditModal()">Cancel</button>
         </div>
       </div>
     </div>
@@ -683,30 +809,30 @@
     <div class="modal" style="max-width:440px;">
       <div class="modal-pad">
         <div id="adminLoginBox">
-          <h3 id="admLoginTitle" style="font-weight:700;">🔒 Admin Login</h3>
-          <label id="lblAdmPin">Enter Admin PIN</label>
+          <h3 style="font-weight:700;">🔒 Admin Login</h3>
+          <label>Enter Admin PIN</label>
           <input type="password" id="adminPinInput" autocomplete="new-password" placeholder="••••••••" />
           <div style="display:flex; gap:8px; margin-top:16px;">
-            <button class="btn" id="btnAdmLogin" onclick="verifyAdmin()">Login</button>
-            <button class="btn btn-outline" id="btnAdmClose1" onclick="closeAdminModal()">Close</button>
+            <button class="btn" onclick="verifyAdmin()">Login</button>
+            <button class="btn btn-outline" onclick="closeAdminModal()">Close</button>
           </div>
         </div>
         <div id="adminPanelBox" style="display:none;">
-          <h3 id="admPanelTitle" style="font-weight:700;">⚙️ Admin Control Panel</h3>
-          <label id="lblCfgBrand">Brand Name</label>
+          <h3 style="font-weight:700;">⚙️ Admin Control Panel</h3>
+          <label>Brand Name</label>
           <input type="text" id="cfgBrand" />
-          <label id="lblCfgComm">Commission (%)</label>
+          <label>Commission (%)</label>
           <input type="number" id="cfgComm" min="1" max="50" />
-          <label id="lblCfgMaxSize">Max Free File Size (MB)</label>
+          <label>Max Free File Size (MB)</label>
           <input type="number" id="cfgMaxSize" min="1" max="500" />
-          <label id="lblCfgLimit">Free Upload/Download Limit (/month)</label>
+          <label>Free Upload/Download Limit (/month)</label>
           <input type="number" id="cfgLimit" min="1" max="100" />
-          <label id="lblCfgBoostFee">Promotion Boost Fee (Pi)</label>
+          <label>Promotion Boost Fee (Pi)</label>
           <input type="number" id="cfgBoostFee" min="1" />
           <div style="display:flex; gap:8px; margin-top:16px; flex-wrap:wrap;">
-            <button class="btn" id="btnAdmSave" onclick="saveAdminSettings()">Save Settings</button>
-            <button class="btn btn-outline" id="btnAdmLogout" onclick="logoutAdmin()">Logout Admin</button>
-            <button class="btn btn-outline" id="btnAdmClose2" onclick="closeAdminModal()">Close</button>
+            <button class="btn" onclick="saveAdminSettings()">Save Settings</button>
+            <button class="btn btn-outline" onclick="logoutAdmin()">Logout Admin</button>
+            <button class="btn btn-outline" onclick="closeAdminModal()">Close</button>
           </div>
         </div>
       </div>
@@ -717,13 +843,13 @@
   <div id="deleteProductModal" class="modal-bg" onclick="if(event.target===this) closeDeleteModal()">
     <div class="modal" style="max-width:440px;">
       <div class="modal-pad">
-        <h3 id="delModalTitle" style="font-weight:700;">🗑️ Delete Product</h3>
-        <p class="meta" id="delModalDesc" style="margin-top:6px; color:var(--ink);">Enter Admin PIN to permanently delete this product from Firebase.</p>
-        <label id="lblDelPin">Enter Admin PIN</label>
+        <h3 style="font-weight:700;">🗑️ Delete Product</h3>
+        <p class="meta" style="margin-top:6px; color:var(--ink);">Enter Admin PIN to permanently delete this product from Firebase.</p>
+        <label>Enter Admin PIN</label>
         <input type="password" id="deletePinInput" autocomplete="new-password" placeholder="••••••••" />
         <div style="display:flex; gap:8px; margin-top:16px;">
           <button class="btn btn-danger" id="btnConfirmDelete" onclick="confirmDeleteProduct()">Delete Permanently</button>
-          <button class="btn btn-outline" id="btnCancelDelete" onclick="closeDeleteModal()">Cancel</button>
+          <button class="btn btn-outline" onclick="closeDeleteModal()">Cancel</button>
         </div>
       </div>
     </div>
@@ -731,12 +857,12 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- Firebase (Firestore) + Pi SDK Logic -->
+  <!-- Firebase + Pi SDK Logic -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
     import {
-      getFirestore, collection, addDoc, doc, getDoc, setDoc, deleteDoc, onSnapshot, query, orderBy
+      getFirestore, collection, addDoc, doc, getDoc, setDoc, updateDoc, deleteDoc,
+      onSnapshot, query, orderBy, limit
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -753,14 +879,16 @@
     const PI_AUTH_SCOPES = ["username", "payments"];
     const PI_SANDBOX_MODE = true;
     const FREE_FILE_MAX_MB = 15;
+    const PAGE_SIZE = 24;
 
     let db = null;
+    let itemsLimit = PAGE_SIZE;
+    let itemsUnsub = null;
 
     try {
       const app = initializeApp(firebaseConfig);
-      getAnalytics(app);
       db = getFirestore(app);
-      document.getElementById("syncStatus").innerText = "🟢 Live (Firestore Spark Plan Connected)";
+      document.getElementById("syncStatus").innerText = "🟢 Live (Firestore Connected)";
     } catch (e) {
       console.warn("Firebase init error:", e);
       document.getElementById("syncStatus").innerText = "🟡 Offline Mode (Local Storage)";
@@ -768,7 +896,6 @@
 
     try { Pi.init({ version: "2.0", sandbox: PI_SANDBOX_MODE }); } catch (e) {}
 
-    // Security & sanitization helpers
     const esc = (str = "") => String(str)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
@@ -785,6 +912,28 @@
       }
     };
 
+    function convertGDriveUrl(url = "") {
+      const clean = String(url || "").trim();
+      const matchFile = clean.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (matchFile && matchFile[1]) return `https://drive.google.com/uc?export=download&id=${matchFile[1]}`;
+      const matchId = clean.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/);
+      if (matchId && matchId[1]) return `https://drive.google.com/uc?export=download&id=${matchId[1]}`;
+      return clean;
+    }
+
+    window.previewDriveHint = (inputId, hintId) => {
+      const val = document.getElementById(inputId).value.trim();
+      const hint = document.getElementById(hintId);
+      const converted = convertGDriveUrl(val);
+      if (converted !== val && val.includes("drive.google.com")) {
+        hint.innerText = currentLang === "hi"
+          ? "✅ Google Drive लिंक पहचाना गया — डायरेक्ट डाउनलोड के लिए ऑटो-फिक्स होगा।"
+          : "✅ Google Drive link detected — will auto-convert to direct download.";
+      } else {
+        hint.innerText = "";
+      }
+    };
+
     const calcDiscountedPrice = (basePrice, discountPct) => {
       const base = Number(basePrice) || 0;
       const pct = Math.min(90, Math.max(0, Number(discountPct) || 0));
@@ -793,8 +942,9 @@
     };
 
     let currentLang = localStorage.getItem("pdm_lang") || "en";
-    let currentUser = { username: "Guest_Pioneer", isLoggedIn: false };
-    let isAdminLoggedIn = localStorage.getItem("pdm_is_admin") === "true";
+    let currentUser = { username: "Guest_Pioneer", isLoggedIn: false, isPiAuth: false };
+    let adminToken = sessionStorage.getItem("pdm_admin_token") || "";
+    let isAdminLoggedIn = Boolean(adminToken);
 
     let settings = JSON.parse(localStorage.getItem("pdm_settings")) || {
       brandName: "Pioneer Digital Market",
@@ -804,15 +954,13 @@
       boostFee: 5
     };
 
-    let userQuota = {
-      monthlyFreeCount: 0,
-      lastResetMonth: getCurrentMonthKey()
-    };
-
+    let userQuota = { monthlyFreeCount: 0, lastResetMonth: getCurrentMonthKey() };
     let items = [];
     let orders = [];
     let promos = [];
     let reviews = [];
+    let unlockedIds = JSON.parse(localStorage.getItem("pdm_unlocked") || "[]");
+    let unlockedUrlMap = JSON.parse(localStorage.getItem("pdm_unlocked_urls") || "{}");
     let globalCoupons = JSON.parse(localStorage.getItem("pdm_coupons")) || [];
 
     let activePreviewItem = null;
@@ -820,19 +968,57 @@
     let activeCouponCode = "";
     let selectedStar = 5;
     let pendingDeleteId = null;
+    let pendingEditId = null;
 
     function getCurrentMonthKey() {
       const d = new Date();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      return `${d.getFullYear()}-${m}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
     }
 
-    function getMaxFreeLimit() {
-      return Number(settings.freeLimit) || 3;
+    const getMaxFreeLimit = () => Number(settings.freeLimit) || 3;
+    const getMaxFreeSizeMB = () => Number(settings.maxSizeMB) || FREE_FILE_MAX_MB;
+    const isUnlocked = (itemId) => unlockedIds.includes(itemId);
+
+    function markUnlocked(itemId, downloadUrl = "") {
+      if (!unlockedIds.includes(itemId)) {
+        unlockedIds.push(itemId);
+        localStorage.setItem("pdm_unlocked", JSON.stringify(unlockedIds));
+      }
+      if (downloadUrl && isSafeUrl(downloadUrl)) {
+        unlockedUrlMap[itemId] = convertGDriveUrl(downloadUrl);
+        localStorage.setItem("pdm_unlocked_urls", JSON.stringify(unlockedUrlMap));
+      }
+      if (db && currentUser.isPiAuth) {
+        setDoc(doc(db, "users", currentUser.username, "purchases", itemId), {
+          itemId, unlockedAt: Date.now()
+        }, { merge: true }).catch(() => {});
+      }
+      renderLibrary();
     }
 
-    function getMaxFreeSizeMB() {
-      return Number(settings.maxSizeMB) || FREE_FILE_MAX_MB;
+    async function loadUserPurchases(username) {
+      if (!db || !currentUser.isPiAuth) return;
+      try {
+        onSnapshot(collection(db, "users", username, "purchases"), (snap) => {
+          snap.docs.forEach(d => {
+            if (!unlockedIds.includes(d.id)) unlockedIds.push(d.id);
+          });
+          localStorage.setItem("pdm_unlocked", JSON.stringify(unlockedIds));
+          renderLibrary();
+        });
+      } catch (e) {}
+    }
+
+    function updateGuestBanner() {
+      const banner = document.getElementById("guestBanner");
+      if (!currentUser.isPiAuth) {
+        banner.innerText = currentLang === "hi"
+          ? "⚠️ आप Guest मोड में हैं। अपनी खरीदारी सेव रखने के लिए Pi Browser में 'Pi Login' करें।"
+          : "⚠️ Browsing as Guest. Open in Pi Browser & tap 'Pi Login' to save your purchases permanently.";
+        banner.classList.add("show");
+      } else {
+        banner.classList.remove("show");
+      }
     }
 
     function updateQuotaUI() {
@@ -850,52 +1036,30 @@
       }
 
       if (isAdminLoggedIn) {
-        if (statEl) {
-          statEl.innerText = currentLang === "hi" ? "अनलिमिटेड" : "Unlimited";
-          statEl.style.color = "#000";
-        }
-        if (bannerEl) {
-          bannerEl.innerHTML = currentLang === "hi"
-            ? "👑 <b>एडमिन मोड:</b> अनलिमिटेड प्रोडक्ट अपलोड और फ़ाइल साइज़ (कोई लिमिट नहीं)"
-            : "👑 <b>Admin Mode:</b> Unlimited uploads &amp; file size (no limits)";
-        }
-        if (resetEl) {
-          resetEl.innerText = currentLang === "hi" ? "सभी लिमिट हटा दी गई हैं" : "All limits bypassed";
-        }
+        if (statEl) { statEl.innerText = currentLang === "hi" ? "अनलिमिटेड" : "Unlimited"; statEl.style.color = "#000"; }
+        if (bannerEl) bannerEl.innerHTML = currentLang === "hi" ? "👑 <b>एडमिन मोड:</b> अनलिमिटेड प्रोडक्ट अपलोड और फ़ाइल साइज़" : "👑 <b>Admin Mode:</b> Unlimited uploads &amp; file size";
+        if (resetEl) resetEl.innerText = currentLang === "hi" ? "सभी लिमिट हटा दी गई हैं" : "All limits bypassed";
         return;
       }
 
-      if (statEl) {
-        statEl.innerText = `${used} / ${maxL}`;
-        statEl.style.color = used >= maxL ? "var(--danger)" : "#000";
-      }
+      if (statEl) { statEl.innerText = `${used} / ${maxL}`; statEl.style.color = used >= maxL ? "var(--danger)" : "#000"; }
       if (bannerEl) {
         bannerEl.innerHTML = currentLang === "hi"
           ? `इस महीने उपयोग किए गए फ्री अपलोड/डाउनलोड: <b><span id="formQuotaCount">${used}</span> / <span id="formQuotaMax">${maxL}</span></b>`
           : `Monthly Free Uploads/Downloads used: <b><span id="formQuotaCount">${used}</span> / <span id="formQuotaMax">${maxL}</span></b>`;
       }
-      if (resetEl) {
-        resetEl.innerText = currentLang === "hi" ? "हर महीने ऑटोमैटिक रीसेट होता है" : "Resets automatically every month";
-      }
+      if (resetEl) resetEl.innerText = currentLang === "hi" ? "हर महीने ऑटोमैटिक रीसेट होता है" : "Resets automatically every month";
     }
 
     async function loadAndResetUserQuota(username) {
-      if (isAdminLoggedIn) {
-        updateQuotaUI();
-        return userQuota;
-      }
-
+      if (isAdminLoggedIn) { updateQuotaUI(); return userQuota; }
       const currentMonth = getCurrentMonthKey();
       const localKey = `pdm_quota_${username}`;
 
       if (!db) {
         const cached = JSON.parse(localStorage.getItem(localKey) || "null");
-        if (cached && cached.lastResetMonth === currentMonth) {
-          userQuota = cached;
-        } else {
-          userQuota = { monthlyFreeCount: 0, lastResetMonth: currentMonth };
-          localStorage.setItem(localKey, JSON.stringify(userQuota));
-        }
+        userQuota = (cached && cached.lastResetMonth === currentMonth) ? cached : { monthlyFreeCount: 0, lastResetMonth: currentMonth };
+        localStorage.setItem(localKey, JSON.stringify(userQuota));
         updateQuotaUI();
         return userQuota;
       }
@@ -903,62 +1067,27 @@
       try {
         const userRef = doc(db, "users", username);
         const snap = await getDoc(userRef);
-
-        if (!snap.exists()) {
+        if (!snap.exists() || snap.data().lastResetMonth !== currentMonth) {
           userQuota = { monthlyFreeCount: 0, lastResetMonth: currentMonth };
-          await setDoc(userRef, {
-            username,
-            monthlyFreeCount: 0,
-            lastResetMonth: currentMonth,
-            updatedAt: Date.now()
-          }, { merge: true });
+          await setDoc(userRef, { username, ...userQuota, updatedAt: Date.now() }, { merge: true });
         } else {
-          const data = snap.data();
-          if (data.lastResetMonth !== currentMonth) {
-            userQuota = { monthlyFreeCount: 0, lastResetMonth: currentMonth };
-            await setDoc(userRef, {
-              monthlyFreeCount: 0,
-              lastResetMonth: currentMonth,
-              updatedAt: Date.now()
-            }, { merge: true });
-          } else {
-            userQuota = {
-              monthlyFreeCount: Number(data.monthlyFreeCount) || 0,
-              lastResetMonth: data.lastResetMonth
-            };
-          }
+          userQuota = { monthlyFreeCount: Number(snap.data().monthlyFreeCount) || 0, lastResetMonth: snap.data().lastResetMonth };
         }
         localStorage.setItem(localKey, JSON.stringify(userQuota));
       } catch (err) {
         console.warn("Quota sync error:", err);
       }
-
       updateQuotaUI();
       return userQuota;
     }
 
     async function incrementUserFreeCount(username) {
       if (isAdminLoggedIn) return userQuota;
-
       const currentMonth = getCurrentMonthKey();
       await loadAndResetUserQuota(username);
-      const nextCount = (Number(userQuota.monthlyFreeCount) || 0) + 1;
-
-      userQuota = {
-        monthlyFreeCount: nextCount,
-        lastResetMonth: currentMonth
-      };
+      userQuota = { monthlyFreeCount: (Number(userQuota.monthlyFreeCount) || 0) + 1, lastResetMonth: currentMonth };
       localStorage.setItem(`pdm_quota_${username}`, JSON.stringify(userQuota));
-
-      if (db) {
-        const userRef = doc(db, "users", username);
-        await setDoc(userRef, {
-          username,
-          monthlyFreeCount: nextCount,
-          lastResetMonth: currentMonth,
-          updatedAt: Date.now()
-        }, { merge: true });
-      }
+      if (db) await setDoc(doc(db, "users", username), { username, ...userQuota, updatedAt: Date.now() }, { merge: true });
       updateQuotaUI();
       return userQuota;
     }
@@ -972,90 +1101,72 @@
 
     const I18N = {
       en: {
-        htmlLang: "en",
-        skipSplash: "Skip →",
-        tagline: "Pro Digital Storefront & Pi Checkout",
-        loginBtn: "Pi Login",
-        tabMarket: "🛒 Storefront",
-        tabUpload: "📤 Publish Product",
-        tabEarnings: "💰 Earnings",
-        tabPromo: "🚀 Promotions",
-        tabAi: "🤖 AI Copy",
-        tabAbout: "ℹ️ About Us",
-        tabPrivacy: "🛡️ Privacy Policy",
-        tabAdmin: "🔒 Admin",
-        aboutHeading: "About Us",
-        aboutIntro: "Welcome to Pioneer Digital Market! Your one-stop destination for smart digital marketing blueprints and professional services.",
-        aboutList: `
-          <li><b>Everything in One Place:</b> Access ready-to-use digital marketing strategies, guides, and services effortlessly.</li>
-          <li><b>Fast &amp; Reliable:</b> Powered by modern cloud technology (Firebase &amp; Render) for smooth, secure, and fast performance.</li>
-          <li><b>Growth-Focused:</b> Designed to help businesses and creators save time and scale their online presence easily.</li>`,
-        privacyHeading: "Privacy Policy",
-        privacyIntro: "We respect your privacy and are committed to protecting your data.",
-        privacyList: `
-          <li><b>Data Collection:</b> We only collect basic information necessary to provide our services and improve your app experience.</li>
-          <li><b>Security:</b> Your information is securely handled using trusted cloud infrastructure (Firebase &amp; Render).</li>
-          <li><b>No Data Selling:</b> We do not sell, rent, or misuse your personal information with third parties.</li>`,
-        searchPh: "Search PDFs, courses, templates, tools...",
-        emptyTitle: "No products published yet",
-        emptySub: "Be the first creator to publish a real PDF or digital product with cover art.",
-        buyBtn: "Buy & Download",
+        htmlLang: "en", skipSplash: "Skip →", tagline: "Pro Digital Storefront & Pi Checkout", loginBtn: "Pi Login",
+        heroPill: "⚡ Powered by Pi Network", heroTitle: "Go from zero to selling digital goods.",
+        heroDesc: "Discover PDFs, code, templates, and tools — or publish your own and keep 85% of every sale with instant Pi checkout.",
+        heroStartBtn: "📤 Start Selling", heroExploreBtn: "🛒 Explore Market",
+        lblStatItems: "Live Products", lblStatComm: "Platform Fee", lblStatLimit: "Free Uploads/Downloads", lblStatMyQuota: "Used This Month",
+        tabMarket: "🛒 Storefront", tabLibrary: "📚 My Library", tabUpload: "📤 Publish Product", tabEarnings: "💰 Earnings",
+        tabPromo: "🚀 Promotions", tabAi: "🤖 AI Copy", tabAbout: "ℹ️ About Us", tabPrivacy: "🛡️ Privacy Policy", tabAdmin: "🔒 Admin",
+        libHeading: "📚 My Library", libSubtext: "All digital products you have purchased or unlocked for download.",
+        libEmpty: "No unlocked products yet. Buy or unlock a free item from the Storefront!",
+        upHeading: "Publish a Digital Product", lblUpTitle: "Product Title *", lblUpCat: "Category", lblUpFileSize: "File Size (in MB) *",
+        lblIsFree: "Listing Type (Paid / Free)", lblUpPrice: "Price (in Pi) *", lblUpCover: "Cover Image URL (Direct JPG/PNG/WebP Link)",
+        lblUpCoupon: "Coupon Code (Optional)", lblUpDiscount: "Discount (%)", lblUpDesc: "Product Description *",
+        lblUpFile: "Google Drive / PDF / File Download URL *", btnUpload: "Publish Live →", btnLoadMore: "Load More Products ↓",
+        aboutHeading: "About Us", aboutIntro: "Welcome to Pioneer Digital Market! Your one-stop destination for smart digital marketing blueprints and professional services.",
+        aboutList: `<li><b>Everything in One Place:</b> Access ready-to-use digital marketing strategies, guides, and services effortlessly.</li><li><b>Fast &amp; Reliable:</b> Powered by modern cloud technology (Firebase &amp; Render) for smooth, secure, and fast performance.</li><li><b>Growth-Focused:</b> Designed to help businesses and creators save time and scale their online presence easily.</li>`,
+        privacyHeading: "Privacy Policy", privacyIntro: "We respect your privacy and are committed to protecting your data.",
+        privacyList: `<li><b>Data Collection:</b> We only collect basic information necessary to provide our services and improve your app experience.</li><li><b>Security:</b> Your information is securely handled using trusted cloud infrastructure (Firebase &amp; Render).</li><li><b>No Data Selling:</b> We do not sell, rent, or misuse your personal information with third parties.</li>`,
+        searchPh: "Search PDFs, courses, templates, tools...", catAll: "All Categories",
+        sortFeatured: "Sort: Featured & Newest", sortPriceAsc: "Price: Low to High", sortPriceDesc: "Price: High to Low", sortTopRated: "Rating: Highest First",
+        chipAll: "All", chipNotes: "📄 Notes / PDF", chipCode: "💻 Code", chipDesign: "🎨 Design", chipMarketing: "📈 Marketing", chipFree: "🎁 Free",
+        emptyTitle: "No products found", emptySub: "Try a different search/filter or be the first creator to publish a product.",
+        buyBtn: "Buy & Unlock Instant Download", dlBtn: "⬇️ Open / Download File Now",
+        reviewLockMsg: "🔒 Purchase or unlock this product to post a Verified Buyer review.",
         upSubtext: (c, m) => `Keep ${100 - c}% of every sale (${c}% platform fee). Max Free file size: <span id="maxSizeLabel">${m}</span> MB`,
         splitText: (get, comm, pct) => `You earn: ${get} Pi | Platform fee (${pct}%): ${comm} Pi`,
-        uploadOk: "Product & link published live!",
-        payOk: "Payment verified! Your download is unlocked.",
-        payCancel: "Payment cancelled.",
-        payErr: "Payment verification error.",
+        uploadOk: "Product & link published live!", editOk: "Product listing updated!",
+        payOk: "Payment verified! Your download is unlocked.", payCancel: "Payment cancelled.", payErr: "Payment verification error.",
         fillAll: "Please fill title, file size (MB), description, and paste a valid http/https download URL.",
         invalidUrl: "Please enter a valid URL starting with https:// or http://",
         sizeLimitErr: (m) => `File size cannot exceed ${m} MB!`,
         quotaLimitErr: (l) => `Monthly limit reached! You have already used ${l} free uploads/downloads this month.`,
-        wrongPin: "Invalid Admin PIN!",
-        settingsSaved: "Admin settings saved!",
-        deletedOk: "Product permanently deleted from Firebase!"
+        wrongPin: "Invalid Admin PIN!", settingsSaved: "Admin settings saved!", deletedOk: "Product permanently deleted from Firebase!"
       },
       hi: {
-        htmlLang: "hi",
-        skipSplash: "स्किप करें →",
-        tagline: "प्रो डिजिटल स्टोरफ्रंट व Pi चेकआउट",
-        loginBtn: "Pi लॉगिन",
-        tabMarket: "🛒 स्टोरफ्रंट",
-        tabUpload: "📤 प्रोडक्ट पब्लिश",
-        tabEarnings: "💰 कमाई (Earnings)",
-        tabPromo: "🚀 प्रमोशन",
-        tabAi: "🤖 AI कॉपी",
-        tabAbout: "ℹ️ हमारे बारे में",
-        tabPrivacy: "🛡️ गोपनीयता नीति",
-        tabAdmin: "🔒 एडमिन",
-        aboutHeading: "हमारे बारे में (About Us)",
-        aboutIntro: "Pioneer Digital Market में आपका स्वागत है! स्मार्ट डिजिटल मार्केटिंग ब्लूप्रिंट और प्रोफेशनल सेवाओं के लिए आपका वन-स्टॉप डेस्टिनेशन।",
-        aboutList: `
-          <li><b>एक ही जगह सब कुछ:</b> डिजिटल मार्केटिंग रणनीतियाँ, गाइड और सेवाएं बिना किसी झंझट के आसानी से प्राप्त करें।</li>
-          <li><b>तेज़ और भरोसेमंद:</b> आधुनिक क्लाउड तकनीक (Firebase और Render) से संचालित, जो स्मूथ, सुरक्षित और तेज़ अनुभव देता है।</li>
-          <li><b>ग्रोथ पर फोकस:</b> बिज़नेस और क्रिएटर्स का समय बचाने और ऑनलाइन पहचान को आसानी से बढ़ाने के लिए तैयार किया गया है।</li>`,
-        privacyHeading: "गोपनीयता नीति (Privacy Policy)",
-        privacyIntro: "हम आपकी निजता (Privacy) का सम्मान करते हैं और आपके डेटा की सुरक्षा के लिए प्रतिबद्ध हैं।",
-        privacyList: `
-          <li><b>डेटा संग्रह:</b> हम केवल वही बुनियादी जानकारी लेते हैं जो बेहतर सेवाएं और ऐप अनुभव देने के लिए ज़रूरी है।</li>
-          <li><b>सुरक्षा:</b> आपकी जानकारी सुरक्षित क्लाउड तकनीक (Firebase और Render) के ज़रिए संभाली जाती है।</li>
-          <li><b>डेटा साझा नहीं करना:</b> हम आपकी व्यक्तिगत जानकारी को किसी भी थर्ड पार्टी को बेचते या दुरुपयोग नहीं करते हैं।</li>`,
-        searchPh: "PDF, कोर्स, टेम्पलेट या टूल्स खोजें...",
-        emptyTitle: "अभी कोई प्रोडक्ट पब्लिश नहीं है",
-        emptySub: "कवर इमेज और असली PDF/फ़ाइल लिंक के साथ अपना पहला प्रोडक्ट पब्लिश करें।",
-        buyBtn: "खरीदें व डाउनलोड",
+        htmlLang: "hi", skipSplash: "स्किप करें →", tagline: "प्रो डिजिटल स्टोरफ्रंट व Pi चेकआउट", loginBtn: "Pi लॉगिन",
+        heroPill: "⚡ Pi Network द्वारा संचालित", heroTitle: "शून्य से डिजिटल प्रोडक्ट बेचना शुरू करें।",
+        heroDesc: "PDF, कोड, टेम्पलेट और टूल्स खोजें — या अपना प्रोडक्ट पब्लिश करें और हर बिक्री का 85% रखें।",
+        heroStartBtn: "📤 बेचना शुरू करें", heroExploreBtn: "🛒 मार्केट देखें",
+        lblStatItems: "लाइव प्रोडक्ट्स", lblStatComm: "प्लेटफ़ॉर्म शुल्क", lblStatLimit: "फ्री अपलोड/डाउनलोड", lblStatMyQuota: "इस महीने उपयोग",
+        tabMarket: "🛒 स्टोरफ्रंट", tabLibrary: "📚 मेरी लाइब्रेरी", tabUpload: "📤 प्रोडक्ट पब्लिश", tabEarnings: "💰 कमाई (Earnings)",
+        tabPromo: "🚀 प्रमोशन", tabAi: "🤖 AI कॉपी", tabAbout: "ℹ️ हमारे बारे में", tabPrivacy: "🛡️ गोपनीयता नीति", tabAdmin: "🔒 एडमिन",
+        libHeading: "📚 मेरी लाइब्रेरी", libSubtext: "आपके द्वारा खरीदे या अनलॉक किए गए सभी डिजिटल प्रोडक्ट्स यहाँ दिखते हैं।",
+        libEmpty: "अभी कोई प्रोडक्ट अनलॉक नहीं है। स्टोरफ्रंट से कोई प्रोडक्ट खरीदें या फ्री अनलॉक करें!",
+        upHeading: "नया डिजिटल प्रोडक्ट पब्लिश करें", lblUpTitle: "प्रोडक्ट टाइटल *", lblUpCat: "कैटेगरी", lblUpFileSize: "फ़ाइल साइज़ (MB में) *",
+        lblIsFree: "लिस्टिंग प्रकार (पेड / फ्री)", lblUpPrice: "कीमत (Pi में) *", lblUpCover: "कवर इमेज URL (JPG/PNG/WebP लिंक)",
+        lblUpCoupon: "कूपन कोड (वैकल्पिक)", lblUpDiscount: "डिस्काउंट (%)", lblUpDesc: "प्रोडक्ट विवरण *",
+        lblUpFile: "Google Drive / PDF / डाउनलोड URL *", btnUpload: "लाइव पब्लिश करें →", btnLoadMore: "और प्रोडक्ट्स लोड करें ↓",
+        aboutHeading: "हमारे बारे में (About Us)", aboutIntro: "Pioneer Digital Market में आपका स्वागत है! स्मार्ट डिजिटल मार्केटिंग ब्लूप्रिंट और प्रोफेशनल सेवाओं के लिए आपका वन-स्टॉप डेस्टिनेशन।",
+        aboutList: `<li><b>एक ही जगह सब कुछ:</b> डिजिटल मार्केटिंग रणनीतियाँ, गाइड और सेवाएं बिना किसी झंझट के आसानी से प्राप्त करें।</li><li><b>तेज़ और भरोसेमंद:</b> आधुनिक क्लाउड तकनीक (Firebase और Render) से संचालित, जो स्मूथ, सुरक्षित और तेज़ अनुभव देता है।</li><li><b>ग्रोथ पर फोकस:</b> बिज़नेस और क्रिएटर्स का समय बचाने और ऑनलाइन पहचान को आसानी से बढ़ाने के लिए तैयार किया गया है।</li>`,
+        privacyHeading: "गोपनीयता नीति (Privacy Policy)", privacyIntro: "हम आपकी निजता (Privacy) का सम्मान करते हैं और आपके डेटा की सुरक्षा के लिए प्रतिबद्ध हैं।",
+        privacyList: `<li><b>डेटा संग्रह:</b> हम केवल वही बुनियादी जानकारी लेते हैं जो बेहतर सेवाएं और ऐप अनुभव देने के लिए ज़रूरी है।</li><li><b>सुरक्षा:</b> आपकी जानकारी सुरक्षित क्लाउड तकनीक (Firebase और Render) के ज़रिए संभाली जाती है।</li><li><b>डेटा साझा नहीं करना:</b> हम आपकी व्यक्तिगत जानकारी को किसी भी थर्ड पार्टी को बेचते या दुरुपयोग नहीं करते हैं।</li>`,
+        searchPh: "PDF, कोर्स, टेम्पलेट या टूल्स खोजें...", catAll: "सभी कैटेगरी",
+        sortFeatured: "क्रम: फ़ीचर्ड व नए", sortPriceAsc: "कीमत: कम से ज़्यादा", sortPriceDesc: "कीमत: ज़्यादा से कम", sortTopRated: "रेटिंग: सबसे अच्छी पहले",
+        chipAll: "सभी", chipNotes: "📄 नोट्स / PDF", chipCode: "💻 कोड", chipDesign: "🎨 डिज़ाइन", chipMarketing: "📈 मार्केटिंग", chipFree: "🎁 फ्री",
+        emptyTitle: "कोई प्रोडक्ट नहीं मिला", emptySub: "दूसरा सर्च या फ़िल्टर आज़माएं, या अपना पहला प्रोडक्ट पब्लिश करें।",
+        buyBtn: "खरीदें व तुरंत डाउनलोड करें", dlBtn: "⬇️ फ़ाइल अभी खोलें / डाउनलोड करें",
+        reviewLockMsg: "🔒 Verified Buyer रिव्यू देने के लिए पहले इस प्रोडक्ट को खरीदें या अनलॉक करें।",
         upSubtext: (c, m) => `हर बिक्री का ${100 - c}% आपका (${c}% प्लेटफ़ॉर्म शुल्क)। अधिकतम फ्री साइज़: <span id="maxSizeLabel">${m}</span> MB`,
         splitText: (get, comm, pct) => `आपकी कमाई: ${get} Pi | शुल्क (${pct}%): ${comm} Pi`,
-        uploadOk: "प्रोडक्ट और लिंक लाइव हो गए!",
-        payOk: "पेमेंट वेरीफाई हुआ! डाउनलोड अनलॉक हो गया।",
-        payCancel: "पेमेंट रद्द किया गया।",
-        payErr: "पेमेंट वेरीफिकेशन में त्रुटि आई।",
+        uploadOk: "प्रोडक्ट और लिंक लाइव हो गए!", editOk: "प्रोडक्ट लिस्टिंग अपडेट हो गई!",
+        payOk: "पेमेंट वेरीफाई हुआ! डाउनलोड अनलॉक हो गया।", payCancel: "पेमेंट रद्द किया गया।", payErr: "पेमेंट वेरीफिकेशन में त्रुटि आई।",
         fillAll: "कृपया टाइटल, फ़ाइल साइज़ (MB), विवरण भरें और सही http/https डाउनलोड URL पेस्ट करें।",
         invalidUrl: "कृपया https:// या http:// से शुरू होने वाला सही URL डालें।",
         sizeLimitErr: (m) => `फ़ाइल साइज़ ${m} MB से ज़्यादा नहीं हो सकता!`,
         quotaLimitErr: (l) => `इस महीने की सीमा पूरी हो गई! आप ${l} फ्री अपलोड/डाउनलोड उपयोग कर चुके हैं।`,
-        wrongPin: "गलत एडमिन PIN!",
-        settingsSaved: "एडमिन सेटिंग्स सेव हो गईं!",
-        deletedOk: "प्रोडक्ट Firebase से परमानेंट डिलीट हो गया!"
+        wrongPin: "गलत एडमिन PIN!", settingsSaved: "एडमिन सेटिंग्स सेव हो गईं!", deletedOk: "प्रोडक्ट Firebase से परमानेंट डिलीट हो गया!"
       }
     };
     const t = () => I18N[currentLang] || I18N.en;
@@ -1071,42 +1182,47 @@
 
     function formatFileSizeMB(item) {
       if (item.fileSizeMB) return `${item.fileSizeMB} MB`;
-      if (item.fileSize) {
-        if (item.fileSize < 1024 * 1024) return (item.fileSize / 1024).toFixed(1) + " KB";
-        return (item.fileSize / (1024 * 1024)).toFixed(2) + " MB";
-      }
+      if (item.fileSize) return item.fileSize < 1024 * 1024 ? (item.fileSize / 1024).toFixed(1) + " KB" : (item.fileSize / (1024 * 1024)).toFixed(2) + " MB";
       return "";
     }
 
+    window.selectCatChip = (cat) => { document.getElementById("catFilter").value = cat; window.syncCatChips(); window.renderMarket(); };
+    window.syncCatChips = () => {
+      const current = document.getElementById("catFilter").value;
+      document.querySelectorAll("#filterChips .filter-chip").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-cat") === current));
+    };
+
     window.handleCategoryChange = () => {
-      const cat = document.getElementById("upCat").value;
-      const isFreeBox = document.getElementById("upIsFree");
-      if (cat === "Free") {
-        isFreeBox.checked = true;
+      if (document.getElementById("upCat").value === "Free") {
+        document.getElementById("upIsFree").checked = true;
         window.handleFreeToggle();
       }
     };
-
     window.handleFreeToggle = () => {
       const isFree = document.getElementById("upIsFree").checked;
       const priceInput = document.getElementById("upPrice");
+      priceInput.disabled = isFree;
       if (isFree) {
         priceInput.value = "0";
-        priceInput.disabled = true;
-        if (isAdminLoggedIn) {
-          document.getElementById("splitPreview").innerText = currentLang === "hi"
-            ? "👑 एडमिन फ्री फ़ाइल (अनलिमिटेड साइज़ व कोटा)"
-            : "👑 Admin Free file (Unlimited size & quota)";
-        } else {
-          document.getElementById("splitPreview").innerText = currentLang === "hi"
-            ? `फ्री फ़ाइल (अधिकतम ${getMaxFreeSizeMB()} MB, ${getMaxFreeLimit()}/माह कोटा लागू)`
-            : `Free file (Max ${getMaxFreeSizeMB()} MB, counts toward monthly quota)`;
-        }
+        document.getElementById("splitPreview").innerText = isAdminLoggedIn ? "👑 Admin Free file (Unlimited)" : `Free file (Max ${getMaxFreeSizeMB()} MB)`;
       } else {
-        priceInput.disabled = false;
         if (priceInput.value === "0") priceInput.value = "";
         window.calcSplit();
       }
+    };
+
+    window.handleEditCategoryChange = () => {
+      if (document.getElementById("edCat").value === "Free") {
+        document.getElementById("edIsFree").checked = true;
+        window.handleEditFreeToggle();
+      }
+    };
+    window.handleEditFreeToggle = () => {
+      const isFree = document.getElementById("edIsFree").checked;
+      const priceInput = document.getElementById("edPrice");
+      priceInput.disabled = isFree;
+      if (isFree) priceInput.value = "0";
+      else if (priceInput.value === "0") priceInput.value = "";
     };
 
     const splashScreen = document.getElementById("splashScreen");
@@ -1120,11 +1236,7 @@
     setTimeout(window.closeSplash, 8000);
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        window.closePreviewModal();
-        window.closeAdminModal();
-        window.closeDeleteModal();
-      }
+      if (e.key === "Escape") { window.closePreviewModal(); window.closeEditModal(); window.closeAdminModal(); window.closeDeleteModal(); }
     });
 
     function applySettings() {
@@ -1133,9 +1245,7 @@
       document.getElementById("statComm").innerText = settings.commission + "%";
       document.getElementById("statLimit").innerText = settings.freeLimit + "/mo";
       document.getElementById("statItems").innerText = items.length;
-      document.getElementById("upSubtext").innerHTML = isAdminLoggedIn
-        ? (currentLang === "hi" ? "👑 एडमिन के लिए सभी लिमिट अनलिमिटेड हैं।" : "👑 All upload &amp; file size limits are unlimited for Admin.")
-        : L.upSubtext(settings.commission, getMaxFreeSizeMB());
+      document.getElementById("upSubtext").innerHTML = isAdminLoggedIn ? "👑 Admin Mode: Unlimited uploads &amp; file size." : L.upSubtext(settings.commission, getMaxFreeSizeMB());
       document.getElementById("boostFeeLabel").innerText = settings.boostFee + " Pi";
       updateQuotaUI();
     }
@@ -1143,62 +1253,63 @@
     function applyLanguage() {
       const L = t();
       document.documentElement.lang = L.htmlLang;
-      document.getElementById("skipSplashBtn").innerText = L.skipSplash;
-      document.getElementById("appTagline").innerText = L.tagline;
+      const map = {
+        skipSplashBtn: L.skipSplash, appTagline: L.tagline, heroPill: L.heroPill, heroTitle: L.heroTitle, heroDesc: L.heroDesc,
+        heroStartBtn: L.heroStartBtn, heroExploreBtn: L.heroExploreBtn, lblStatItems: L.lblStatItems, lblStatComm: L.lblStatComm,
+        lblStatLimit: L.lblStatLimit, lblStatMyQuota: L.lblStatMyQuota, tabMarket: L.tabMarket, tabLibrary: L.tabLibrary,
+        tabUpload: L.tabUpload, tabEarnings: L.tabEarnings, tabPromo: L.tabPromo, tabAi: L.tabAi, tabAbout: L.tabAbout,
+        tabPrivacy: L.tabPrivacy, tabAdmin: L.tabAdmin, libHeading: L.libHeading, libSubtext: L.libSubtext,
+        upHeading: L.upHeading, lblUpTitle: L.lblUpTitle, lblUpCat: L.lblUpCat, lblUpFileSize: L.lblUpFileSize,
+        lblIsFree: L.lblIsFree, lblUpPrice: L.lblUpPrice, lblUpCover: L.lblUpCover, lblUpCoupon: L.lblUpCoupon,
+        lblUpDiscount: L.lblUpDiscount, lblUpDesc: L.lblUpDesc, lblUpFile: L.lblUpFile, btnUpload: L.btnUpload,
+        btnLoadMore: L.btnLoadMore, aboutHeading: L.aboutHeading, aboutIntro: L.aboutIntro, privacyHeading: L.privacyHeading,
+        privacyIntro: L.privacyIntro, catAll: L.catAll, sortFeatured: L.sortFeatured, sortPriceAsc: L.sortPriceAsc,
+        sortPriceDesc: L.sortPriceDesc, sortTopRated: L.sortTopRated, chipAll: L.chipAll, chipNotes: L.chipNotes,
+        chipCode: L.chipCode, chipDesign: L.chipDesign, chipMarketing: L.chipMarketing, chipFree: L.chipFree, pvDownloadBtn: L.dlBtn
+      };
+      Object.entries(map).forEach(([id, val]) => { const el = document.getElementById(id); if (el) el.innerText = val; });
       if (!currentUser.isLoggedIn) document.getElementById("authBtn").innerText = L.loginBtn;
-      document.getElementById("tabMarket").innerText = L.tabMarket;
-      document.getElementById("tabUpload").innerText = L.tabUpload;
-      document.getElementById("tabEarnings").innerText = L.tabEarnings;
-      document.getElementById("tabPromo").innerText = L.tabPromo;
-      document.getElementById("tabAi").innerText = L.tabAi;
-      document.getElementById("tabAbout").innerText = L.tabAbout;
-      document.getElementById("tabPrivacy").innerText = L.tabPrivacy;
-      document.getElementById("tabAdmin").innerText = L.tabAdmin;
-      document.getElementById("aboutHeading").innerText = L.aboutHeading;
-      document.getElementById("aboutIntro").innerText = L.aboutIntro;
       document.getElementById("aboutList").innerHTML = L.aboutList;
-      document.getElementById("privacyHeading").innerText = L.privacyHeading;
-      document.getElementById("privacyIntro").innerText = L.privacyIntro;
       document.getElementById("privacyList").innerHTML = L.privacyList;
       document.getElementById("searchInput").placeholder = L.searchPh;
+      updateGuestBanner();
       applySettings();
       window.calcSplit();
       window.renderMarket();
+      renderLibrary();
       renderEarnings();
       renderGlobalCoupons();
       renderPromos();
     }
 
-    window.toggleLanguage = () => {
-      currentLang = currentLang === "en" ? "hi" : "en";
-      localStorage.setItem("pdm_lang", currentLang);
-      applyLanguage();
-    };
+    window.toggleLanguage = () => { currentLang = currentLang === "en" ? "hi" : "en"; localStorage.setItem("pdm_lang", currentLang); applyLanguage(); };
 
     window.switchTab = (id, el) => {
       document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
       document.querySelectorAll(".tab").forEach(tb => tb.classList.remove("active"));
       document.getElementById(id).classList.add("active");
       if (el) el.classList.add("active");
-      if (id === "earnings") {
-        renderEarnings();
-        renderGlobalCoupons();
-      }
+      if (id === "library") renderLibrary();
+      if (id === "earnings") { renderEarnings(); renderGlobalCoupons(); }
       if (id === "upload") loadAndResetUserQuota(currentUser.username);
     };
 
     window.loginWithPi = async () => {
       try {
         const auth = await Pi.authenticate(PI_AUTH_SCOPES, (p) => console.log("Incomplete payment:", p));
-        currentUser = { username: auth.user.username, isLoggedIn: true };
+        currentUser = { username: auth.user.username, isLoggedIn: true, isPiAuth: true };
         document.getElementById("authBtn").innerText = "@" + currentUser.username;
         showToast("Welcome, @" + currentUser.username);
+        await loadUserPurchases(currentUser.username);
       } catch (err) {
-        currentUser = { username: "Guest_" + Math.floor(Math.random() * 900 + 100), isLoggedIn: true };
+        currentUser = { username: "Guest_" + Math.floor(Math.random() * 900 + 100), isLoggedIn: true, isPiAuth: false };
         document.getElementById("authBtn").innerText = currentUser.username;
-        showToast("Logged in as " + currentUser.username);
+        showToast("Guest mode active (open in Pi Browser for Pi login).");
       }
+      updateGuestBanner();
       await loadAndResetUserQuota(currentUser.username);
+      window.renderMarket();
+      renderLibrary();
       renderEarnings();
     };
 
@@ -1218,93 +1329,52 @@
       const isFree = document.getElementById("upIsFree").checked || cat === "Free";
       const price = isFree ? 0 : parseFloat(document.getElementById("upPrice").value);
       const desc = document.getElementById("upDesc").value.trim();
-      const fileUrl = document.getElementById("upFile").value.trim();
+      const rawFileUrl = document.getElementById("upFile").value.trim();
+      const fileUrl = convertGDriveUrl(rawFileUrl);
       const coverUrl = document.getElementById("upCover").value.trim();
       const couponCode = document.getElementById("upCoupon").value.trim().toUpperCase();
       const discountPct = Math.min(90, Math.max(0, parseInt(document.getElementById("upDiscount").value, 10) || 0));
 
-      if (!title || isNaN(fileSizeMB) || fileSizeMB <= 0 || !desc || !isSafeUrl(fileUrl) || (!isFree && (!price || price <= 0))) {
-        return showToast(L.fillAll, true);
-      }
-      if (coverUrl && !isSafeUrl(coverUrl)) {
-        return showToast(L.invalidUrl, true);
-      }
-
+      if (!title || isNaN(fileSizeMB) || fileSizeMB <= 0 || !desc || !isSafeUrl(rawFileUrl) || (!isFree && (!price || price <= 0))) return showToast(L.fillAll, true);
+      if (coverUrl && !isSafeUrl(coverUrl)) return showToast(L.invalidUrl, true);
       if (!isAdminLoggedIn) {
-        const maxAllowedMB = getMaxFreeSizeMB();
-        const maxFreeUploads = getMaxFreeLimit();
-
-        if (fileSizeMB > maxAllowedMB) {
-          return showToast(L.sizeLimitErr(maxAllowedMB), true);
-        }
-
+        if (fileSizeMB > getMaxFreeSizeMB()) return showToast(L.sizeLimitErr(getMaxFreeSizeMB()), true);
         await loadAndResetUserQuota(currentUser.username);
-        if (isFree && userQuota.monthlyFreeCount >= maxFreeUploads) {
-          return showToast(L.quotaLimitErr(maxFreeUploads), true);
-        }
+        if (isFree && userQuota.monthlyFreeCount >= getMaxFreeLimit()) return showToast(L.quotaLimitErr(getMaxFreeLimit()), true);
       }
 
       const btn = document.getElementById("btnUpload");
       const wrap = document.getElementById("uploadProgressWrap");
       const bar = document.getElementById("uploadProgressBar");
       const txt = document.getElementById("uploadProgressText");
-
-      btn.disabled = true;
-      wrap.style.display = "block";
-      bar.style.width = "60%";
-      txt.innerText = "Publishing...";
+      btn.disabled = true; wrap.style.display = "block"; bar.style.width = "60%"; txt.innerText = "Publishing...";
 
       try {
         const newItem = {
-          title,
-          cat,
-          isFree,
-          price,
-          desc,
-          seller: currentUser.username,
-          coverUrl,
-          fileUrl,
-          fileName: title,
-          fileSizeMB,
-          fileSize: Math.round(fileSizeMB * 1024 * 1024),
+          title, cat, isFree, price, desc, seller: currentUser.username, coverUrl, fileName: title,
+          fileSizeMB, fileSize: Math.round(fileSizeMB * 1024 * 1024),
           couponCode: !isFree && couponCode && discountPct > 0 ? couponCode : "",
           discountPct: !isFree && couponCode && discountPct > 0 ? discountPct : 0,
-          boosted: false,
-          salesCount: 0,
-          createdAt: Date.now()
+          boosted: false, salesCount: 0, createdAt: Date.now()
         };
 
         if (db) {
-          await addDoc(collection(db, "items"), newItem);
+          const docRef = await addDoc(collection(db, "items"), newItem);
+          await setDoc(doc(db, "itemSecrets", docRef.id), { itemId: docRef.id, fileUrl, seller: currentUser.username, updatedAt: Date.now() });
         } else {
-          items.unshift({ id: "local_" + Date.now(), ...newItem });
-          window.renderMarket();
-          renderEarnings();
+          items.unshift({ id: "local_" + Date.now(), ...newItem, fileUrl });
+          window.renderMarket(); renderEarnings();
         }
-
-        if (isFree && !isAdminLoggedIn) {
-          await incrementUserFreeCount(currentUser.username);
-        }
-
-        bar.style.width = "100%";
-        txt.innerText = "100%";
-
-        document.getElementById("upTitle").value = "";
-        document.getElementById("upFileSize").value = "";
+        if (isFree && !isAdminLoggedIn) await incrementUserFreeCount(currentUser.username);
+        bar.style.width = "100%"; txt.innerText = "100%";
+        ["upTitle", "upFileSize", "upPrice", "upDesc", "upFile", "upCover", "upCoupon", "upDiscount"].forEach(id => document.getElementById(id).value = "");
         document.getElementById("upIsFree").checked = false;
         document.getElementById("upPrice").disabled = false;
-        document.getElementById("upPrice").value = "";
-        document.getElementById("upDesc").value = "";
-        document.getElementById("upFile").value = "";
-        document.getElementById("upCover").value = "";
-        document.getElementById("upCoupon").value = "";
-        document.getElementById("upDiscount").value = "";
         document.getElementById("splitPreview").innerText = "";
-
+        document.getElementById("upDriveHint").innerText = "";
         showToast(L.uploadOk);
         window.switchTab("market", document.getElementById("tabMarket"));
       } catch (err) {
-        console.error(err);
         showToast("Publish failed: " + (err.message || "Check Firestore rules"), true);
       } finally {
         btn.disabled = false;
@@ -1312,78 +1382,171 @@
       }
     };
 
-    window.promptDeleteProduct = (e, id) => {
-      e.stopPropagation();
-      pendingDeleteId = id;
-      document.getElementById("deletePinInput").value = "";
-      document.getElementById("deleteProductModal").classList.add("active");
+    window.openEditModal = (e, id) => {
+      if (e) e.stopPropagation();
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      pendingEditId = id;
+      const isFreeItem = Boolean(item.isFree || Number(item.price) === 0 || item.cat === "Free");
+      document.getElementById("edTitle").value = item.title || "";
+      document.getElementById("edCat").value = item.cat || "Notes";
+      document.getElementById("edFileSize").value = item.fileSizeMB || "";
+      document.getElementById("edIsFree").checked = isFreeItem;
+      document.getElementById("edPrice").value = isFreeItem ? "0" : (item.price || "");
+      document.getElementById("edPrice").disabled = isFreeItem;
+      document.getElementById("edCover").value = item.coverUrl || "";
+      document.getElementById("edCoupon").value = item.couponCode || "";
+      document.getElementById("edDiscount").value = item.discountPct || "";
+      document.getElementById("edDesc").value = item.desc || "";
+      document.getElementById("edFile").value = unlockedUrlMap[id] || item.fileUrl || "";
+      document.getElementById("edDriveHint").innerText = "";
+      document.getElementById("editProductModal").classList.add("active");
     };
+    window.closeEditModal = () => { document.getElementById("editProductModal").classList.remove("active"); pendingEditId = null; };
 
-    window.closeDeleteModal = () => {
-      document.getElementById("deleteProductModal").classList.remove("active");
-      pendingDeleteId = null;
-    };
+    window.saveEditedProduct = async () => {
+      if (!pendingEditId) return;
+      const L = t();
+      const title = document.getElementById("edTitle").value.trim();
+      const cat = document.getElementById("edCat").value;
+      const fileSizeMB = parseFloat(document.getElementById("edFileSize").value);
+      const isFree = document.getElementById("edIsFree").checked || cat === "Free";
+      const price = isFree ? 0 : parseFloat(document.getElementById("edPrice").value);
+      const coverUrl = document.getElementById("edCover").value.trim();
+      const couponCode = document.getElementById("edCoupon").value.trim().toUpperCase();
+      const discountPct = Math.min(90, Math.max(0, parseInt(document.getElementById("edDiscount").value, 10) || 0));
+      const desc = document.getElementById("edDesc").value.trim();
+      const rawFileUrl = document.getElementById("edFile").value.trim();
+      const fileUrl = rawFileUrl ? convertGDriveUrl(rawFileUrl) : "";
 
-    window.confirmDeleteProduct = async () => {
-      if (!pendingDeleteId) return;
-      const pin = document.getElementById("deletePinInput").value;
-      if (!pin) return showToast(t().wrongPin, true);
+      if (!title || isNaN(fileSizeMB) || fileSizeMB <= 0 || !desc || (!isFree && (!price || price <= 0))) return showToast(L.fillAll, true);
+      if (coverUrl && !isSafeUrl(coverUrl)) return showToast(L.invalidUrl, true);
+      if (rawFileUrl && !isSafeUrl(rawFileUrl)) return showToast(L.invalidUrl, true);
+      if (!isAdminLoggedIn && fileSizeMB > getMaxFreeSizeMB()) return showToast(L.sizeLimitErr(getMaxFreeSizeMB()), true);
 
-      const btn = document.getElementById("btnConfirmDelete");
+      const btn = document.getElementById("btnSaveEdit");
       btn.disabled = true;
+      const updatedFields = {
+        title, cat, isFree, price, desc, coverUrl, fileName: title, fileSizeMB, fileSize: Math.round(fileSizeMB * 1024 * 1024),
+        couponCode: !isFree && couponCode && discountPct > 0 ? couponCode : "",
+        discountPct: !isFree && couponCode && discountPct > 0 ? discountPct : 0,
+        updatedAt: Date.now()
+      };
       try {
-        const res = await fetch(`${BACKEND_URL}/api/admin/login`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ pin })
-        });
-        const data = await res.json();
-        if (res.ok && data.success) {
-          const targetId = pendingDeleteId;
-          if (db) {
-            await deleteDoc(doc(db, "items", targetId));
-          } else {
-            items = items.filter(i => i.id !== targetId);
-            window.renderMarket();
-            renderEarnings();
-          }
-          if (activePreviewItem && activePreviewItem.id === targetId) {
-            window.closePreviewModal();
-          }
-          window.closeDeleteModal();
-          showToast(t().deletedOk);
+        if (db) {
+          await updateDoc(doc(db, "items", pendingEditId), updatedFields);
+          if (fileUrl) await setDoc(doc(db, "itemSecrets", pendingEditId), { fileUrl, updatedAt: Date.now() }, { merge: true });
         } else {
-          showToast(t().wrongPin, true);
+          const idx = items.findIndex(i => i.id === pendingEditId);
+          if (idx >= 0) items[idx] = { ...items[idx], ...updatedFields, fileUrl: fileUrl || items[idx].fileUrl };
+          window.renderMarket(); renderEarnings();
         }
+        window.closeEditModal(); showToast(L.editOk);
       } catch (err) {
-        console.error(err);
-        showToast("Delete failed: check server or Firestore rules.", true);
+        showToast("Update failed: " + err.message, true);
       } finally {
         btn.disabled = false;
       }
     };
 
+    window.promptDeleteProduct = (e, id) => {
+      e.stopPropagation(); pendingDeleteId = id;
+      document.getElementById("deletePinInput").value = "";
+      document.getElementById("deleteProductModal").classList.add("active");
+    };
+    window.closeDeleteModal = () => { document.getElementById("deleteProductModal").classList.remove("active"); pendingDeleteId = null; };
+
+    window.confirmDeleteProduct = async () => {
+      if (!pendingDeleteId) return;
+      const pin = document.getElementById("deletePinInput").value;
+      if (!pin) return showToast(t().wrongPin, true);
+      const btn = document.getElementById("btnConfirmDelete");
+      btn.disabled = true;
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/admin/login`, {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          const targetId = pendingDeleteId;
+          if (data.token) {
+            await fetch(`${BACKEND_URL}/api/admin/items/${encodeURIComponent(targetId)}`, {
+              method: "DELETE", headers: { Authorization: `Bearer ${data.token}` }
+            });
+          } else if (db) {
+            await deleteDoc(doc(db, "items", targetId));
+          }
+          items = items.filter(i => i.id !== targetId);
+          window.renderMarket(); renderEarnings();
+          if (activePreviewItem && activePreviewItem.id === targetId) window.closePreviewModal();
+          window.closeDeleteModal(); showToast(t().deletedOk);
+        } else {
+          showToast(t().wrongPin, true);
+        }
+      } catch (err) {
+        showToast("Delete failed: check server.", true);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    async function fetchProtectedFileUrl(itemId, paymentId = "") {
+      if (unlockedUrlMap[itemId]) return unlockedUrlMap[itemId];
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/items/${encodeURIComponent(itemId)}/download`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ paymentId, username: currentUser.username, isAdmin: isAdminLoggedIn })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.fileUrl) return convertGDriveUrl(data.fileUrl);
+        }
+      } catch (e) {}
+      const localItem = items.find(i => i.id === itemId);
+      if (localItem && localItem.fileUrl && isSafeUrl(localItem.fileUrl)) return convertGDriveUrl(localItem.fileUrl);
+      return "";
+    }
+
+    function subscribeItems() {
+      if (!db) return;
+      if (itemsUnsub) itemsUnsub();
+      const q = query(collection(db, "items"), orderBy("createdAt", "desc"), limit(itemsLimit));
+      itemsUnsub = onSnapshot(q, (snap) => {
+        items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        applySettings(); window.renderMarket(); renderLibrary(); renderEarnings();
+        document.getElementById("loadMoreWrap").style.display = snap.docs.length >= itemsLimit ? "block" : "none";
+      });
+    }
+    window.loadMoreItems = () => { itemsLimit += PAGE_SIZE; subscribeItems(); };
+
     window.renderMarket = () => {
       const L = t();
-      const q = document.getElementById("searchInput").value.toLowerCase();
+      const q = document.getElementById("searchInput").value.toLowerCase().trim();
       const cat = document.getElementById("catFilter").value;
+      const sortBy = document.getElementById("sortFilter").value;
       const grid = document.getElementById("marketGrid");
 
       const filtered = items
         .filter(i => {
           const matchesCat = cat === "All" || (cat === "Free" ? (i.isFree || Number(i.price) === 0 || i.cat === "Free") : i.cat === cat);
-          const matchesQ = (i.title || "").toLowerCase().includes(q) || (i.desc || "").toLowerCase().includes(q);
+          const matchesQ = !q || (i.title || "").toLowerCase().includes(q) || (i.desc || "").toLowerCase().includes(q) || (i.seller || "").toLowerCase().includes(q);
           return matchesCat && matchesQ;
         })
-        .sort((a, b) => (b.boosted ? 1 : 0) - (a.boosted ? 1 : 0));
+        .sort((a, b) => {
+          const pA = (a.isFree || a.cat === "Free") ? 0 : (Number(a.price) || 0);
+          const pB = (b.isFree || b.cat === "Free") ? 0 : (Number(b.price) || 0);
+          if (sortBy === "priceAsc") return pA - pB;
+          if (sortBy === "priceDesc") return pB - pA;
+          if (sortBy === "topRated") {
+            const diff = getItemRatingStats(b.id).avg - getItemRatingStats(a.id).avg;
+            if (diff !== 0) return diff;
+          }
+          if ((b.boosted ? 1 : 0) !== (a.boosted ? 1 : 0)) return (b.boosted ? 1 : 0) - (a.boosted ? 1 : 0);
+          return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0);
+        });
 
       if (filtered.length === 0) {
-        grid.innerHTML = `
-          <div class="empty-state">
-            <h3>${esc(L.emptyTitle)}</h3>
-            <p class="meta">${esc(L.emptySub)}</p>
-            <button class="btn" style="margin-top:16px;" onclick="switchTab('upload', document.getElementById('tabUpload'))">📤 Publish Product</button>
-          </div>`;
+        grid.innerHTML = `<div class="empty-state"><h3>${esc(L.emptyTitle)}</h3><p class="meta">${esc(L.emptySub)}</p></div>`;
         return;
       }
 
@@ -1391,19 +1554,21 @@
         const isFreeItem = i.isFree || Number(i.price) === 0 || i.cat === "Free";
         const rStats = getItemRatingStats(i.id);
         const safeCover = i.coverUrl && isSafeUrl(i.coverUrl) ? esc(i.coverUrl) : "";
+        const canEdit = isAdminLoggedIn || i.seller === currentUser.username;
         return `
         <div class="product-card" onclick="openPreview('${esc(i.id)}')">
           <div class="cover-wrap">
-            ${safeCover
-              ? `<img src="${safeCover}" alt="${esc(i.title)}" loading="lazy" />`
-              : `<div class="cover-placeholder"><span style="font-size:36px;">📄</span><span>${esc(i.cat)}</span></div>`}
+            ${safeCover ? `<img src="${safeCover}" alt="${esc(i.title)}" loading="lazy" />` : `<div class="cover-placeholder"><span style="font-size:36px;">📄</span><span>${esc(i.cat)}</span></div>`}
             <div class="badge-float">
               <span class="badge">${esc(i.cat)}</span>
               ${isFreeItem ? `<span class="badge badge-free">FREE</span>` : ""}
               ${i.couponCode ? `<span class="badge badge-coupon">🎟️ ${esc(i.discountPct)}% OFF</span>` : ""}
               ${i.boosted ? `<span class="badge badge-boost">⭐ Featured</span>` : ""}
             </div>
-            <button type="button" class="card-del-btn" onclick="promptDeleteProduct(event, '${esc(i.id)}')">Delete</button>
+            <div class="card-action-btns">
+              ${canEdit ? `<button type="button" class="card-edit-btn" onclick="openEditModal(event, '${esc(i.id)}')">Edit</button>` : ""}
+              <button type="button" class="card-del-btn" onclick="promptDeleteProduct(event, '${esc(i.id)}')">Delete</button>
+            </div>
           </div>
           <div class="card-body">
             <div class="card-title">${esc(i.title)}</div>
@@ -1418,26 +1583,35 @@
       }).join("");
     };
 
-    window.openPreview = (id) => {
+    function renderLibrary() {
+      const grid = document.getElementById("libraryGrid");
+      if (!grid) return;
+      const owned = items.filter(i => isUnlocked(i.id));
+      if (owned.length === 0) { grid.innerHTML = `<div class="empty-state"><p class="meta">${esc(t().libEmpty)}</p></div>`; return; }
+      grid.innerHTML = owned.map(i => {
+        const safeCover = i.coverUrl && isSafeUrl(i.coverUrl) ? esc(i.coverUrl) : "";
+        return `
+        <div class="product-card" onclick="openPreview('${esc(i.id)}')">
+          <div class="cover-wrap">
+            ${safeCover ? `<img src="${safeCover}" alt="${esc(i.title)}" loading="lazy" />` : `<div class="cover-placeholder"><span style="font-size:36px;">📄</span><span>${esc(i.cat)}</span></div>`}
+            <div class="badge-float"><span class="badge badge-free">✅ Unlocked</span></div>
+          </div>
+          <div class="card-body"><div class="card-title">${esc(i.title)}</div><div class="card-desc">${esc(i.desc)}</div></div>
+          <div class="card-footer"><span class="seller-chip">@${esc(i.seller || "Creator")}</span><span class="price-pill">Open →</span></div>
+        </div>`;
+      }).join("");
+    }
+
+    window.openPreview = async (id) => {
       const item = items.find(i => i.id === id);
       if (!item) return;
-
-      activePreviewItem = item;
-      activeDiscountPct = 0;
-      activeCouponCode = "";
-
+      activePreviewItem = item; activeDiscountPct = 0; activeCouponCode = "";
       const isFreeItem = item.isFree || Number(item.price) === 0 || item.cat === "Free";
 
       const pvCover = document.getElementById("pvCover");
       const pvFallback = document.getElementById("pvCoverFallback");
-      if (item.coverUrl && isSafeUrl(item.coverUrl)) {
-        pvCover.src = item.coverUrl;
-        pvCover.style.display = "block";
-        pvFallback.style.display = "none";
-      } else {
-        pvCover.style.display = "none";
-        pvFallback.style.display = "flex";
-      }
+      if (item.coverUrl && isSafeUrl(item.coverUrl)) { pvCover.src = item.coverUrl; pvCover.style.display = "block"; pvFallback.style.display = "none"; }
+      else { pvCover.style.display = "none"; pvFallback.style.display = "flex"; }
 
       const rStats = getItemRatingStats(item.id);
       document.getElementById("pvCat").innerText = item.cat;
@@ -1448,161 +1622,105 @@
       document.getElementById("pvSeller").innerText = "@" + (item.seller || "Creator");
       document.getElementById("pvAvgRating").innerText = rStats.count > 0 ? `★ ${rStats.avg.toFixed(1)} (${rStats.count} reviews)` : "No ratings yet";
       document.getElementById("pvDesc").innerText = item.desc;
-      document.getElementById("pvCheckoutLabel").innerText = isFreeItem
-        ? (isAdminLoggedIn ? "Admin Free Download (Unlimited)" : "Free Download (Monthly Quota)")
-        : "One-Click Pi Checkout";
-
       document.getElementById("pvOriginalPrice").style.display = "none";
       document.getElementById("pvPrice").innerText = isFreeItem ? "FREE" : `${item.price} Pi`;
       document.getElementById("pvCouponInput").value = "";
       document.getElementById("pvCouponMsg").innerText = item.couponCode ? `Tip: Use code ${item.couponCode} for ${item.discountPct}% off!` : "";
-      document.getElementById("pvCouponMsg").style.color = "#000";
 
       const buyBtn = document.getElementById("pvBuyBtn");
       const demoBtn = document.getElementById("pvDemoUnlockBtn");
       const freeBtn = document.getElementById("pvFreeUnlockBtn");
       const dlBtn = document.getElementById("pvDownloadBtn");
       const couponBox = document.getElementById("pvCouponBox");
+      buyBtn.style.display = demoBtn.style.display = freeBtn.style.display = dlBtn.style.display = couponBox.style.display = "none";
 
-      buyBtn.style.display = "none";
-      demoBtn.style.display = "none";
-      freeBtn.style.display = "none";
-      dlBtn.style.display = "none";
-      couponBox.style.display = "none";
-
-      const unlocked = JSON.parse(localStorage.getItem("pdm_unlocked") || "[]");
-      if (unlocked.includes(item.id) && item.fileUrl && isSafeUrl(item.fileUrl)) {
-        dlBtn.href = item.fileUrl;
-        dlBtn.style.display = "inline-flex";
+      if (isUnlocked(item.id)) {
+        const dlUrl = await fetchProtectedFileUrl(item.id);
+        if (dlUrl) { dlBtn.href = dlUrl; dlBtn.style.display = "inline-flex"; }
       } else if (isFreeItem) {
-        freeBtn.innerText = isAdminLoggedIn
-          ? "Unlock Free Download (Admin Unlimited)"
-          : `Unlock Free Download (Uses 1/${getMaxFreeLimit()} Monthly Quota)`;
+        freeBtn.innerText = isAdminLoggedIn ? "Unlock Free Download (Admin Unlimited)" : `Unlock Free Download (Uses 1/${getMaxFreeLimit()} Monthly Quota)`;
         freeBtn.style.display = "inline-flex";
         freeBtn.onclick = () => unlockFreeDownload(item);
       } else {
         couponBox.style.display = "block";
+        buyBtn.innerText = t().buyBtn;
         buyBtn.style.display = "inline-flex";
         buyBtn.onclick = () => startPiCheckout(item);
-        demoBtn.style.display = "inline-flex";
-        demoBtn.onclick = () => demoUnlockProduct(item);
+        if (isAdminLoggedIn) { demoBtn.style.display = "inline-flex"; demoBtn.onclick = () => demoUnlockProduct(item); }
       }
+
+      const canReview = isAdminLoggedIn || isUnlocked(item.id);
+      document.getElementById("pvReviewFormWrap").style.display = canReview ? "block" : "none";
+      const lockMsg = document.getElementById("pvReviewLockMsg");
+      lockMsg.style.display = canReview ? "none" : "block";
+      lockMsg.innerText = t().reviewLockMsg;
 
       renderReviews(item.id);
       document.getElementById("previewModal").classList.add("active");
     };
-
-    window.closePreviewModal = () => {
-      document.getElementById("previewModal").classList.remove("active");
-      activePreviewItem = null;
-    };
+    window.closePreviewModal = () => { document.getElementById("previewModal").classList.remove("active"); activePreviewItem = null; };
 
     window.applyCoupon = () => {
       if (!activePreviewItem) return;
       const code = document.getElementById("pvCouponInput").value.trim().toUpperCase();
       const msgEl = document.getElementById("pvCouponMsg");
-      if (!code) {
-        msgEl.innerText = "Enter a coupon code first.";
-        msgEl.style.color = "var(--danger)";
-        return;
-      }
-
-      let pct = 0;
-      if (activePreviewItem.couponCode && activePreviewItem.couponCode.toUpperCase() === code) {
-        pct = Number(activePreviewItem.discountPct) || 0;
-      } else {
-        const found = globalCoupons.find(c => c.code === code);
-        if (found) pct = Number(found.pct) || 0;
-      }
-
+      let pct = (activePreviewItem.couponCode && activePreviewItem.couponCode.toUpperCase() === code) ? (Number(activePreviewItem.discountPct) || 0) : ((globalCoupons.find(c => c.code === code) || {}).pct || 0);
       if (pct > 0) {
-        activeDiscountPct = pct;
-        activeCouponCode = code;
+        activeDiscountPct = pct; activeCouponCode = code;
         const base = Number(activePreviewItem.price) || 0;
-        const finalPrice = calcDiscountedPrice(base, pct);
         document.getElementById("pvOriginalPrice").innerText = `${base.toFixed(2)} Pi`;
         document.getElementById("pvOriginalPrice").style.display = "inline";
-        document.getElementById("pvPrice").innerText = `${finalPrice.toFixed(2)} Pi`;
+        document.getElementById("pvPrice").innerText = `${calcDiscountedPrice(base, pct).toFixed(2)} Pi`;
         msgEl.innerText = `✅ Coupon ${code} applied! You save ${pct}%.`;
-        msgEl.style.color = "#065f46";
       } else {
-        activeDiscountPct = 0;
-        activeCouponCode = "";
+        activeDiscountPct = 0; activeCouponCode = "";
         document.getElementById("pvOriginalPrice").style.display = "none";
         document.getElementById("pvPrice").innerText = `${activePreviewItem.price} Pi`;
         msgEl.innerText = "❌ Invalid coupon code.";
-        msgEl.style.color = "var(--danger)";
       }
     };
 
     async function demoUnlockProduct(item) {
-      const unlocked = JSON.parse(localStorage.getItem("pdm_unlocked") || "[]");
-      if (!unlocked.includes(item.id)) {
-        unlocked.push(item.id);
-        localStorage.setItem("pdm_unlocked", JSON.stringify(unlocked));
-      }
-      document.getElementById("pvBuyBtn").style.display = "none";
-      document.getElementById("pvDemoUnlockBtn").style.display = "none";
-      document.getElementById("pvCouponBox").style.display = "none";
-      if (item.fileUrl && isSafeUrl(item.fileUrl)) {
-        const dlBtn = document.getElementById("pvDownloadBtn");
-        dlBtn.href = item.fileUrl;
-        dlBtn.style.display = "inline-flex";
-      }
-      showToast("🔓 Demo unlock successful! Download link is now open for testing.");
+      if (!isAdminLoggedIn) return;
+      const url = await fetchProtectedFileUrl(item.id);
+      markUnlocked(item.id, url);
+      document.getElementById("pvBuyBtn").style.display = document.getElementById("pvDemoUnlockBtn").style.display = document.getElementById("pvCouponBox").style.display = "none";
+      document.getElementById("pvReviewFormWrap").style.display = "block";
+      document.getElementById("pvReviewLockMsg").style.display = "none";
+      if (url) { const dlBtn = document.getElementById("pvDownloadBtn"); dlBtn.href = url; dlBtn.style.display = "inline-flex"; }
+      showToast("🔓 Admin test unlock successful!");
     }
 
     window.selectStar = (n) => {
       selectedStar = n;
-      const btns = document.querySelectorAll("#starPicker .star-btn");
-      btns.forEach(b => {
-        const val = parseInt(b.innerText, 10);
-        b.classList.toggle("active", val === n);
-      });
+      document.querySelectorAll("#starPicker .star-btn").forEach(b => b.classList.toggle("active", parseInt(b.innerText, 10) === n));
     };
 
     function renderReviews(itemId) {
       const list = reviews.filter(r => r.itemId === itemId);
       const container = document.getElementById("pvReviewList");
-      if (list.length === 0) {
-        container.innerHTML = `<p class="meta">No reviews yet. Be the first to rate this product!</p>`;
-        return;
-      }
+      if (list.length === 0) { container.innerHTML = `<p class="meta">No reviews yet.</p>`; return; }
       container.innerHTML = list.map(r => `
         <div class="review-item">
-          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
-            <b>@${esc(r.user || "Pioneer")}</b>
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px; align-items:center;">
+            <span><b>@${esc(r.user || "Pioneer")}</b>${r.verified ? `<span class="badge-verified">Verified Buyer</span>` : ""}</span>
             <span style="color:#000; font-weight:700;">${"★".repeat(Math.min(5, Math.max(1, Number(r.rating) || 5)))}</span>
           </div>
           <p style="color:#1f2937;">${esc(r.comment)}</p>
-        </div>
-      `).join("");
+        </div>`).join("");
     }
 
     window.submitReview = async () => {
       if (!activePreviewItem) return;
+      if (!isAdminLoggedIn && !isUnlocked(activePreviewItem.id)) return showToast(t().reviewLockMsg, true);
       const comment = document.getElementById("pvReviewInput").value.trim();
       if (!comment) return showToast("Please write a short review.", true);
-
       const btn = document.getElementById("btnPostReview");
       btn.disabled = true;
-
-      const newReview = {
-        itemId: activePreviewItem.id,
-        user: currentUser.username,
-        rating: selectedStar,
-        comment,
-        createdAt: Date.now()
-      };
-
+      const newReview = { itemId: activePreviewItem.id, user: currentUser.username, rating: selectedStar, comment, verified: true, createdAt: Date.now() };
       try {
-        if (db) {
-          await addDoc(collection(db, "reviews"), newReview);
-        } else {
-          reviews.unshift(newReview);
-          renderReviews(activePreviewItem.id);
-          window.renderMarket();
-        }
+        if (db) await addDoc(collection(db, "reviews"), newReview);
+        else { reviews.unshift(newReview); renderReviews(activePreviewItem.id); window.renderMarket(); }
         document.getElementById("pvReviewInput").value = "";
         showToast("Thank you for your review!");
       } catch (err) {
@@ -1615,96 +1733,54 @@
     async function unlockFreeDownload(item) {
       const L = t();
       if (!isAdminLoggedIn) {
-        const maxAllowedMB = getMaxFreeSizeMB();
-        const maxFreeLimit = getMaxFreeLimit();
-
-        if (item.fileSizeMB && Number(item.fileSizeMB) > maxAllowedMB) {
-          return showToast(L.sizeLimitErr(maxAllowedMB), true);
-        }
-
+        if (item.fileSizeMB && Number(item.fileSizeMB) > getMaxFreeSizeMB()) return showToast(L.sizeLimitErr(getMaxFreeSizeMB()), true);
         await loadAndResetUserQuota(currentUser.username);
-        if (userQuota.monthlyFreeCount >= maxFreeLimit) {
-          return showToast(L.quotaLimitErr(maxFreeLimit), true);
-        }
+        if (userQuota.monthlyFreeCount >= getMaxFreeLimit()) return showToast(L.quotaLimitErr(getMaxFreeLimit()), true);
       }
-
       try {
-        if (!isAdminLoggedIn) {
-          await incrementUserFreeCount(currentUser.username);
-        }
-        const unlocked = JSON.parse(localStorage.getItem("pdm_unlocked") || "[]");
-        if (!unlocked.includes(item.id)) {
-          unlocked.push(item.id);
-          localStorage.setItem("pdm_unlocked", JSON.stringify(unlocked));
-        }
-
+        if (!isAdminLoggedIn) await incrementUserFreeCount(currentUser.username);
+        const url = await fetchProtectedFileUrl(item.id);
+        markUnlocked(item.id, url);
         document.getElementById("pvFreeUnlockBtn").style.display = "none";
-        if (item.fileUrl && isSafeUrl(item.fileUrl)) {
-          const dlBtn = document.getElementById("pvDownloadBtn");
-          dlBtn.href = item.fileUrl;
-          dlBtn.style.display = "inline-flex";
-        }
+        document.getElementById("pvReviewFormWrap").style.display = "block";
+        document.getElementById("pvReviewLockMsg").style.display = "none";
+        if (url) { const dlBtn = document.getElementById("pvDownloadBtn"); dlBtn.href = url; dlBtn.style.display = "inline-flex"; }
         showToast("Free download unlocked!");
       } catch (err) {
-        console.error(err);
-        showToast("Could not update free quota. Try again.", true);
+        showToast("Could not update free quota.", true);
       }
     }
 
     function startPiCheckout(item) {
       const L = t();
       if (!window.Pi) return showToast("Please open in Pi Browser to pay with Pi.", true);
-
       const finalAmount = calcDiscountedPrice(item.price, activeDiscountPct);
-
       Pi.createPayment({
         amount: finalAmount,
         memo: "Buy: " + item.title + (activeCouponCode ? ` (${activeCouponCode})` : ""),
-        metadata: { itemId: item.id, seller: item.seller, coupon: activeCouponCode || "" }
+        metadata: { itemId: item.id, seller: item.seller, buyer: currentUser.username, coupon: activeCouponCode || "" }
       }, {
         onReadyForServerApproval: async (paymentId) => {
           await fetch(`${BACKEND_URL}/api/payments/approve`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ paymentId })
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paymentId })
           });
         },
         onReadyForServerCompletion: async (paymentId, txid) => {
           const res = await fetch(`${BACKEND_URL}/api/payments/complete`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ paymentId, txid })
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              paymentId, txid, itemId: item.id, title: item.title, seller: item.seller,
+              buyer: currentUser.username, amount: finalAmount, commissionPct: settings.commission, coupon: activeCouponCode || ""
+            })
           });
           if (res.ok) {
-            const comm = (finalAmount * settings.commission) / 100;
-            const net = finalAmount - comm;
-            if (db) {
-              await addDoc(collection(db, "orders"), {
-                itemId: item.id,
-                title: item.title,
-                seller: item.seller,
-                buyer: currentUser.username,
-                amount: finalAmount,
-                commission: comm,
-                netAmount: net,
-                coupon: activeCouponCode || "",
-                txid,
-                createdAt: Date.now()
-              });
-            }
-            const unlocked = JSON.parse(localStorage.getItem("pdm_unlocked") || "[]");
-            if (!unlocked.includes(item.id)) {
-              unlocked.push(item.id);
-              localStorage.setItem("pdm_unlocked", JSON.stringify(unlocked));
-            }
-            document.getElementById("pvBuyBtn").style.display = "none";
-            document.getElementById("pvDemoUnlockBtn").style.display = "none";
-            document.getElementById("pvCouponBox").style.display = "none";
-            if (item.fileUrl && isSafeUrl(item.fileUrl)) {
-              const dlBtn = document.getElementById("pvDownloadBtn");
-              dlBtn.href = item.fileUrl;
-              dlBtn.style.display = "inline-flex";
-            }
+            const data = await res.json();
+            const downloadUrl = data.fileUrl ? convertGDriveUrl(data.fileUrl) : await fetchProtectedFileUrl(item.id, paymentId);
+            markUnlocked(item.id, downloadUrl);
+            document.getElementById("pvBuyBtn").style.display = document.getElementById("pvDemoUnlockBtn").style.display = document.getElementById("pvCouponBox").style.display = "none";
+            document.getElementById("pvReviewFormWrap").style.display = "block";
+            document.getElementById("pvReviewLockMsg").style.display = "none";
+            if (downloadUrl) { const dlBtn = document.getElementById("pvDownloadBtn"); dlBtn.href = downloadUrl; dlBtn.style.display = "inline-flex"; }
             showToast(L.payOk);
           } else {
             showToast(L.payErr, true);
@@ -1719,51 +1795,30 @@
       const code = document.getElementById("newCouponCode").value.trim().toUpperCase();
       const pct = Math.min(90, Math.max(1, parseInt(document.getElementById("newCouponPct").value, 10) || 0));
       if (!code || !pct) return showToast("Enter coupon code and discount %.", true);
-
-      const btn = document.getElementById("btnSaveCoupon");
-      btn.disabled = true;
-      try {
-        const exists = globalCoupons.findIndex(c => c.code === code);
-        if (exists >= 0) globalCoupons[exists].pct = pct;
-        else globalCoupons.push({ code, pct, createdBy: currentUser.username });
-
-        localStorage.setItem("pdm_coupons", JSON.stringify(globalCoupons));
-        if (db) {
-          await setDoc(doc(db, "config", "coupons"), { list: globalCoupons });
-        }
-        document.getElementById("newCouponCode").value = "";
-        document.getElementById("newCouponPct").value = "";
-        renderGlobalCoupons();
-        showToast(`Coupon ${code} (${pct}% OFF) saved!`);
-      } finally {
-        btn.disabled = false;
-      }
+      const exists = globalCoupons.findIndex(c => c.code === code);
+      if (exists >= 0) globalCoupons[exists].pct = pct; else globalCoupons.push({ code, pct, createdBy: currentUser.username });
+      localStorage.setItem("pdm_coupons", JSON.stringify(globalCoupons));
+      if (db) await setDoc(doc(db, "config", "coupons"), { list: globalCoupons });
+      document.getElementById("newCouponCode").value = ""; document.getElementById("newCouponPct").value = "";
+      renderGlobalCoupons(); showToast(`Coupon ${code} (${pct}% OFF) saved!`);
     };
 
     function renderGlobalCoupons() {
       const box = document.getElementById("globalCouponList");
       if (!box) return;
-      if (globalCoupons.length === 0) {
-        box.innerHTML = `<span class="meta">No store-wide coupons created yet.</span>`;
-        return;
-      }
-      box.innerHTML = globalCoupons.map(c => `<span class="coupon-chip">🎟️ ${esc(c.code)} — ${esc(c.pct)}% OFF</span>`).join("");
+      box.innerHTML = globalCoupons.length === 0 ? `<span class="meta">No store-wide coupons created yet.</span>` : globalCoupons.map(c => `<span class="coupon-chip">🎟️ ${esc(c.code)} — ${esc(c.pct)}% OFF</span>`).join("");
     }
 
     function renderEarnings() {
       const myProducts = items.filter(i => i.seller === currentUser.username);
       const myOrders = orders.filter(o => o.seller === currentUser.username);
-
       const gross = myOrders.reduce((s, o) => s + (Number(o.amount) || 0), 0);
       const net = myOrders.reduce((s, o) => s + (Number(o.netAmount) || 0), 0);
       const fee = myOrders.reduce((s, o) => s + (Number(o.commission) || 0), 0);
       const avgOrder = myOrders.length > 0 ? gross / myOrders.length : 0;
-
-      const myItemIds = new Set(myProducts.map(p => p.id));
-      const myReviews = reviews.filter(r => myItemIds.has(r.itemId));
-      const avgRating = myReviews.length > 0
-        ? myReviews.reduce((s, r) => s + (Number(r.rating) || 0), 0) / myReviews.length
-        : 0;
+      const myIds = new Set(myProducts.map(p => p.id));
+      const myReviews = reviews.filter(r => myIds.has(r.itemId));
+      const avgRating = myReviews.length > 0 ? myReviews.reduce((s, r) => s + (Number(r.rating) || 0), 0) / myReviews.length : 0;
 
       document.getElementById("earnGross").innerText = gross.toFixed(2) + " Pi";
       document.getElementById("earnNet").innerText = net.toFixed(2) + " Pi";
@@ -1774,65 +1829,42 @@
 
       const tbody = document.getElementById("earningsTableBody");
       if (myProducts.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="meta" style="text-align:center; padding:24px;">No products uploaded by @${esc(currentUser.username)} yet.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="meta" style="text-align:center; padding:24px;">No products uploaded by @${esc(currentUser.username)} yet.</td></tr>`;
         return;
       }
-
       tbody.innerHTML = myProducts.map(p => {
         const pOrders = myOrders.filter(o => o.itemId === p.id);
-        const pGross = pOrders.reduce((s, o) => s + (Number(o.amount) || 0), 0);
-        const pNet = pOrders.reduce((s, o) => s + (Number(o.netAmount) || 0), 0);
         const rStats = getItemRatingStats(p.id);
-        return `
-          <tr>
-            <td><b>${esc(p.title)}</b></td>
-            <td>${p.isFree || Number(p.price) === 0 ? "FREE" : `${esc(p.price)} Pi`}</td>
-            <td>${p.couponCode ? `${esc(p.couponCode)} (${esc(p.discountPct)}%)` : "-"}</td>
-            <td>${pOrders.length}</td>
-            <td>${rStats.count > 0 ? `${rStats.avg.toFixed(1)}★ (${rStats.count})` : "-"}</td>
-            <td>${pGross.toFixed(2)} Pi</td>
-            <td style="font-weight:700;">${pNet.toFixed(2)} Pi</td>
-          </tr>`;
+        return `<tr>
+          <td><b>${esc(p.title)}</b></td>
+          <td>${p.isFree || Number(p.price) === 0 ? "FREE" : `${esc(p.price)} Pi`}</td>
+          <td>${p.couponCode ? `${esc(p.couponCode)} (${esc(p.discountPct)}%)` : "-"}</td>
+          <td>${pOrders.length}</td>
+          <td>${rStats.count > 0 ? `${rStats.avg.toFixed(1)}★ (${rStats.count})` : "-"}</td>
+          <td>${pOrders.reduce((s, o) => s + (Number(o.amount) || 0), 0).toFixed(2)} Pi</td>
+          <td style="font-weight:700;">${pOrders.reduce((s, o) => s + (Number(o.netAmount) || 0), 0).toFixed(2)} Pi</td>
+          <td><button type="button" class="btn btn-success btn-sm" onclick="openEditModal(event, '${esc(p.id)}')">Edit</button></td>
+        </tr>`;
       }).join("");
     }
 
     function renderPromos() {
       const el = document.getElementById("promoList");
-      if (promos.length === 0) {
-        el.innerHTML = `<div class="empty-state"><p class="meta">No active promotions yet.</p></div>`;
-        return;
-      }
-      el.innerHTML = promos.map(p => {
-        const safeUrl = isSafeUrl(p.url) ? esc(p.url) : "#";
-        return `
+      el.innerHTML = promos.length === 0 ? `<div class="empty-state"><p class="meta">No active promotions yet.</p></div>` : promos.map(p => `
         <div class="card" style="display:flex; flex-direction:column; gap:8px;">
-          <h4>🚀 ${esc(p.title)}</h4>
-          <p class="meta">By @${esc(p.owner || "Admin")}</p>
-          <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="text-decoration:none; margin-top:auto;">Visit Link →</a>
-        </div>`;
-      }).join("");
+          <h4>🚀 ${esc(p.title)}</h4><p class="meta">By @${esc(p.owner || "Admin")}</p>
+          <a href="${isSafeUrl(p.url) ? esc(p.url) : "#"}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="text-decoration:none; margin-top:auto;">Visit Link →</a>
+        </div>`).join("");
     }
 
     window.createBoost = async () => {
       const title = document.getElementById("promoTitle").value.trim();
       const url = document.getElementById("promoUrl").value.trim();
       if (!title || !isSafeUrl(url)) return showToast(t().invalidUrl, true);
-
-      const btn = document.getElementById("btnBoost");
-      btn.disabled = true;
-      try {
-        if (db) {
-          await addDoc(collection(db, "promos"), { title, url, owner: currentUser.username, createdAt: Date.now() });
-        } else {
-          promos.unshift({ title, url, owner: currentUser.username, createdAt: Date.now() });
-          renderPromos();
-        }
-        document.getElementById("promoTitle").value = "";
-        document.getElementById("promoUrl").value = "";
-        showToast("Promotion is now live!");
-      } finally {
-        btn.disabled = false;
-      }
+      if (db) await addDoc(collection(db, "promos"), { title, url, owner: currentUser.username, createdAt: Date.now() });
+      else { promos.unshift({ title, url, owner: currentUser.username, createdAt: Date.now() }); renderPromos(); }
+      document.getElementById("promoTitle").value = ""; document.getElementById("promoUrl").value = "";
+      showToast("Promotion is now live!");
     };
 
     window.generateAICopy = () => {
@@ -1845,52 +1877,33 @@
 
     window.openAdminModal = () => {
       document.getElementById("adminModal").classList.add("active");
+      document.getElementById("adminLoginBox").style.display = isAdminLoggedIn ? "none" : "block";
+      document.getElementById("adminPanelBox").style.display = isAdminLoggedIn ? "block" : "none";
       if (isAdminLoggedIn) {
-        document.getElementById("adminLoginBox").style.display = "none";
-        document.getElementById("adminPanelBox").style.display = "block";
         document.getElementById("cfgBrand").value = settings.brandName;
         document.getElementById("cfgComm").value = settings.commission;
         document.getElementById("cfgMaxSize").value = settings.maxSizeMB;
         document.getElementById("cfgLimit").value = settings.freeLimit;
         document.getElementById("cfgBoostFee").value = settings.boostFee;
       } else {
-        document.getElementById("adminLoginBox").style.display = "block";
-        document.getElementById("adminPanelBox").style.display = "none";
         document.getElementById("adminPinInput").value = "";
       }
     };
-    window.closeAdminModal = () => {
-      document.getElementById("adminModal").classList.remove("active");
-    };
+    window.closeAdminModal = () => document.getElementById("adminModal").classList.remove("active");
     window.logoutAdmin = () => {
-      isAdminLoggedIn = false;
-      localStorage.removeItem("pdm_is_admin");
-      applySettings();
-      loadAndResetUserQuota(currentUser.username);
-      closeAdminModal();
-      showToast("Admin mode disabled.");
+      isAdminLoggedIn = false; adminToken = ""; sessionStorage.removeItem("pdm_admin_token");
+      applySettings(); loadAndResetUserQuota(currentUser.username); window.renderMarket(); closeAdminModal(); showToast("Admin mode disabled.");
     };
     window.verifyAdmin = async () => {
       const pin = document.getElementById("adminPinInput").value;
       try {
         const res = await fetch(`${BACKEND_URL}/api/admin/login`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ pin })
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin })
         });
         const data = await res.json();
         if (res.ok && data.success) {
-          isAdminLoggedIn = true;
-          localStorage.setItem("pdm_is_admin", "true");
-          applySettings();
-          document.getElementById("adminLoginBox").style.display = "none";
-          document.getElementById("adminPanelBox").style.display = "block";
-          document.getElementById("cfgBrand").value = settings.brandName;
-          document.getElementById("cfgComm").value = settings.commission;
-          document.getElementById("cfgMaxSize").value = settings.maxSizeMB;
-          document.getElementById("cfgLimit").value = settings.freeLimit;
-          document.getElementById("cfgBoostFee").value = settings.boostFee;
-          showToast("Admin mode active: Unlimited uploads & size enabled!");
+          isAdminLoggedIn = true; adminToken = data.token || "active"; sessionStorage.setItem("pdm_admin_token", adminToken);
+          applySettings(); window.renderMarket(); window.openAdminModal(); showToast("Admin mode active!");
         } else {
           showToast(t().wrongPin, true);
         }
@@ -1906,50 +1919,24 @@
       settings.boostFee = parseFloat(document.getElementById("cfgBoostFee").value) || 5;
       localStorage.setItem("pdm_settings", JSON.stringify(settings));
       if (db) await setDoc(doc(db, "config", "settings"), settings);
-      applySettings();
-      closeAdminModal();
-      showToast(t().settingsSaved);
+      applySettings(); closeAdminModal(); showToast(t().settingsSaved);
     };
 
     if (db) {
-      onSnapshot(query(collection(db, "items"), orderBy("createdAt", "desc")), (snap) => {
-        items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        applySettings();
-        window.renderMarket();
-        renderEarnings();
-      });
-      onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), (snap) => {
-        orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderEarnings();
-      });
-      onSnapshot(query(collection(db, "promos"), orderBy("createdAt", "desc")), (snap) => {
-        promos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderPromos();
-      });
+      subscribeItems();
+      onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), (snap) => { orders = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderEarnings(); });
+      onSnapshot(query(collection(db, "promos"), orderBy("createdAt", "desc")), (snap) => { promos = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderPromos(); });
       onSnapshot(query(collection(db, "reviews"), orderBy("createdAt", "desc")), (snap) => {
         reviews = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        window.renderMarket();
-        renderEarnings();
+        window.renderMarket(); renderEarnings();
         if (activePreviewItem) {
           const rStats = getItemRatingStats(activePreviewItem.id);
           document.getElementById("pvAvgRating").innerText = rStats.count > 0 ? `★ ${rStats.avg.toFixed(1)} (${rStats.count} reviews)` : "No ratings yet";
           renderReviews(activePreviewItem.id);
         }
       });
-      onSnapshot(doc(db, "config", "settings"), (snap) => {
-        if (snap.exists()) {
-          settings = { ...settings, ...snap.data() };
-          localStorage.setItem("pdm_settings", JSON.stringify(settings));
-          applySettings();
-        }
-      });
-      onSnapshot(doc(db, "config", "coupons"), (snap) => {
-        if (snap.exists() && Array.isArray(snap.data().list)) {
-          globalCoupons = snap.data().list;
-          localStorage.setItem("pdm_coupons", JSON.stringify(globalCoupons));
-          renderGlobalCoupons();
-        }
-      });
+      onSnapshot(doc(db, "config", "settings"), (snap) => { if (snap.exists()) { settings = { ...settings, ...snap.data() }; localStorage.setItem("pdm_settings", JSON.stringify(settings)); applySettings(); } });
+      onSnapshot(doc(db, "config", "coupons"), (snap) => { if (snap.exists() && Array.isArray(snap.data().list)) { globalCoupons = snap.data().list; localStorage.setItem("pdm_coupons", JSON.stringify(globalCoupons)); renderGlobalCoupons(); } });
     }
 
     applyLanguage();
