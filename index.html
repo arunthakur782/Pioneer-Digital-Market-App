@@ -81,7 +81,22 @@
     }
     .brand-text h1 { font-size: 18px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.3px; }
     .brand-text p { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .header-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    /* Notification Bell Button */
+    .notif-btn {
+      position: relative; background: var(--surface); color: var(--ink); border: var(--border);
+      box-shadow: var(--shadow-sm); width: 40px; height: 38px; border-radius: 4px;
+      cursor: pointer; font-size: 16px; display: inline-flex; align-items: center; justify-content: center;
+      transition: transform 0.12s, background 0.12s;
+    }
+    .notif-btn:hover { background: var(--yellow); transform: translate(-1px, -1px); }
+    .notif-badge {
+      position: absolute; top: -6px; right: -6px; background: var(--danger); color: #fff;
+      border: 1.5px solid #000; border-radius: 999px; font-size: 10px; font-weight: 700;
+      min-width: 18px; height: 18px; padding: 0 4px; display: none; align-items: center; justify-content: center;
+    }
+    .notif-badge.show { display: inline-flex; }
 
     /* Buttons */
     .btn {
@@ -246,6 +261,33 @@
       padding: 4px 10px; border-radius: 4px; font-size: 15px; font-weight: 700; color: var(--ink);
     }
     .seller-chip { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .creator-link {
+      color: var(--ink); font-weight: 700; text-decoration: underline; cursor: pointer;
+    }
+    .creator-link:hover { color: #db2777; }
+
+    /* Creator Profile Card */
+    .profile-hero {
+      display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+      background: var(--yellow); border: var(--border); box-shadow: var(--shadow);
+      border-radius: var(--radius); padding: 24px; margin-bottom: 20px;
+    }
+    .profile-avatar {
+      width: 68px; height: 68px; border-radius: 6px; background: var(--pink);
+      border: var(--border); box-shadow: var(--shadow-sm); display: flex;
+      align-items: center; justify-content: center; font-size: 26px; font-weight: 700; flex-shrink: 0;
+    }
+    .profile-meta { flex: 1; min-width: 200px; }
+    .profile-meta h3 { font-size: 24px; font-weight: 700; }
+    .profile-meta p { font-size: 14px; color: #1f2937; margin-top: 4px; }
+
+    /* Notifications List */
+    .notif-item {
+      background: var(--surface); border: var(--border); box-shadow: 2px 2px 0 #000;
+      border-radius: 4px; padding: 12px 14px; margin-top: 10px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .notif-item.unread { background: #fef9c3; }
+    .notif-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; }
 
     /* Cards & Forms */
     .card {
@@ -286,8 +328,11 @@
     .coupon-row input { flex: 1; text-transform: uppercase; font-weight: 700; }
     .coupon-chip {
       display: inline-flex; align-items: center; gap: 6px; background: var(--pink);
-      border: var(--border); box-shadow: 2px 2px 0 #000; color: var(--ink); padding: 5px 12px;
+      border: var(--border); box-shadow: 2px 2px 0 #000; color: var(--ink); padding: 5px 10px;
       border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+    .coupon-chip button {
+      background: transparent; border: none; font-weight: 700; cursor: pointer; font-size: 14px; line-height: 1;
     }
 
     /* Progress Bar */
@@ -369,7 +414,7 @@
     <button id="skipSplashBtn" onclick="closeSplash()">Skip →</button>
   </div>
 
-  <!-- Guest Banner (shown if outside Pi Browser / not Pi authenticated) -->
+  <!-- Guest Banner -->
   <div id="guestBanner" class="guest-banner"></div>
 
   <!-- Header -->
@@ -382,6 +427,9 @@
       </div>
     </div>
     <div class="header-actions">
+      <button class="notif-btn" id="notifBellBtn" title="Notifications" onclick="openNotifModal()">
+        🔔<span class="notif-badge" id="notifBadge">0</span>
+      </button>
       <button class="lang-btn" id="langBtn" onclick="toggleLanguage()">EN | हिं</button>
       <button class="btn" id="authBtn" onclick="loginWithPi()">Pi Login</button>
     </div>
@@ -417,6 +465,7 @@
     <div class="tabs">
       <button class="tab active" id="tabMarket" onclick="switchTab('market', this)">🛒 Storefront</button>
       <button class="tab" id="tabLibrary" onclick="switchTab('library', this)">📚 My Library</button>
+      <button class="tab" id="tabProfile" onclick="openCreatorProfile(currentUser.username)">👤 Creator Profile</button>
       <button class="tab" id="tabUpload" onclick="switchTab('upload', this)">📤 Publish Product</button>
       <button class="tab" id="tabEarnings" onclick="switchTab('earnings', this)">💰 Earnings</button>
       <button class="tab" id="tabPromo" onclick="switchTab('promo', this)">🚀 Promotions</button>
@@ -459,13 +508,49 @@
       </div>
     </div>
 
-    <!-- 1B. My Library (Unlocked / Purchased Products) -->
+    <!-- 1B. My Library -->
     <div id="library" class="section">
       <div class="card">
         <h3 id="libHeading">📚 My Library</h3>
         <p class="meta" id="libSubtext">All digital products you have purchased or unlocked for download.</p>
       </div>
       <div id="libraryGrid" class="grid"></div>
+    </div>
+
+    <!-- 1C. Custom Creator Profile Page -->
+    <div id="profile" class="section">
+      <div class="profile-hero">
+        <div class="profile-avatar" id="profAvatar">P</div>
+        <div class="profile-meta">
+          <h3 id="profName">@Guest_Pioneer</h3>
+          <p id="profBio">Digital creator on Pioneer Digital Market.</p>
+          <p class="meta" style="margin-top:6px; color:#000; font-weight:700;">
+            <span id="profProductCount">0 Products</span> • <span id="profAvgRating">0.0 ★</span>
+            <span id="profWebsiteWrap"></span>
+          </p>
+        </div>
+        <button class="btn btn-outline btn-sm" id="btnEditProfile" style="display:none;" onclick="toggleProfileEdit()">✏️ Edit Profile</button>
+      </div>
+
+      <div id="profileEditCard" class="card" style="display:none;">
+        <h3>✏️ Edit Your Creator Profile</h3>
+        <div class="form-grid">
+          <div>
+            <label>Bio / Tagline</label>
+            <input type="text" id="profBioInput" placeholder="Tell buyers what you create..." />
+          </div>
+          <div>
+            <label>Website / Social Link (Optional)</label>
+            <input type="url" id="profLinkInput" placeholder="https://..." />
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:14px;">
+          <button class="btn" onclick="saveCreatorProfile()">Save Profile</button>
+          <button class="btn btn-outline" onclick="toggleProfileEdit()">Cancel</button>
+        </div>
+      </div>
+
+      <div id="profileGrid" class="grid"></div>
     </div>
 
     <!-- 2. Publish Product -->
@@ -663,6 +748,18 @@
     </div>
   </div>
 
+  <!-- Notifications Modal -->
+  <div id="notifModal" class="modal-bg" onclick="if(event.target===this) closeNotifModal()">
+    <div class="modal" style="max-width:500px;">
+      <button class="modal-close" aria-label="Close modal" onclick="closeNotifModal()">×</button>
+      <div class="modal-pad">
+        <h3 style="font-weight:700;">🔔 Notifications &amp; Product Alerts</h3>
+        <p class="meta">Live updates for new products, edits, reviews, and announcements.</p>
+        <div id="notifList" style="margin-top:12px;"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Product Preview Modal -->
   <div id="previewModal" class="modal-bg" onclick="if(event.target===this) closePreviewModal()">
     <div class="modal">
@@ -680,7 +777,11 @@
           <span class="meta" id="pvFileMeta" style="font-weight:700;"></span>
         </div>
         <h2 id="pvTitle" style="font-size:24px; font-weight:700; margin-bottom:6px;"></h2>
-        <p class="meta" style="margin-bottom:14px;"><span id="pvCreatorLbl">Creator:</span> <b id="pvSeller" style="color:var(--ink);"></b> • <span id="pvAvgRating" style="color:var(--ink); font-weight:700;">No ratings yet</span></p>
+        <p class="meta" style="margin-bottom:14px;">
+          <span id="pvCreatorLbl">Creator:</span>
+          <span class="creator-link" id="pvSeller" onclick="openCreatorFromPreview()"></span>
+          • <span id="pvAvgRating" style="color:var(--ink); font-weight:700;">No ratings yet</span>
+        </p>
         <p id="pvDesc" style="font-size:14px; color:var(--ink); white-space:pre-wrap;"></p>
 
         <div class="checkout-box">
@@ -829,6 +930,9 @@
           <input type="number" id="cfgLimit" min="1" max="100" />
           <label>Promotion Boost Fee (Pi)</label>
           <input type="number" id="cfgBoostFee" min="1" />
+          <label style="margin-top:16px;">Send Global Announcement / Alert</label>
+          <input type="text" id="admAlertInput" placeholder="e.g., New 20% off coupon WELCOME20 is live!" />
+          <button class="btn btn-purple btn-sm" style="margin-top:8px;" onclick="sendAdminAlert()">📢 Broadcast Alert</button>
           <div style="display:flex; gap:8px; margin-top:16px; flex-wrap:wrap;">
             <button class="btn" onclick="saveAdminSettings()">Save Settings</button>
             <button class="btn btn-outline" onclick="logoutAdmin()">Logout Admin</button>
@@ -959,11 +1063,15 @@
     let orders = [];
     let promos = [];
     let reviews = [];
+    let notifications = JSON.parse(localStorage.getItem("pdm_notifs") || "[]");
+    let lastSeenNotifTime = Number(localStorage.getItem("pdm_last_notif_seen") || 0);
+    let profilesMap = JSON.parse(localStorage.getItem("pdm_profiles") || "{}");
     let unlockedIds = JSON.parse(localStorage.getItem("pdm_unlocked") || "[]");
     let unlockedUrlMap = JSON.parse(localStorage.getItem("pdm_unlocked_urls") || "{}");
     let globalCoupons = JSON.parse(localStorage.getItem("pdm_coupons")) || [];
 
     let activePreviewItem = null;
+    let activeProfileUser = null;
     let activeDiscountPct = 0;
     let activeCouponCode = "";
     let selectedStar = 5;
@@ -978,6 +1086,161 @@
     const getMaxFreeLimit = () => Number(settings.freeLimit) || 3;
     const getMaxFreeSizeMB = () => Number(settings.maxSizeMB) || FREE_FILE_MAX_MB;
     const isUnlocked = (itemId) => unlockedIds.includes(itemId);
+
+    /* In-App Notifications */
+    async function pushNotification(title, message, type = "info") {
+      const n = { title, message, type, createdAt: Date.now() };
+      notifications.unshift(n);
+      if (notifications.length > 30) notifications = notifications.slice(0, 30);
+      localStorage.setItem("pdm_notifs", JSON.stringify(notifications));
+      updateNotifBadge();
+      if (db) {
+        try { await addDoc(collection(db, "notifications"), n); } catch (e) {}
+      }
+    }
+
+    function updateNotifBadge() {
+      const badge = document.getElementById("notifBadge");
+      const unread = notifications.filter(n => (Number(n.createdAt) || 0) > lastSeenNotifTime).length;
+      if (unread > 0) {
+        badge.innerText = unread > 9 ? "9+" : unread;
+        badge.classList.add("show");
+      } else {
+        badge.classList.remove("show");
+      }
+    }
+
+    function renderNotifications() {
+      const listEl = document.getElementById("notifList");
+      if (!listEl) return;
+      if (notifications.length === 0) {
+        listEl.innerHTML = `<p class="meta">No alerts or product updates yet.</p>`;
+        return;
+      }
+      listEl.innerHTML = notifications.map(n => {
+        const isUnread = (Number(n.createdAt) || 0) > lastSeenNotifTime;
+        const timeStr = n.createdAt ? new Date(n.createdAt).toLocaleString() : "";
+        return `
+        <div class="notif-item ${isUnread ? "unread" : ""}">
+          <div class="notif-head">
+            <span>${esc(n.title || "Update")}</span>
+            <span class="meta">${esc(timeStr)}</span>
+          </div>
+          <p style="font-size:13px; color:#1f2937;">${esc(n.message || "")}</p>
+        </div>`;
+      }).join("");
+    }
+
+    window.openNotifModal = () => {
+      renderNotifications();
+      lastSeenNotifTime = Date.now();
+      localStorage.setItem("pdm_last_notif_seen", String(lastSeenNotifTime));
+      updateNotifBadge();
+      document.getElementById("notifModal").classList.add("active");
+    };
+    window.closeNotifModal = () => document.getElementById("notifModal").classList.remove("active");
+
+    window.sendAdminAlert = async () => {
+      const msg = document.getElementById("admAlertInput").value.trim();
+      if (!msg) return showToast("Enter an announcement message.", true);
+      await pushNotification("📢 Store Announcement", msg, "alert");
+      document.getElementById("admAlertInput").value = "";
+      showToast("Alert broadcasted to all users!");
+    };
+
+    /* Creator Profile Page */
+    window.openCreatorProfile = (username, e) => {
+      if (e) e.stopPropagation();
+      const targetUser = username || currentUser.username;
+      activeProfileUser = targetUser;
+      document.getElementById("profileEditCard").style.display = "none";
+
+      const pData = profilesMap[targetUser] || {};
+      const userItems = items.filter(i => i.seller === targetUser);
+      const userItemIds = new Set(userItems.map(i => i.id));
+      const userReviews = reviews.filter(r => userItemIds.has(r.itemId));
+      const avgRating = userReviews.length > 0 ? userReviews.reduce((s, r) => s + (Number(r.rating) || 0), 0) / userReviews.length : 0;
+
+      document.getElementById("profAvatar").innerText = (targetUser[0] || "P").toUpperCase();
+      document.getElementById("profName").innerText = "@" + targetUser;
+      document.getElementById("profBio").innerText = pData.bio || "Digital creator on Pioneer Digital Market.";
+      document.getElementById("profProductCount").innerText = `${userItems.length} Products`;
+      document.getElementById("profAvgRating").innerText = userReviews.length > 0 ? `${avgRating.toFixed(1)} ★ (${userReviews.length})` : "No ratings yet";
+
+      const webWrap = document.getElementById("profWebsiteWrap");
+      if (pData.website && isSafeUrl(pData.website)) {
+        webWrap.innerHTML = ` • <a href="${esc(pData.website)}" target="_blank" rel="noopener noreferrer" style="color:#000;">Website ↗</a>`;
+      } else {
+        webWrap.innerHTML = "";
+      }
+
+      document.getElementById("btnEditProfile").style.display = (targetUser === currentUser.username || isAdminLoggedIn) ? "inline-flex" : "none";
+
+      const grid = document.getElementById("profileGrid");
+      if (userItems.length === 0) {
+        grid.innerHTML = `<div class="empty-state"><p class="meta">@${esc(targetUser)} has not published any products yet.</p></div>`;
+      } else {
+        grid.innerHTML = userItems.map(i => {
+          const isFreeItem = i.isFree || Number(i.price) === 0 || i.cat === "Free";
+          const safeCover = i.coverUrl && isSafeUrl(i.coverUrl) ? esc(i.coverUrl) : "";
+          const rStats = getItemRatingStats(i.id);
+          return `
+          <div class="product-card" onclick="openPreview('${esc(i.id)}')">
+            <div class="cover-wrap">
+              ${safeCover ? `<img src="${safeCover}" alt="${esc(i.title)}" loading="lazy" />` : `<div class="cover-placeholder"><span style="font-size:36px;">📄</span><span>${esc(i.cat)}</span></div>`}
+              <div class="badge-float">
+                <span class="badge">${esc(i.cat)}</span>
+                ${isFreeItem ? `<span class="badge badge-free">FREE</span>` : ""}
+                ${i.couponCode ? `<span class="badge badge-coupon">🎟️ ${esc(i.discountPct)}% OFF</span>` : ""}
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="card-title">${esc(i.title)}</div>
+              <div class="card-desc">${esc(i.desc)}</div>
+              <div class="card-rating">${rStats.count > 0 ? `★ ${rStats.avg.toFixed(1)} (${rStats.count})` : "☆ New"}</div>
+            </div>
+            <div class="card-footer">
+              <span class="seller-chip">@${esc(i.seller)}</span>
+              <span class="price-pill">${isFreeItem ? "FREE" : `${esc(i.price)} Pi`}</span>
+            </div>
+          </div>`;
+        }).join("");
+      }
+
+      window.switchTab("profile", document.getElementById("tabProfile"));
+    };
+
+    window.openCreatorFromPreview = () => {
+      if (!activePreviewItem) return;
+      const seller = activePreviewItem.seller;
+      window.closePreviewModal();
+      window.openCreatorProfile(seller);
+    };
+
+    window.toggleProfileEdit = () => {
+      const card = document.getElementById("profileEditCard");
+      const show = card.style.display === "none";
+      card.style.display = show ? "block" : "none";
+      if (show && activeProfileUser) {
+        const pData = profilesMap[activeProfileUser] || {};
+        document.getElementById("profBioInput").value = pData.bio || "";
+        document.getElementById("profLinkInput").value = pData.website || "";
+      }
+    };
+
+    window.saveCreatorProfile = async () => {
+      const target = activeProfileUser || currentUser.username;
+      const bio = document.getElementById("profBioInput").value.trim();
+      const website = document.getElementById("profLinkInput").value.trim();
+      if (website && !isSafeUrl(website)) return showToast(t().invalidUrl, true);
+      profilesMap[target] = { bio, website, updatedAt: Date.now() };
+      localStorage.setItem("pdm_profiles", JSON.stringify(profilesMap));
+      if (db) {
+        try { await setDoc(doc(db, "profiles", target), profilesMap[target], { merge: true }); } catch (e) {}
+      }
+      window.openCreatorProfile(target);
+      showToast("Creator profile updated!");
+    };
 
     function markUnlocked(itemId, downloadUrl = "") {
       if (!unlockedIds.includes(itemId)) {
@@ -1106,7 +1369,7 @@
         heroDesc: "Discover PDFs, code, templates, and tools — or publish your own and keep 85% of every sale with instant Pi checkout.",
         heroStartBtn: "📤 Start Selling", heroExploreBtn: "🛒 Explore Market",
         lblStatItems: "Live Products", lblStatComm: "Platform Fee", lblStatLimit: "Free Uploads/Downloads", lblStatMyQuota: "Used This Month",
-        tabMarket: "🛒 Storefront", tabLibrary: "📚 My Library", tabUpload: "📤 Publish Product", tabEarnings: "💰 Earnings",
+        tabMarket: "🛒 Storefront", tabLibrary: "📚 My Library", tabProfile: "👤 Creator Profile", tabUpload: "📤 Publish Product", tabEarnings: "💰 Earnings",
         tabPromo: "🚀 Promotions", tabAi: "🤖 AI Copy", tabAbout: "ℹ️ About Us", tabPrivacy: "🛡️ Privacy Policy", tabAdmin: "🔒 Admin",
         libHeading: "📚 My Library", libSubtext: "All digital products you have purchased or unlocked for download.",
         libEmpty: "No unlocked products yet. Buy or unlock a free item from the Storefront!",
@@ -1140,7 +1403,7 @@
         heroDesc: "PDF, कोड, टेम्पलेट और टूल्स खोजें — या अपना प्रोडक्ट पब्लिश करें और हर बिक्री का 85% रखें।",
         heroStartBtn: "📤 बेचना शुरू करें", heroExploreBtn: "🛒 मार्केट देखें",
         lblStatItems: "लाइव प्रोडक्ट्स", lblStatComm: "प्लेटफ़ॉर्म शुल्क", lblStatLimit: "फ्री अपलोड/डाउनलोड", lblStatMyQuota: "इस महीने उपयोग",
-        tabMarket: "🛒 स्टोरफ्रंट", tabLibrary: "📚 मेरी लाइब्रेरी", tabUpload: "📤 प्रोडक्ट पब्लिश", tabEarnings: "💰 कमाई (Earnings)",
+        tabMarket: "🛒 स्टोरफ्रंट", tabLibrary: "📚 मेरी लाइब्रेरी", tabProfile: "👤 क्रिएटर प्रोफ़ाइल", tabUpload: "📤 प्रोडक्ट पब्लिश", tabEarnings: "💰 कमाई (Earnings)",
         tabPromo: "🚀 प्रमोशन", tabAi: "🤖 AI कॉपी", tabAbout: "ℹ️ हमारे बारे में", tabPrivacy: "🛡️ गोपनीयता नीति", tabAdmin: "🔒 एडमिन",
         libHeading: "📚 मेरी लाइब्रेरी", libSubtext: "आपके द्वारा खरीदे या अनलॉक किए गए सभी डिजिटल प्रोडक्ट्स यहाँ दिखते हैं।",
         libEmpty: "अभी कोई प्रोडक्ट अनलॉक नहीं है। स्टोरफ्रंट से कोई प्रोडक्ट खरीदें या फ्री अनलॉक करें!",
@@ -1236,7 +1499,10 @@
     setTimeout(window.closeSplash, 8000);
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") { window.closePreviewModal(); window.closeEditModal(); window.closeAdminModal(); window.closeDeleteModal(); }
+      if (e.key === "Escape") {
+        window.closePreviewModal(); window.closeEditModal();
+        window.closeAdminModal(); window.closeDeleteModal(); window.closeNotifModal();
+      }
     });
 
     function applySettings() {
@@ -1257,8 +1523,8 @@
         skipSplashBtn: L.skipSplash, appTagline: L.tagline, heroPill: L.heroPill, heroTitle: L.heroTitle, heroDesc: L.heroDesc,
         heroStartBtn: L.heroStartBtn, heroExploreBtn: L.heroExploreBtn, lblStatItems: L.lblStatItems, lblStatComm: L.lblStatComm,
         lblStatLimit: L.lblStatLimit, lblStatMyQuota: L.lblStatMyQuota, tabMarket: L.tabMarket, tabLibrary: L.tabLibrary,
-        tabUpload: L.tabUpload, tabEarnings: L.tabEarnings, tabPromo: L.tabPromo, tabAi: L.tabAi, tabAbout: L.tabAbout,
-        tabPrivacy: L.tabPrivacy, tabAdmin: L.tabAdmin, libHeading: L.libHeading, libSubtext: L.libSubtext,
+        tabProfile: L.tabProfile, tabUpload: L.tabUpload, tabEarnings: L.tabEarnings, tabPromo: L.tabPromo, tabAi: L.tabAi,
+        tabAbout: L.tabAbout, tabPrivacy: L.tabPrivacy, tabAdmin: L.tabAdmin, libHeading: L.libHeading, libSubtext: L.libSubtext,
         upHeading: L.upHeading, lblUpTitle: L.lblUpTitle, lblUpCat: L.lblUpCat, lblUpFileSize: L.lblUpFileSize,
         lblIsFree: L.lblIsFree, lblUpPrice: L.lblUpPrice, lblUpCover: L.lblUpCover, lblUpCoupon: L.lblUpCoupon,
         lblUpDiscount: L.lblUpDiscount, lblUpDesc: L.lblUpDesc, lblUpFile: L.lblUpFile, btnUpload: L.btnUpload,
@@ -1273,6 +1539,7 @@
       document.getElementById("privacyList").innerHTML = L.privacyList;
       document.getElementById("searchInput").placeholder = L.searchPh;
       updateGuestBanner();
+      updateNotifBadge();
       applySettings();
       window.calcSplit();
       window.renderMarket();
@@ -1365,6 +1632,7 @@
           items.unshift({ id: "local_" + Date.now(), ...newItem, fileUrl });
           window.renderMarket(); renderEarnings();
         }
+        await pushNotification("🆕 New Product Live", `${title} by @${currentUser.username}${couponCode ? ` (Coupon: ${couponCode})` : ""}`);
         if (isFree && !isAdminLoggedIn) await incrementUserFreeCount(currentUser.username);
         bar.style.width = "100%"; txt.innerText = "100%";
         ["upTitle", "upFileSize", "upPrice", "upDesc", "upFile", "upCover", "upCoupon", "upDiscount"].forEach(id => document.getElementById(id).value = "");
@@ -1441,6 +1709,7 @@
           if (idx >= 0) items[idx] = { ...items[idx], ...updatedFields, fileUrl: fileUrl || items[idx].fileUrl };
           window.renderMarket(); renderEarnings();
         }
+        await pushNotification("✏️ Product Updated", `${title} listing was updated.`);
         window.closeEditModal(); showToast(L.editOk);
       } catch (err) {
         showToast("Update failed: " + err.message, true);
@@ -1576,7 +1845,7 @@
             <div class="card-rating">${rStats.count > 0 ? `★ ${rStats.avg.toFixed(1)} (${rStats.count})` : "☆ New"}</div>
           </div>
           <div class="card-footer">
-            <span class="seller-chip">@${esc(i.seller || "Creator")}${formatFileSizeMB(i) ? ` • ${esc(formatFileSizeMB(i))}` : ""}</span>
+            <span class="seller-chip"><span class="creator-link" onclick="openCreatorProfile('${esc(i.seller || "Creator")}', event)">@${esc(i.seller || "Creator")}</span>${formatFileSizeMB(i) ? ` • ${esc(formatFileSizeMB(i))}` : ""}</span>
             <span class="price-pill">${isFreeItem ? "FREE" : `${esc(i.price)} Pi`}</span>
           </div>
         </div>`;
@@ -1721,6 +1990,7 @@
       try {
         if (db) await addDoc(collection(db, "reviews"), newReview);
         else { reviews.unshift(newReview); renderReviews(activePreviewItem.id); window.renderMarket(); }
+        await pushNotification("⭐ New Review", `@${currentUser.username} rated ${activePreviewItem.title} ${selectedStar}★`);
         document.getElementById("pvReviewInput").value = "";
         showToast("Thank you for your review!");
       } catch (err) {
@@ -1799,14 +2069,25 @@
       if (exists >= 0) globalCoupons[exists].pct = pct; else globalCoupons.push({ code, pct, createdBy: currentUser.username });
       localStorage.setItem("pdm_coupons", JSON.stringify(globalCoupons));
       if (db) await setDoc(doc(db, "config", "coupons"), { list: globalCoupons });
+      await pushNotification("🎟️ New Coupon Code", `Use ${code} for ${pct}% OFF on paid products!`);
       document.getElementById("newCouponCode").value = ""; document.getElementById("newCouponPct").value = "";
       renderGlobalCoupons(); showToast(`Coupon ${code} (${pct}% OFF) saved!`);
+    };
+
+    window.removeGlobalCoupon = async (code) => {
+      globalCoupons = globalCoupons.filter(c => c.code !== code);
+      localStorage.setItem("pdm_coupons", JSON.stringify(globalCoupons));
+      if (db) await setDoc(doc(db, "config", "coupons"), { list: globalCoupons });
+      renderGlobalCoupons();
+      showToast(`Coupon ${code} removed.`);
     };
 
     function renderGlobalCoupons() {
       const box = document.getElementById("globalCouponList");
       if (!box) return;
-      box.innerHTML = globalCoupons.length === 0 ? `<span class="meta">No store-wide coupons created yet.</span>` : globalCoupons.map(c => `<span class="coupon-chip">🎟️ ${esc(c.code)} — ${esc(c.pct)}% OFF</span>`).join("");
+      box.innerHTML = globalCoupons.length === 0
+        ? `<span class="meta">No store-wide coupons created yet.</span>`
+        : globalCoupons.map(c => `<span class="coupon-chip">🎟️ ${esc(c.code)} — ${esc(c.pct)}% OFF <button type="button" title="Delete" onclick="removeGlobalCoupon('${esc(c.code)}')">×</button></span>`).join("");
     }
 
     function renderEarnings() {
@@ -1934,6 +2215,15 @@
           document.getElementById("pvAvgRating").innerText = rStats.count > 0 ? `★ ${rStats.avg.toFixed(1)} (${rStats.count} reviews)` : "No ratings yet";
           renderReviews(activePreviewItem.id);
         }
+      });
+      onSnapshot(query(collection(db, "notifications"), orderBy("createdAt", "desc"), limit(25)), (snap) => {
+        notifications = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        localStorage.setItem("pdm_notifs", JSON.stringify(notifications));
+        updateNotifBadge();
+      });
+      onSnapshot(collection(db, "profiles"), (snap) => {
+        snap.docs.forEach(d => { profilesMap[d.id] = d.data(); });
+        localStorage.setItem("pdm_profiles", JSON.stringify(profilesMap));
       });
       onSnapshot(doc(db, "config", "settings"), (snap) => { if (snap.exists()) { settings = { ...settings, ...snap.data() }; localStorage.setItem("pdm_settings", JSON.stringify(settings)); applySettings(); } });
       onSnapshot(doc(db, "config", "coupons"), (snap) => { if (snap.exists() && Array.isArray(snap.data().list)) { globalCoupons = snap.data().list; localStorage.setItem("pdm_coupons", JSON.stringify(globalCoupons)); renderGlobalCoupons(); } });
