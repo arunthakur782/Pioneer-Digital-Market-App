@@ -130,6 +130,7 @@
       backdrop-filter: blur(6px);
     }
     .badge-boost { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .badge-free { background: var(--success); color: #052e16; border-color: var(--success); }
     .card-body { padding: 14px 16px; display: flex; flex-direction: column; flex: 1; gap: 8px; }
     .card-title { font-size: 16px; font-weight: 700; color: #fff; line-height: 1.3; }
     .card-desc {
@@ -148,6 +149,10 @@
       background: var(--card); border: 1px solid var(--border);
       border-radius: 16px; padding: 20px; margin-bottom: 16px;
     }
+    .info-list {
+      margin: 12px 0 0 18px; display: flex; flex-direction: column; gap: 8px;
+      color: #e2e8f0; font-size: 14px;
+    }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
     label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 12px 0 6px; }
@@ -158,6 +163,17 @@
     input:focus, select:focus, textarea:focus { border-color: var(--accent); }
     input[type="file"] { padding: 9px; cursor: pointer; }
     .meta { font-size: 12px; color: var(--muted); }
+
+    .free-quota-box {
+      background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 10px; padding: 10px 14px; margin-top: 12px; font-size: 12px; color: #d1fae5;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .checkbox-row {
+      display: flex; align-items: center; gap: 10px; background: var(--bg);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-top: 6px; cursor: pointer;
+    }
+    .checkbox-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
 
     /* Progress Bar */
     .progress-wrap {
@@ -244,7 +260,8 @@
     <div class="stats">
       <div class="stat-box"><h3 id="statItems">0</h3><p id="lblStatItems">Live Products</p></div>
       <div class="stat-box"><h3 id="statComm">15%</h3><p id="lblStatComm">Platform Fee</p></div>
-      <div class="stat-box"><h3 id="statLimit">3/mo</h3><p id="lblStatLimit">Free Uploads</p></div>
+      <div class="stat-box"><h3 id="statLimit">3/mo</h3><p id="lblStatLimit">Free Uploads/Downloads</p></div>
+      <div class="stat-box"><h3 id="statMyQuota" style="color:var(--success);">0 / 3</h3><p id="lblStatMyQuota">Used This Month</p></div>
     </div>
 
     <!-- Navigation Tabs -->
@@ -254,6 +271,8 @@
       <button class="tab" id="tabEarnings" onclick="switchTab('earnings', this)">💰 Earnings</button>
       <button class="tab" id="tabPromo" onclick="switchTab('promo', this)">🚀 Promotions</button>
       <button class="tab" id="tabAi" onclick="switchTab('ai', this)">🤖 AI Copy</button>
+      <button class="tab" id="tabAbout" onclick="switchTab('about', this)">ℹ️ About Us</button>
+      <button class="tab" id="tabPrivacy" onclick="switchTab('privacy', this)">🛡️ Privacy Policy</button>
       <button class="tab" id="tabAdmin" onclick="openAdminModal()">🔒 Admin</button>
     </div>
 
@@ -267,16 +286,22 @@
           <option value="Code" id="catCode">Code / Project</option>
           <option value="Design" id="catDesign">Design / Template</option>
           <option value="Marketing" id="catMarketing">Marketing Tool</option>
+          <option value="Free" id="catFree">Free Files</option>
         </select>
       </div>
       <div id="marketGrid" class="grid"></div>
     </div>
 
-    <!-- 2. Publish Product (with Firebase Storage Cover + Real PDF/File Upload) -->
+    <!-- 2. Publish Product (Spark Plan Free: URL links + 15 MB & 3/mo Free Rule) -->
     <div id="upload" class="section">
       <div class="card">
         <h3 id="upHeading">Publish a Digital Product</h3>
-        <p class="meta" id="upSubtext">Keep 85% of every sale. Max file size: <span id="maxSizeLabel">100</span> MB</p>
+        <p class="meta" id="upSubtext">Keep 85% of every sale. Max file size for Free: <span id="maxSizeLabel">15</span> MB</p>
+
+        <div class="free-quota-box">
+          <span id="quotaBannerText">Monthly Free Uploads/Downloads used: <b><span id="formQuotaCount">0</span> / <span id="formQuotaMax">3</span></b></span>
+          <span class="meta" id="quotaResetText" style="color:#a7f3d0;">Resets automatically every month</span>
+        </div>
 
         <div class="form-grid">
           <div>
@@ -285,39 +310,54 @@
           </div>
           <div>
             <label id="lblUpCat">Category</label>
-            <select id="upCat">
+            <select id="upCat" onchange="handleCategoryChange()">
               <option value="Notes">Notes / PDF</option>
               <option value="Code">Code / Project</option>
               <option value="Design">Design / Template</option>
               <option value="Marketing">Marketing Tool</option>
+              <option value="Free">Free File (Max 15 MB)</option>
             </select>
           </div>
         </div>
 
         <div class="form-grid">
           <div>
+            <label id="lblUpFileSize">File Size (in MB) *</label>
+            <input type="number" id="upFileSize" min="0.1" step="0.1" placeholder="e.g., 8.5 (Max 15 MB for Free)" />
+          </div>
+          <div>
+            <label id="lblIsFree">Listing Type (Paid / Free)</label>
+            <label class="checkbox-row" for="upIsFree">
+              <input type="checkbox" id="upIsFree" onchange="handleFreeToggle()" />
+              <span id="lblIsFreeText">Mark as Free File (Counts in 3/mo quota)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div>
             <label id="lblUpPrice">Price (in Pi) *</label>
-            <input type="number" id="upPrice" min="0.1" step="0.1" placeholder="e.g., 2.5" oninput="calcSplit()" />
+            <input type="number" id="upPrice" min="0" step="0.1" placeholder="e.g., 2.5 (0 for Free)" oninput="calcSplit()" />
             <p class="meta" id="splitPreview" style="margin-top:4px; color:var(--accent);"></p>
           </div>
           <div>
-            <label id="lblUpCover">Cover Image (JPG / PNG / WebP)</label>
-            <input type="file" id="upCover" accept="image/*" />
+            <label id="lblUpCover">Cover Image URL (Direct JPG/PNG/WebP Link)</label>
+            <input type="url" id="upCover" placeholder="https://example.com/cover.jpg (optional)" />
           </div>
         </div>
 
         <label id="lblUpDesc">Product Description *</label>
         <textarea id="upDesc" rows="4" placeholder="Explain what buyers get, page count, features, and why it's valuable..."></textarea>
 
-        <label id="lblUpFile">Digital File / PDF / ZIP (Uploaded to Firebase Storage) *</label>
-        <input type="file" id="upFile" />
+        <label id="lblUpFile">Google Drive / PDF / File Download URL *</label>
+        <input type="url" id="upFile" placeholder="https://drive.google.com/file/d/... or direct PDF/ZIP link" />
 
         <div class="progress-wrap" id="uploadProgressWrap">
           <div class="progress-bar" id="uploadProgressBar"></div>
           <div class="progress-text" id="uploadProgressText">0%</div>
         </div>
 
-        <button class="btn" id="btnUpload" style="margin-top:16px; width:100%; padding:12px;" onclick="uploadItem()">Upload &amp; Publish Live</button>
+        <button class="btn" id="btnUpload" style="margin-top:16px; width:100%; padding:12px;" onclick="uploadItem()">Publish Live</button>
       </div>
     </div>
 
@@ -378,6 +418,36 @@
         <div id="aiOutput" class="card" style="margin-top:14px; display:none; background:var(--bg);"></div>
       </div>
     </div>
+
+    <!-- 6. About Us -->
+    <div id="about" class="section">
+      <div class="card">
+        <h3 id="aboutHeading">About Us</h3>
+        <p id="aboutIntro" style="margin-top:10px; font-size:14px; color:#e2e8f0;">
+          Welcome to Pioneer Digital Market! Your one-stop destination for smart digital marketing blueprints and professional services.
+        </p>
+        <ul class="info-list" id="aboutList">
+          <li><b>Everything in One Place:</b> Access ready-to-use digital marketing strategies, guides, and services effortlessly.</li>
+          <li><b>Fast &amp; Reliable:</b> Powered by modern cloud technology (Firebase &amp; Render) for smooth, secure, and fast performance.</li>
+          <li><b>Growth-Focused:</b> Designed to help businesses and creators save time and scale their online presence easily.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 7. Privacy Policy -->
+    <div id="privacy" class="section">
+      <div class="card">
+        <h3 id="privacyHeading">Privacy Policy</h3>
+        <p id="privacyIntro" style="margin-top:10px; font-size:14px; color:#e2e8f0;">
+          We respect your privacy and are committed to protecting your data.
+        </p>
+        <ul class="info-list" id="privacyList">
+          <li><b>Data Collection:</b> We only collect basic information necessary to provide our services and improve your app experience.</li>
+          <li><b>Security:</b> Your information is securely handled using trusted cloud infrastructure (Firebase &amp; Render).</li>
+          <li><b>No Data Selling:</b> We do not sell, rent, or misuse your personal information with third parties.</li>
+        </ul>
+      </div>
+    </div>
   </div>
 
   <!-- Product Preview & One-Click Checkout Modal -->
@@ -393,6 +463,7 @@
         <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px; flex-wrap:wrap;">
           <span class="badge" id="pvCat">Category</span>
           <span class="badge badge-boost" id="pvBoost" style="display:none;">⭐ Featured</span>
+          <span class="badge badge-free" id="pvFreeBadge" style="display:none;">FREE</span>
           <span class="meta" id="pvFileMeta"></span>
         </div>
         <h2 id="pvTitle" style="font-size:22px; margin-bottom:6px;"></h2>
@@ -401,10 +472,11 @@
 
         <div class="checkout-box">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span class="meta">One-Click Pi Checkout</span>
+            <span class="meta" id="pvCheckoutLabel">One-Click Pi Checkout</span>
             <span class="price-tag" id="pvPrice" style="font-size:22px;"></span>
           </div>
           <button class="btn btn-success" id="pvBuyBtn" style="width:100%; padding:13px; font-size:15px;">Buy &amp; Unlock Instant Download</button>
+          <button class="btn btn-success" id="pvFreeUnlockBtn" style="display:none; width:100%; padding:13px; font-size:15px;">Unlock Free Download (Uses 1/3 Monthly Quota)</button>
           <a id="pvDownloadBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn" style="display:none; width:100%; padding:13px; text-decoration:none;">⬇️ Download File Now</a>
         </div>
       </div>
@@ -430,9 +502,9 @@
           <input type="text" id="cfgBrand" />
           <label id="lblCfgComm">Commission (%)</label>
           <input type="number" id="cfgComm" min="1" max="50" />
-          <label id="lblCfgMaxSize">Max File Size (MB)</label>
+          <label id="lblCfgMaxSize">Max Free File Size (MB)</label>
           <input type="number" id="cfgMaxSize" min="1" max="500" />
-          <label id="lblCfgLimit">Free Upload Limit (/month)</label>
+          <label id="lblCfgLimit">Free Upload/Download Limit (/month)</label>
           <input type="number" id="cfgLimit" min="1" max="100" />
           <label id="lblCfgBoostFee">Promotion Boost Fee (Pi)</label>
           <input type="number" id="cfgBoostFee" min="1" />
@@ -447,16 +519,13 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- Firebase (Firestore + Storage) + Pi SDK Logic -->
+  <!-- Firebase (Firestore) + Pi SDK Logic -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js";
     import {
-      getFirestore, collection, addDoc, doc, setDoc, onSnapshot, query, orderBy
+      getFirestore, collection, addDoc, doc, getDoc, setDoc, onSnapshot, query, orderBy
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-    import {
-      getStorage, ref, uploadBytesResumable, getDownloadURL
-    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyD-28cNHlAFsbRuTSzjGcKCA22Y5W90WUc",
@@ -471,16 +540,15 @@
     const BACKEND_URL = "https://pioneer-digital-market-backend.onrender.com";
     const PI_AUTH_SCOPES = ["username", "payments"];
     const PI_SANDBOX_MODE = true;
+    const FREE_FILE_MAX_MB = 15;
 
     let db = null;
-    let storage = null;
 
     try {
       const app = initializeApp(firebaseConfig);
       getAnalytics(app);
       db = getFirestore(app);
-      storage = getStorage(app);
-      document.getElementById("syncStatus").innerText = "🟢 Live (Firestore + Storage Connected)";
+      document.getElementById("syncStatus").innerText = "🟢 Live (Firestore Spark Plan Connected)";
     } catch (e) {
       console.warn("Firebase init error:", e);
       document.getElementById("syncStatus").innerText = "🟡 Offline Mode (Local Storage)";
@@ -494,15 +562,127 @@
     let settings = JSON.parse(localStorage.getItem("pdm_settings")) || {
       brandName: "Pioneer Digital Market",
       commission: 15,
-      maxSizeMB: 100,
+      maxSizeMB: FREE_FILE_MAX_MB,
       freeLimit: 3,
       boostFee: 5
     };
 
-    // No demo cards — real Firestore data only
+    // Monthly Free Quota state (synced with Firestore users/{username})
+    let userQuota = {
+      monthlyFreeCount: 0,
+      lastResetMonth: getCurrentMonthKey()
+    };
+
     let items = [];
     let orders = [];
     let promos = [];
+
+    function getCurrentMonthKey() {
+      const d = new Date();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      return `${d.getFullYear()}-${m}`;
+    }
+
+    function getMaxFreeLimit() {
+      return Number(settings.freeLimit) || 3;
+    }
+
+    function getMaxFreeSizeMB() {
+      return Number(settings.maxSizeMB) || FREE_FILE_MAX_MB;
+    }
+
+    function updateQuotaUI() {
+      const maxL = getMaxFreeLimit();
+      const used = userQuota.monthlyFreeCount || 0;
+      const statEl = document.getElementById("statMyQuota");
+      if (statEl) {
+        statEl.innerText = `${used} / ${maxL}`;
+        statEl.style.color = used >= maxL ? "var(--danger)" : "var(--success)";
+      }
+      const fCount = document.getElementById("formQuotaCount");
+      const fMax = document.getElementById("formQuotaMax");
+      if (fCount) fCount.innerText = used;
+      if (fMax) fMax.innerText = maxL;
+    }
+
+    // Load user quota from Firestore & reset to 0 on a new month
+    async function loadAndResetUserQuota(username) {
+      const currentMonth = getCurrentMonthKey();
+      const localKey = `pdm_quota_${username}`;
+
+      if (!db) {
+        const cached = JSON.parse(localStorage.getItem(localKey) || "null");
+        if (cached && cached.lastResetMonth === currentMonth) {
+          userQuota = cached;
+        } else {
+          userQuota = { monthlyFreeCount: 0, lastResetMonth: currentMonth };
+          localStorage.setItem(localKey, JSON.stringify(userQuota));
+        }
+        updateQuotaUI();
+        return userQuota;
+      }
+
+      try {
+        const userRef = doc(db, "users", username);
+        const snap = await getDoc(userRef);
+
+        if (!snap.exists()) {
+          userQuota = { monthlyFreeCount: 0, lastResetMonth: currentMonth };
+          await setDoc(userRef, {
+            username,
+            monthlyFreeCount: 0,
+            lastResetMonth: currentMonth,
+            updatedAt: Date.now()
+          }, { merge: true });
+        } else {
+          const data = snap.data();
+          if (data.lastResetMonth !== currentMonth) {
+            userQuota = { monthlyFreeCount: 0, lastResetMonth: currentMonth };
+            await setDoc(userRef, {
+              monthlyFreeCount: 0,
+              lastResetMonth: currentMonth,
+              updatedAt: Date.now()
+            }, { merge: true });
+          } else {
+            userQuota = {
+              monthlyFreeCount: Number(data.monthlyFreeCount) || 0,
+              lastResetMonth: data.lastResetMonth
+            };
+          }
+        }
+        localStorage.setItem(localKey, JSON.stringify(userQuota));
+      } catch (err) {
+        console.warn("Quota sync error:", err);
+      }
+
+      updateQuotaUI();
+      return userQuota;
+    }
+
+    // Increment monthlyFreeCount by 1 on every free upload or free download
+    async function incrementUserFreeCount(username) {
+      const currentMonth = getCurrentMonthKey();
+      await loadAndResetUserQuota(username);
+      const nextCount = (Number(userQuota.monthlyFreeCount) || 0) + 1;
+
+      userQuota = {
+        monthlyFreeCount: nextCount,
+        lastResetMonth: currentMonth
+      };
+      localStorage.setItem(`pdm_quota_${username}`, JSON.stringify(userQuota));
+
+      if (db) {
+        const userRef = doc(db, "users", username);
+        await setDoc(userRef, {
+          username,
+          monthlyFreeCount: nextCount,
+          lastResetMonth: currentMonth,
+          updatedAt: Date.now()
+        }, { merge: true });
+      }
+      updateQuotaUI();
+      return userQuota;
+    }
 
     const I18N = {
       en: {
@@ -515,18 +695,34 @@
         tabEarnings: "💰 Earnings",
         tabPromo: "🚀 Promotions",
         tabAi: "🤖 AI Copy",
+        tabAbout: "ℹ️ About Us",
+        tabPrivacy: "🛡️ Privacy Policy",
         tabAdmin: "🔒 Admin",
+        aboutHeading: "About Us",
+        aboutIntro: "Welcome to Pioneer Digital Market! Your one-stop destination for smart digital marketing blueprints and professional services.",
+        aboutList: `
+          <li><b>Everything in One Place:</b> Access ready-to-use digital marketing strategies, guides, and services effortlessly.</li>
+          <li><b>Fast &amp; Reliable:</b> Powered by modern cloud technology (Firebase &amp; Render) for smooth, secure, and fast performance.</li>
+          <li><b>Growth-Focused:</b> Designed to help businesses and creators save time and scale their online presence easily.</li>`,
+        privacyHeading: "Privacy Policy",
+        privacyIntro: "We respect your privacy and are committed to protecting your data.",
+        privacyList: `
+          <li><b>Data Collection:</b> We only collect basic information necessary to provide our services and improve your app experience.</li>
+          <li><b>Security:</b> Your information is securely handled using trusted cloud infrastructure (Firebase &amp; Render).</li>
+          <li><b>No Data Selling:</b> We do not sell, rent, or misuse your personal information with third parties.</li>`,
         searchPh: "Search PDFs, courses, templates, tools...",
         emptyTitle: "No products published yet",
         emptySub: "Be the first creator to publish a real PDF or digital product with cover art.",
         buyBtn: "Buy & Download",
-        upSubtext: (c, m) => `Keep ${100 - c}% of every sale (${c}% platform fee). Max file size: <span id="maxSizeLabel">${m}</span> MB`,
+        upSubtext: (c, m) => `Keep ${100 - c}% of every sale (${c}% platform fee). Max Free file size: <span id="maxSizeLabel">${m}</span> MB`,
         splitText: (get, comm, pct) => `You earn: ${get} Pi | Platform fee (${pct}%): ${comm} Pi`,
-        uploadOk: "Product & file published live!",
+        uploadOk: "Product & link published live!",
         payOk: "Payment verified! Your download is unlocked.",
         payCancel: "Payment cancelled.",
         payErr: "Payment verification error.",
-        fillAll: "Please fill title, price, description, and select a file.",
+        fillAll: "Please fill title, file size (MB), description, and paste a valid download URL.",
+        sizeLimitErr: (m) => `File size cannot exceed ${m} MB!`,
+        quotaLimitErr: (l) => `Monthly limit reached! You have already used ${l} free uploads/downloads this month.`,
         wrongPin: "Invalid Admin PIN!",
         settingsSaved: "Admin settings saved!"
       },
@@ -540,36 +736,83 @@
         tabEarnings: "💰 कमाई (Earnings)",
         tabPromo: "🚀 प्रमोशन",
         tabAi: "🤖 AI कॉपी",
+        tabAbout: "ℹ️ हमारे बारे में",
+        tabPrivacy: "🛡️ गोपनीयता नीति",
         tabAdmin: "🔒 एडमिन",
+        aboutHeading: "हमारे बारे में (About Us)",
+        aboutIntro: "Pioneer Digital Market में आपका स्वागत है! स्मार्ट डिजिटल मार्केटिंग ब्लूप्रिंट और प्रोफेशनल सेवाओं के लिए आपका वन-स्टॉप डेस्टिनेशन।",
+        aboutList: `
+          <li><b>एक ही जगह सब कुछ:</b> डिजिटल मार्केटिंग रणनीतियाँ, गाइड और सेवाएं बिना किसी झंझट के आसानी से प्राप्त करें।</li>
+          <li><b>तेज़ और भरोसेमंद:</b> आधुनिक क्लाउड तकनीक (Firebase और Render) से संचालित, जो स्मूथ, सुरक्षित और तेज़ अनुभव देता है।</li>
+          <li><b>ग्रोथ पर फोकस:</b> बिज़नेस और क्रिएटर्स का समय बचाने और ऑनलाइन पहचान को आसानी से बढ़ाने के लिए तैयार किया गया है।</li>`,
+        privacyHeading: "गोपनीयता नीति (Privacy Policy)",
+        privacyIntro: "हम आपकी निजता (Privacy) का सम्मान करते हैं और आपके डेटा की सुरक्षा के लिए प्रतिबद्ध हैं।",
+        privacyList: `
+          <li><b>डेटा संग्रह:</b> हम केवल वही बुनियादी जानकारी लेते हैं जो बेहतर सेवाएं और ऐप अनुभव देने के लिए ज़रूरी है।</li>
+          <li><b>सुरक्षा:</b> आपकी जानकारी सुरक्षित क्लाउड तकनीक (Firebase और Render) के ज़रिए संभाली जाती है।</li>
+          <li><b>डेटा साझा नहीं करना:</b> हम आपकी व्यक्तिगत जानकारी को किसी भी थर्ड पार्टी को बेचते या दुरुपयोग नहीं करते हैं।</li>`,
         searchPh: "PDF, कोर्स, टेम्पलेट या टूल्स खोजें...",
         emptyTitle: "अभी कोई प्रोडक्ट पब्लिश नहीं है",
-        emptySub: "कवर इमेज और असली PDF/फ़ाइल के साथ अपना पहला प्रोडक्ट पब्लिश करें।",
+        emptySub: "कवर इमेज और असली PDF/फ़ाइल लिंक के साथ अपना पहला प्रोडक्ट पब्लिश करें।",
         buyBtn: "खरीदें व डाउनलोड",
-        upSubtext: (c, m) => `हर बिक्री का ${100 - c}% आपका (${c}% प्लेटफ़ॉर्म शुल्क)। अधिकतम साइज़: <span id="maxSizeLabel">${m}</span> MB`,
+        upSubtext: (c, m) => `हर बिक्री का ${100 - c}% आपका (${c}% प्लेटफ़ॉर्म शुल्क)। अधिकतम फ्री साइज़: <span id="maxSizeLabel">${m}</span> MB`,
         splitText: (get, comm, pct) => `आपकी कमाई: ${get} Pi | शुल्क (${pct}%): ${comm} Pi`,
-        uploadOk: "प्रोडक्ट और फ़ाइल लाइव हो गए!",
+        uploadOk: "प्रोडक्ट और लिंक लाइव हो गए!",
         payOk: "पेमेंट वेरीफाई हुआ! डाउनलोड अनलॉक हो गया।",
         payCancel: "पेमेंट रद्द किया गया।",
         payErr: "पेमेंट वेरिफिकेशन में त्रुटि आई।",
-        fillAll: "कृपया टाइटल, कीमत, विवरण भरें और फ़ाइल चुनें।",
+        fillAll: "कृपया टाइटल, फ़ाइल साइज़ (MB), विवरण भरें और सही डाउनलोड URL पेस्ट करें।",
+        sizeLimitErr: (m) => `फ़ाइल साइज़ ${m} MB से ज़्यादा नहीं हो सकता!`,
+        quotaLimitErr: (l) => `इस महीने की सीमा पूरी हो गई! आप ${l} फ्री अपलोड/डाउनलोड उपयोग कर चुके हैं।`,
         wrongPin: "गलत एडमिन PIN!",
         settingsSaved: "एडमिन सेटिंग्स सेव हो गईं!"
       }
     };
     const t = () => I18N[currentLang] || I18N.en;
 
-    function showToast(msg) {
+    function showToast(msg, isError = false) {
       const el = document.getElementById("toast");
       el.innerText = msg;
+      el.style.background = isError ? "var(--danger)" : "var(--success)";
+      el.style.color = isError ? "#fff" : "#052e16";
       el.style.display = "block";
-      setTimeout(() => el.style.display = "none", 3200);
+      setTimeout(() => el.style.display = "none", 3600);
     }
 
-    function formatBytes(bytes) {
-      if (!bytes) return "";
-      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
-      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    function formatFileSizeMB(item) {
+      if (item.fileSizeMB) return `${item.fileSizeMB} MB`;
+      if (item.fileSize) {
+        if (item.fileSize < 1024 * 1024) return (item.fileSize / 1024).toFixed(1) + " KB";
+        return (item.fileSize / (1024 * 1024)).toFixed(2) + " MB";
+      }
+      return "";
     }
+
+    // Free Category & Checkbox Sync
+    window.handleCategoryChange = () => {
+      const cat = document.getElementById("upCat").value;
+      const isFreeBox = document.getElementById("upIsFree");
+      if (cat === "Free") {
+        isFreeBox.checked = true;
+        window.handleFreeToggle();
+      }
+    };
+
+    window.handleFreeToggle = () => {
+      const isFree = document.getElementById("upIsFree").checked;
+      const priceInput = document.getElementById("upPrice");
+      if (isFree) {
+        priceInput.value = "0";
+        priceInput.disabled = true;
+        document.getElementById("splitPreview").innerText = currentLang === "hi"
+          ? `फ्री फ़ाइल (अधिकतम ${getMaxFreeSizeMB()} MB, 3/माह कोटा लागू)`
+          : `Free file (Max ${getMaxFreeSizeMB()} MB, counts toward monthly quota)`;
+      } else {
+        priceInput.disabled = false;
+        if (priceInput.value === "0") priceInput.value = "";
+        window.calcSplit();
+      }
+    };
 
     // Splash
     const splashScreen = document.getElementById("splashScreen");
@@ -588,8 +831,9 @@
       document.getElementById("statComm").innerText = settings.commission + "%";
       document.getElementById("statLimit").innerText = settings.freeLimit + "/mo";
       document.getElementById("statItems").innerText = items.length;
-      document.getElementById("upSubtext").innerHTML = L.upSubtext(settings.commission, settings.maxSizeMB);
+      document.getElementById("upSubtext").innerHTML = L.upSubtext(settings.commission, getMaxFreeSizeMB());
       document.getElementById("boostFeeLabel").innerText = settings.boostFee + " Pi";
+      updateQuotaUI();
     }
 
     function applyLanguage() {
@@ -603,7 +847,15 @@
       document.getElementById("tabEarnings").innerText = L.tabEarnings;
       document.getElementById("tabPromo").innerText = L.tabPromo;
       document.getElementById("tabAi").innerText = L.tabAi;
+      document.getElementById("tabAbout").innerText = L.tabAbout;
+      document.getElementById("tabPrivacy").innerText = L.tabPrivacy;
       document.getElementById("tabAdmin").innerText = L.tabAdmin;
+      document.getElementById("aboutHeading").innerText = L.aboutHeading;
+      document.getElementById("aboutIntro").innerText = L.aboutIntro;
+      document.getElementById("aboutList").innerHTML = L.aboutList;
+      document.getElementById("privacyHeading").innerText = L.privacyHeading;
+      document.getElementById("privacyIntro").innerText = L.privacyIntro;
+      document.getElementById("privacyList").innerHTML = L.privacyList;
       document.getElementById("searchInput").placeholder = L.searchPh;
       applySettings();
       window.calcSplit();
@@ -624,6 +876,7 @@
       document.getElementById(id).classList.add("active");
       if (el) el.classList.add("active");
       if (id === "earnings") renderEarnings();
+      if (id === "upload") loadAndResetUserQuota(currentUser.username);
     };
 
     window.loginWithPi = async () => {
@@ -632,56 +885,51 @@
         currentUser = { username: auth.user.username, isLoggedIn: true };
         document.getElementById("authBtn").innerText = "@" + currentUser.username;
         showToast("Welcome, @" + currentUser.username);
-        renderEarnings();
       } catch (err) {
         currentUser = { username: "Guest_" + Math.floor(Math.random() * 900 + 100), isLoggedIn: true };
         document.getElementById("authBtn").innerText = currentUser.username;
         showToast("Logged in as " + currentUser.username);
-        renderEarnings();
       }
+      await loadAndResetUserQuota(currentUser.username);
+      renderEarnings();
     };
 
     window.calcSplit = () => {
+      if (document.getElementById("upIsFree").checked) return;
       const p = parseFloat(document.getElementById("upPrice").value) || 0;
       const comm = (p * settings.commission / 100).toFixed(2);
       const get = (p - comm).toFixed(2);
       document.getElementById("splitPreview").innerText = p > 0 ? t().splitText(get, comm, settings.commission) : "";
     };
 
-    // Helper: Upload a file to Firebase Storage with progress callback
-    function uploadToStorage(file, folder, onProgress) {
-      return new Promise((resolve, reject) => {
-        if (!storage) return reject(new Error("Firebase Storage is not initialized."));
-        const safeName = Date.now() + "_" + file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-        const storageRef = ref(storage, `${folder}/${safeName}`);
-        const task = uploadBytesResumable(storageRef, file);
-        task.on("state_changed",
-          (snap) => {
-            const pct = Math.round((snap.bytesTransferred / snap.totalBytes) * 100);
-            if (onProgress) onProgress(pct);
-          },
-          (err) => reject(err),
-          async () => {
-            const url = await getDownloadURL(task.snapshot.ref);
-            resolve({ url, path: storageRef.fullPath, size: file.size, name: file.name });
-          }
-        );
-      });
-    }
-
-    // Publish Product (Cover Image + Real File -> Firebase Storage -> Firestore)
+    // Publish Product with File Size (15 MB) & Monthly 3 Free Quota Check
     window.uploadItem = async () => {
       const L = t();
       const title = document.getElementById("upTitle").value.trim();
       const cat = document.getElementById("upCat").value;
-      const price = parseFloat(document.getElementById("upPrice").value);
+      const fileSizeMB = parseFloat(document.getElementById("upFileSize").value);
+      const isFree = document.getElementById("upIsFree").checked || cat === "Free";
+      const price = isFree ? 0 : parseFloat(document.getElementById("upPrice").value);
       const desc = document.getElementById("upDesc").value.trim();
-      const file = document.getElementById("upFile").files[0];
-      const coverFile = document.getElementById("upCover").files[0];
+      const fileUrl = document.getElementById("upFile").value.trim();
+      const coverUrl = document.getElementById("upCover").value.trim();
 
-      if (!title || !price || !desc || !file) return showToast(L.fillAll);
-      if (file.size > settings.maxSizeMB * 1024 * 1024) {
-        return showToast(`File size must be under ${settings.maxSizeMB} MB`);
+      if (!title || isNaN(fileSizeMB) || fileSizeMB <= 0 || !desc || !fileUrl || (!isFree && (!price || price <= 0))) {
+        return showToast(L.fillAll, true);
+      }
+
+      const maxAllowedMB = getMaxFreeSizeMB();
+      const maxFreeUploads = getMaxFreeLimit();
+
+      // Check 1: Block if file size > 15 MB
+      if (fileSizeMB > maxAllowedMB) {
+        return showToast(L.sizeLimitErr(maxAllowedMB), true);
+      }
+
+      // Check 2: Sync monthly quota from Firestore & block if >= 3 free uploads/downloads used
+      await loadAndResetUserQuota(currentUser.username);
+      if (isFree && userQuota.monthlyFreeCount >= maxFreeUploads) {
+        return showToast(L.quotaLimitErr(maxFreeUploads), true);
       }
 
       const btn = document.getElementById("btnUpload");
@@ -691,36 +939,22 @@
 
       btn.disabled = true;
       wrap.style.display = "block";
-      bar.style.width = "0%";
-      txt.innerText = "Preparing upload...";
+      bar.style.width = "60%";
+      txt.innerText = "Publishing...";
 
       try {
-        let coverUrl = "";
-        if (coverFile) {
-          txt.innerText = "Uploading cover image...";
-          const coverRes = await uploadToStorage(coverFile, "covers", (pct) => {
-            bar.style.width = Math.round(pct * 0.25) + "%";
-            txt.innerText = `Cover: ${pct}%`;
-          });
-          coverUrl = coverRes.url;
-        }
-
-        const fileRes = await uploadToStorage(file, "products", (pct) => {
-          const totalPct = coverFile ? 25 + Math.round(pct * 0.75) : pct;
-          bar.style.width = totalPct + "%";
-          txt.innerText = `Uploading file: ${pct}%`;
-        });
-
         const newItem = {
           title,
           cat,
+          isFree,
           price,
           desc,
           seller: currentUser.username,
           coverUrl,
-          fileUrl: fileRes.url,
-          fileName: fileRes.name,
-          fileSize: fileRes.size,
+          fileUrl,
+          fileName: title,
+          fileSizeMB,
+          fileSize: Math.round(fileSizeMB * 1024 * 1024),
           boosted: false,
           salesCount: 0,
           createdAt: Date.now()
@@ -728,8 +962,19 @@
 
         await addDoc(collection(db, "items"), newItem);
 
+        // Increase monthlyFreeCount if Free upload
+        if (isFree) {
+          await incrementUserFreeCount(currentUser.username);
+        }
+
+        bar.style.width = "100%";
+        txt.innerText = "100%";
+
         // Reset form
         document.getElementById("upTitle").value = "";
+        document.getElementById("upFileSize").value = "";
+        document.getElementById("upIsFree").checked = false;
+        document.getElementById("upPrice").disabled = false;
         document.getElementById("upPrice").value = "";
         document.getElementById("upDesc").value = "";
         document.getElementById("upFile").value = "";
@@ -740,7 +985,7 @@
         window.switchTab("market", document.getElementById("tabMarket"));
       } catch (err) {
         console.error(err);
-        showToast("Upload failed: " + (err.message || "Check Storage rules"));
+        showToast("Publish failed: " + (err.message || "Check Firestore rules"), true);
       } finally {
         btn.disabled = false;
         setTimeout(() => { wrap.style.display = "none"; }, 1200);
@@ -755,8 +1000,11 @@
       const grid = document.getElementById("marketGrid");
 
       const filtered = items
-        .filter(i => (cat === "All" || i.cat === cat) &&
-          ((i.title || "").toLowerCase().includes(q) || (i.desc || "").toLowerCase().includes(q)))
+        .filter(i => {
+          const matchesCat = cat === "All" || (cat === "Free" ? (i.isFree || Number(i.price) === 0 || i.cat === "Free") : i.cat === cat);
+          const matchesQ = (i.title || "").toLowerCase().includes(q) || (i.desc || "").toLowerCase().includes(q);
+          return matchesCat && matchesQ;
+        })
         .sort((a, b) => (b.boosted ? 1 : 0) - (a.boosted ? 1 : 0));
 
       if (filtered.length === 0) {
@@ -769,7 +1017,9 @@
         return;
       }
 
-      grid.innerHTML = filtered.map(i => `
+      grid.innerHTML = filtered.map(i => {
+        const isFreeItem = i.isFree || Number(i.price) === 0 || i.cat === "Free";
+        return `
         <div class="product-card" onclick="openPreview('${i.id}')">
           <div class="cover-wrap">
             ${i.coverUrl
@@ -777,6 +1027,7 @@
               : `<div class="cover-placeholder"><span style="font-size:32px;">📄</span><span>${i.cat}</span></div>`}
             <div class="badge-float">
               <span class="badge">${i.cat}</span>
+              ${isFreeItem ? `<span class="badge badge-free">FREE</span>` : ""}
               ${i.boosted ? `<span class="badge badge-boost">⭐ Featured</span>` : ""}
             </div>
           </div>
@@ -785,17 +1036,19 @@
             <div class="card-desc">${i.desc}</div>
           </div>
           <div class="card-footer">
-            <span class="seller-chip">@${i.seller || "Creator"}</span>
-            <span class="price-tag">${i.price} Pi</span>
+            <span class="seller-chip">@${i.seller || "Creator"}${formatFileSizeMB(i) ? ` • ${formatFileSizeMB(i)}` : ""}</span>
+            <span class="price-tag">${isFreeItem ? "FREE" : `${i.price} Pi`}</span>
           </div>
-        </div>
-      `).join("");
+        </div>`;
+      }).join("");
     };
 
-    // Clean Preview Page + One-Click Pi Checkout
+    // Clean Preview Page + One-Click Pi Checkout / Free Download Quota Check
     window.openPreview = (id) => {
       const item = items.find(i => i.id === id);
       if (!item) return;
+
+      const isFreeItem = item.isFree || Number(item.price) === 0 || item.cat === "Free";
 
       const pvCover = document.getElementById("pvCover");
       const pvFallback = document.getElementById("pvCoverFallback");
@@ -810,26 +1063,34 @@
 
       document.getElementById("pvCat").innerText = item.cat;
       document.getElementById("pvBoost").style.display = item.boosted ? "inline-block" : "none";
-      document.getElementById("pvFileMeta").innerText = item.fileSize ? `📦 ${formatBytes(item.fileSize)}` : "";
+      document.getElementById("pvFreeBadge").style.display = isFreeItem ? "inline-block" : "none";
+      document.getElementById("pvFileMeta").innerText = formatFileSizeMB(item) ? `📦 ${formatFileSizeMB(item)}` : "";
       document.getElementById("pvTitle").innerText = item.title;
       document.getElementById("pvSeller").innerText = "@" + (item.seller || "Creator");
       document.getElementById("pvDesc").innerText = item.desc;
-      document.getElementById("pvPrice").innerText = `${item.price} Pi`;
+      document.getElementById("pvCheckoutLabel").innerText = isFreeItem ? "Free Download (Monthly Quota)" : "One-Click Pi Checkout";
+      document.getElementById("pvPrice").innerText = isFreeItem ? "FREE" : `${item.price} Pi`;
 
       const buyBtn = document.getElementById("pvBuyBtn");
+      const freeBtn = document.getElementById("pvFreeUnlockBtn");
       const dlBtn = document.getElementById("pvDownloadBtn");
-      buyBtn.style.display = "inline-flex";
+      buyBtn.style.display = "none";
+      freeBtn.style.display = "none";
       dlBtn.style.display = "none";
 
       // Check if buyer already unlocked in this session/device
       const unlocked = JSON.parse(localStorage.getItem("pdm_unlocked") || "[]");
       if (unlocked.includes(item.id) && item.fileUrl) {
-        buyBtn.style.display = "none";
         dlBtn.href = item.fileUrl;
         dlBtn.style.display = "inline-flex";
+      } else if (isFreeItem) {
+        freeBtn.style.display = "inline-flex";
+        freeBtn.onclick = () => unlockFreeDownload(item);
+      } else {
+        buyBtn.style.display = "inline-flex";
+        buyBtn.onclick = () => startPiCheckout(item);
       }
 
-      buyBtn.onclick = () => startPiCheckout(item);
       document.getElementById("previewModal").classList.add("active");
     };
 
@@ -837,9 +1098,44 @@
       document.getElementById("previewModal").classList.remove("active");
     };
 
+    async function unlockFreeDownload(item) {
+      const L = t();
+      const maxAllowedMB = getMaxFreeSizeMB();
+      const maxFreeLimit = getMaxFreeLimit();
+
+      if (item.fileSizeMB && Number(item.fileSizeMB) > maxAllowedMB) {
+        return showToast(L.sizeLimitErr(maxAllowedMB), true);
+      }
+
+      await loadAndResetUserQuota(currentUser.username);
+      if (userQuota.monthlyFreeCount >= maxFreeLimit) {
+        return showToast(L.quotaLimitErr(maxFreeLimit), true);
+      }
+
+      try {
+        await incrementUserFreeCount(currentUser.username);
+        const unlocked = JSON.parse(localStorage.getItem("pdm_unlocked") || "[]");
+        if (!unlocked.includes(item.id)) {
+          unlocked.push(item.id);
+          localStorage.setItem("pdm_unlocked", JSON.stringify(unlocked));
+        }
+
+        document.getElementById("pvFreeUnlockBtn").style.display = "none";
+        if (item.fileUrl) {
+          const dlBtn = document.getElementById("pvDownloadBtn");
+          dlBtn.href = item.fileUrl;
+          dlBtn.style.display = "inline-flex";
+        }
+        showToast("Free download unlocked!");
+      } catch (err) {
+        console.error(err);
+        showToast("Could not update free quota. Try again.", true);
+      }
+    }
+
     function startPiCheckout(item) {
       const L = t();
-      if (!window.Pi) return showToast("Please open in Pi Browser to pay with Pi.");
+      if (!window.Pi) return showToast("Please open in Pi Browser to pay with Pi.", true);
 
       Pi.createPayment({
         amount: Number(item.price),
@@ -888,11 +1184,11 @@
             }
             showToast(L.payOk);
           } else {
-            showToast(L.payErr);
+            showToast(L.payErr, true);
           }
         },
-        onCancel: () => showToast(L.payCancel),
-        onError: () => showToast(L.payErr)
+        onCancel: () => showToast(L.payCancel, true),
+        onError: () => showToast(L.payErr, true)
       });
     }
 
@@ -920,7 +1216,7 @@
         return `
           <tr>
             <td><b>${p.title}</b></td>
-            <td>${p.price} Pi</td>
+            <td>${p.isFree || Number(p.price) === 0 ? "FREE" : `${p.price} Pi`}</td>
             <td>${pOrders.length}</td>
             <td style="color:var(--success); font-weight:700;">${pNet.toFixed(2)} Pi</td>
           </tr>`;
@@ -946,7 +1242,7 @@
     window.createBoost = async () => {
       const title = document.getElementById("promoTitle").value.trim();
       const url = document.getElementById("promoUrl").value.trim();
-      if (!title || !url) return showToast("Enter both title and URL.");
+      if (!title || !url) return showToast("Enter both title and URL.", true);
       if (db) {
         await addDoc(collection(db, "promos"), { title, url, owner: currentUser.username, createdAt: Date.now() });
       }
@@ -958,7 +1254,7 @@
     // AI Ad Copy
     window.generateAICopy = () => {
       const topic = document.getElementById("aiTopic").value.trim();
-      if (!topic) return showToast("Enter a product name!");
+      if (!topic) return showToast("Enter a product name!", true);
       const out = document.getElementById("aiOutput");
       out.style.display = "block";
       out.innerHTML = `<b>🚀 Ready Sales Copy:</b><br><br>🔥 Upgrade your skills with <b>${topic}</b>! Available now on <b>${settings.brandName}</b> with secure Pi checkout and instant file download. Grab your copy today!`;
@@ -992,16 +1288,16 @@
           document.getElementById("cfgLimit").value = settings.freeLimit;
           document.getElementById("cfgBoostFee").value = settings.boostFee;
         } else {
-          showToast(t().wrongPin);
+          showToast(t().wrongPin, true);
         }
       } catch (err) {
-        showToast("Backend server error, try again.");
+        showToast("Backend server error, try again.", true);
       }
     };
     window.saveAdminSettings = async () => {
       settings.brandName = document.getElementById("cfgBrand").value || settings.brandName;
       settings.commission = parseFloat(document.getElementById("cfgComm").value) || 15;
-      settings.maxSizeMB = parseFloat(document.getElementById("cfgMaxSize").value) || 100;
+      settings.maxSizeMB = parseFloat(document.getElementById("cfgMaxSize").value) || FREE_FILE_MAX_MB;
       settings.freeLimit = parseInt(document.getElementById("cfgLimit").value, 10) || 3;
       settings.boostFee = parseFloat(document.getElementById("cfgBoostFee").value) || 5;
       localStorage.setItem("pdm_settings", JSON.stringify(settings));
@@ -1037,6 +1333,7 @@
     }
 
     applyLanguage();
+    loadAndResetUserQuota(currentUser.username);
   </script>
 </body>
 </html>
