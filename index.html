@@ -137,6 +137,7 @@
       font-size: 13px; color: var(--muted); display: -webkit-box;
       -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
+    .card-rating { font-size: 12px; color: var(--accent); font-weight: 600; }
     .card-footer {
       margin-top: auto; padding: 12px 16px; border-top: 1px solid var(--border);
       display: flex; justify-content: space-between; align-items: center; background: rgba(7, 11, 20, 0.35);
@@ -174,6 +175,15 @@
       border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-top: 6px; cursor: pointer;
     }
     .checkbox-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+
+    /* Coupon Row */
+    .coupon-row { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+    .coupon-row input { flex: 1; text-transform: uppercase; }
+    .coupon-chip {
+      display: inline-flex; align-items: center; gap: 6px; background: rgba(124, 58, 237, 0.18);
+      border: 1px solid rgba(124, 58, 237, 0.45); color: #ddd6fe; padding: 4px 10px;
+      border-radius: 8px; font-size: 12px; font-weight: 700;
+    }
 
     /* Progress Bar */
     .progress-wrap {
@@ -219,6 +229,21 @@
     .checkout-box {
       background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
       padding: 16px; margin-top: 16px; display: flex; flex-direction: column; gap: 10px;
+    }
+
+    /* Reviews Box */
+    .reviews-box {
+      margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border);
+    }
+    .star-picker { display: flex; gap: 6px; margin: 6px 0 10px; }
+    .star-btn {
+      background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+      padding: 5px 10px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 700;
+    }
+    .star-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(245, 166, 35, 0.14); }
+    .review-item {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; margin-top: 8px; font-size: 13px;
     }
 
     /* Toast */
@@ -292,7 +317,7 @@
       <div id="marketGrid" class="grid"></div>
     </div>
 
-    <!-- 2. Publish Product (Spark Plan Free: URL links + 15 MB & 3/mo Free Rule) -->
+    <!-- 2. Publish Product (Spark Plan Free: URL links + 15 MB & 3/mo Free Rule + Coupon) -->
     <div id="upload" class="section">
       <div class="card">
         <h3 id="upHeading">Publish a Digital Product</h3>
@@ -346,6 +371,17 @@
           </div>
         </div>
 
+        <div class="form-grid">
+          <div>
+            <label id="lblUpCoupon">Coupon Code (Optional)</label>
+            <input type="text" id="upCoupon" placeholder="e.g., SAVE20" style="text-transform:uppercase;" />
+          </div>
+          <div>
+            <label id="lblUpDiscount">Discount (%)</label>
+            <input type="number" id="upDiscount" min="0" max="90" step="1" placeholder="e.g., 20" />
+          </div>
+        </div>
+
         <label id="lblUpDesc">Product Description *</label>
         <textarea id="upDesc" rows="4" placeholder="Explain what buyers get, page count, features, and why it's valuable..."></textarea>
 
@@ -361,29 +397,53 @@
       </div>
     </div>
 
-    <!-- 3. Seller Earnings Dashboard -->
+    <!-- 3. Seller Earnings Dashboard & Analytics -->
     <div id="earnings" class="section">
       <div class="stats">
         <div class="stat-box"><h3 id="earnGross">0 Pi</h3><p id="lblEarnGross">Gross Sales</p></div>
         <div class="stat-box"><h3 id="earnNet" style="color:var(--success);">0 Pi</h3><p id="lblEarnNet">Net Earnings</p></div>
         <div class="stat-box"><h3 id="earnOrders">0</h3><p id="lblEarnOrders">Total Orders</p></div>
+        <div class="stat-box"><h3 id="earnFee" style="color:var(--muted);">0 Pi</h3><p id="lblEarnFee">Platform Fee</p></div>
+        <div class="stat-box"><h3 id="earnAvg">0 Pi</h3><p id="lblEarnAvg">Avg. Order Value</p></div>
+        <div class="stat-box"><h3 id="earnRating">0.0 ★</h3><p id="lblEarnRating">Avg. Rating</p></div>
       </div>
 
       <div class="card">
-        <h3 id="earnListTitle">Your Published Products &amp; Sales</h3>
+        <h3 id="earnListTitle">Your Published Products &amp; Sales Analytics</h3>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Product</th>
                 <th>Price</th>
+                <th>Coupon</th>
                 <th>Sales</th>
+                <th>Rating</th>
+                <th>Gross</th>
                 <th>Net Earned</th>
               </tr>
             </thead>
             <tbody id="earningsTableBody"></tbody>
           </table>
         </div>
+      </div>
+
+      <!-- Seller Coupon Manager -->
+      <div class="card">
+        <h3 id="couponMgrTitle">🎟️ Discount &amp; Coupon Manager</h3>
+        <p class="meta" id="couponMgrSub">Create or update a global store coupon code that buyers can apply at checkout.</p>
+        <div class="form-grid">
+          <div>
+            <label id="lblNewCouponCode">Coupon Code</label>
+            <input type="text" id="newCouponCode" placeholder="e.g., WELCOME15" style="text-transform:uppercase;" />
+          </div>
+          <div>
+            <label id="lblNewCouponPct">Discount (%)</label>
+            <input type="number" id="newCouponPct" min="1" max="90" placeholder="e.g., 15" />
+          </div>
+        </div>
+        <button class="btn btn-purple" style="margin-top:12px;" onclick="addGlobalCoupon()">Save Coupon Code</button>
+        <div id="globalCouponList" style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px;"></div>
       </div>
     </div>
 
@@ -450,7 +510,7 @@
     </div>
   </div>
 
-  <!-- Product Preview & One-Click Checkout Modal -->
+  <!-- Product Preview, Coupon, Secure Download / Demo Unlock & Reviews Modal -->
   <div id="previewModal" class="modal-bg" onclick="if(event.target===this) closePreviewModal()">
     <div class="modal">
       <button class="modal-close" onclick="closePreviewModal()">×</button>
@@ -467,17 +527,48 @@
           <span class="meta" id="pvFileMeta"></span>
         </div>
         <h2 id="pvTitle" style="font-size:22px; margin-bottom:6px;"></h2>
-        <p class="meta" style="margin-bottom:14px;">Creator: <b id="pvSeller" style="color:var(--text);"></b></p>
+        <p class="meta" style="margin-bottom:14px;">Creator: <b id="pvSeller" style="color:var(--text);"></b> • <span id="pvAvgRating" style="color:var(--accent);">No ratings yet</span></p>
         <p id="pvDesc" style="font-size:14px; color:#e2e8f0; white-space:pre-wrap;"></p>
 
         <div class="checkout-box">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <span class="meta" id="pvCheckoutLabel">One-Click Pi Checkout</span>
-            <span class="price-tag" id="pvPrice" style="font-size:22px;"></span>
+            <div style="text-align:right;">
+              <span class="meta" id="pvOriginalPrice" style="text-decoration:line-through; margin-right:6px; display:none;"></span>
+              <span class="price-tag" id="pvPrice" style="font-size:22px;"></span>
+            </div>
           </div>
+
+          <!-- Coupon Input -->
+          <div id="pvCouponBox" style="display:none;">
+            <div class="coupon-row">
+              <input type="text" id="pvCouponInput" placeholder="Enter Coupon Code (optional)" />
+              <button class="btn btn-outline" type="button" onclick="applyCoupon()">Apply</button>
+            </div>
+            <p class="meta" id="pvCouponMsg" style="margin-top:4px;"></p>
+          </div>
+
           <button class="btn btn-success" id="pvBuyBtn" style="width:100%; padding:13px; font-size:15px;">Buy &amp; Unlock Instant Download</button>
+          <button class="btn btn-purple" id="pvDemoUnlockBtn" style="display:none; width:100%; padding:11px; font-size:13px;">🔓 Demo Unlock (Test Without Pi Payment)</button>
           <button class="btn btn-success" id="pvFreeUnlockBtn" style="display:none; width:100%; padding:13px; font-size:15px;">Unlock Free Download (Uses 1/3 Monthly Quota)</button>
-          <a id="pvDownloadBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn" style="display:none; width:100%; padding:13px; text-decoration:none;">⬇️ Download File Now</a>
+          <a id="pvDownloadBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn" style="display:none; width:100%; padding:13px; text-decoration:none;">⬇️ Open / Download File Now</a>
+        </div>
+
+        <!-- Customer Ratings & Reviews Section -->
+        <div class="reviews-box">
+          <h4 id="pvReviewsTitle">⭐ Customer Ratings &amp; Reviews</h4>
+          <div class="star-picker" id="starPicker">
+            <button type="button" class="star-btn active" onclick="selectStar(5)">5★</button>
+            <button type="button" class="star-btn" onclick="selectStar(4)">4★</button>
+            <button type="button" class="star-btn" onclick="selectStar(3)">3★</button>
+            <button type="button" class="star-btn" onclick="selectStar(2)">2★</button>
+            <button type="button" class="star-btn" onclick="selectStar(1)">1★</button>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="pvReviewInput" placeholder="Write a short review about this product..." />
+            <button class="btn" type="button" onclick="submitReview()">Post</button>
+          </div>
+          <div id="pvReviewList" style="margin-top:10px;"></div>
         </div>
       </div>
     </div>
@@ -578,6 +669,14 @@
     let items = [];
     let orders = [];
     let promos = [];
+    let reviews = [];
+    let globalCoupons = JSON.parse(localStorage.getItem("pdm_coupons")) || [];
+
+    // Active preview modal state
+    let activePreviewItem = null;
+    let activeDiscountPct = 0;
+    let activeCouponCode = "";
+    let selectedStar = 5;
 
     function getCurrentMonthKey() {
       const d = new Date();
@@ -714,6 +813,13 @@
       }
       updateQuotaUI();
       return userQuota;
+    }
+
+    function getItemRatingStats(itemId) {
+      const list = reviews.filter(r => r.itemId === itemId);
+      if (list.length === 0) return { avg: 0, count: 0 };
+      const sum = list.reduce((s, r) => s + (Number(r.rating) || 0), 0);
+      return { avg: sum / list.length, count: list.length };
     }
 
     const I18N = {
@@ -901,6 +1007,7 @@
       window.calcSplit();
       window.renderMarket();
       renderEarnings();
+      renderGlobalCoupons();
       renderPromos();
     }
 
@@ -915,7 +1022,10 @@
       document.querySelectorAll(".tab").forEach(tb => tb.classList.remove("active"));
       document.getElementById(id).classList.add("active");
       if (el) el.classList.add("active");
-      if (id === "earnings") renderEarnings();
+      if (id === "earnings") {
+        renderEarnings();
+        renderGlobalCoupons();
+      }
       if (id === "upload") loadAndResetUserQuota(currentUser.username);
     };
 
@@ -942,7 +1052,7 @@
       document.getElementById("splitPreview").innerText = p > 0 ? t().splitText(get, comm, settings.commission) : "";
     };
 
-    // Publish Product with File Size (15 MB) & Monthly 3 Free Quota Check (Bypassed for Admin)
+    // Publish Product with File Size (15 MB), Monthly 3 Free Quota Check (Bypassed for Admin), & Coupon
     window.uploadItem = async () => {
       const L = t();
       const title = document.getElementById("upTitle").value.trim();
@@ -953,6 +1063,8 @@
       const desc = document.getElementById("upDesc").value.trim();
       const fileUrl = document.getElementById("upFile").value.trim();
       const coverUrl = document.getElementById("upCover").value.trim();
+      const couponCode = document.getElementById("upCoupon").value.trim().toUpperCase();
+      const discountPct = Math.min(90, Math.max(0, parseInt(document.getElementById("upDiscount").value, 10) || 0));
 
       if (!title || isNaN(fileSizeMB) || fileSizeMB <= 0 || !desc || !fileUrl || (!isFree && (!price || price <= 0))) {
         return showToast(L.fillAll, true);
@@ -997,6 +1109,8 @@
           fileName: title,
           fileSizeMB,
           fileSize: Math.round(fileSizeMB * 1024 * 1024),
+          couponCode: !isFree && couponCode && discountPct > 0 ? couponCode : "",
+          discountPct: !isFree && couponCode && discountPct > 0 ? discountPct : 0,
           boosted: false,
           salesCount: 0,
           createdAt: Date.now()
@@ -1021,6 +1135,8 @@
         document.getElementById("upDesc").value = "";
         document.getElementById("upFile").value = "";
         document.getElementById("upCover").value = "";
+        document.getElementById("upCoupon").value = "";
+        document.getElementById("upDiscount").value = "";
         document.getElementById("splitPreview").innerText = "";
 
         showToast(L.uploadOk);
@@ -1061,6 +1177,7 @@
 
       grid.innerHTML = filtered.map(i => {
         const isFreeItem = i.isFree || Number(i.price) === 0 || i.cat === "Free";
+        const rStats = getItemRatingStats(i.id);
         return `
         <div class="product-card" onclick="openPreview('${i.id}')">
           <div class="cover-wrap">
@@ -1070,12 +1187,14 @@
             <div class="badge-float">
               <span class="badge">${i.cat}</span>
               ${isFreeItem ? `<span class="badge badge-free">FREE</span>` : ""}
+              ${i.couponCode ? `<span class="badge" style="color:#ddd6fe; border-color:rgba(124,58,237,0.7);">🎟️ ${i.discountPct}% OFF</span>` : ""}
               ${i.boosted ? `<span class="badge badge-boost">⭐ Featured</span>` : ""}
             </div>
           </div>
           <div class="card-body">
             <div class="card-title">${i.title}</div>
             <div class="card-desc">${i.desc}</div>
+            <div class="card-rating">${rStats.count > 0 ? `★ ${rStats.avg.toFixed(1)} (${rStats.count})` : "☆ New"}</div>
           </div>
           <div class="card-footer">
             <span class="seller-chip">@${i.seller || "Creator"}${formatFileSizeMB(i) ? ` • ${formatFileSizeMB(i)}` : ""}</span>
@@ -1085,10 +1204,14 @@
       }).join("");
     };
 
-    // Clean Preview Page + One-Click Pi Checkout / Free Download Quota Check
+    // Clean Preview Page + Coupon + One-Click Pi Checkout + Demo Unlock + Reviews
     window.openPreview = (id) => {
       const item = items.find(i => i.id === id);
       if (!item) return;
+
+      activePreviewItem = item;
+      activeDiscountPct = 0;
+      activeCouponCode = "";
 
       const isFreeItem = item.isFree || Number(item.price) === 0 || item.cat === "Free";
 
@@ -1103,24 +1226,36 @@
         pvFallback.style.display = "flex";
       }
 
+      const rStats = getItemRatingStats(item.id);
       document.getElementById("pvCat").innerText = item.cat;
       document.getElementById("pvBoost").style.display = item.boosted ? "inline-block" : "none";
       document.getElementById("pvFreeBadge").style.display = isFreeItem ? "inline-block" : "none";
       document.getElementById("pvFileMeta").innerText = formatFileSizeMB(item) ? `📦 ${formatFileSizeMB(item)}` : "";
       document.getElementById("pvTitle").innerText = item.title;
       document.getElementById("pvSeller").innerText = "@" + (item.seller || "Creator");
+      document.getElementById("pvAvgRating").innerText = rStats.count > 0 ? `★ ${rStats.avg.toFixed(1)} (${rStats.count} reviews)` : "No ratings yet";
       document.getElementById("pvDesc").innerText = item.desc;
       document.getElementById("pvCheckoutLabel").innerText = isFreeItem
         ? (isAdminLoggedIn ? "Admin Free Download (Unlimited)" : "Free Download (Monthly Quota)")
         : "One-Click Pi Checkout";
+
+      document.getElementById("pvOriginalPrice").style.display = "none";
       document.getElementById("pvPrice").innerText = isFreeItem ? "FREE" : `${item.price} Pi`;
+      document.getElementById("pvCouponInput").value = "";
+      document.getElementById("pvCouponMsg").innerText = item.couponCode ? `Tip: Use code ${item.couponCode} for ${item.discountPct}% off!` : "";
+      document.getElementById("pvCouponMsg").style.color = "var(--accent)";
 
       const buyBtn = document.getElementById("pvBuyBtn");
+      const demoBtn = document.getElementById("pvDemoUnlockBtn");
       const freeBtn = document.getElementById("pvFreeUnlockBtn");
       const dlBtn = document.getElementById("pvDownloadBtn");
+      const couponBox = document.getElementById("pvCouponBox");
+
       buyBtn.style.display = "none";
+      demoBtn.style.display = "none";
       freeBtn.style.display = "none";
       dlBtn.style.display = "none";
+      couponBox.style.display = "none";
 
       // Check if buyer already unlocked in this session/device
       const unlocked = JSON.parse(localStorage.getItem("pdm_unlocked") || "[]");
@@ -1134,15 +1269,133 @@
         freeBtn.style.display = "inline-flex";
         freeBtn.onclick = () => unlockFreeDownload(item);
       } else {
+        couponBox.style.display = "block";
         buyBtn.style.display = "inline-flex";
         buyBtn.onclick = () => startPiCheckout(item);
+        demoBtn.style.display = "inline-flex";
+        demoBtn.onclick = () => demoUnlockProduct(item);
       }
 
+      renderReviews(item.id);
       document.getElementById("previewModal").classList.add("active");
     };
 
     window.closePreviewModal = () => {
       document.getElementById("previewModal").classList.remove("active");
+      activePreviewItem = null;
+    };
+
+    // Coupon Code Validation
+    window.applyCoupon = () => {
+      if (!activePreviewItem) return;
+      const code = document.getElementById("pvCouponInput").value.trim().toUpperCase();
+      const msgEl = document.getElementById("pvCouponMsg");
+      if (!code) {
+        msgEl.innerText = "Enter a coupon code first.";
+        msgEl.style.color = "var(--danger)";
+        return;
+      }
+
+      let pct = 0;
+      if (activePreviewItem.couponCode && activePreviewItem.couponCode.toUpperCase() === code) {
+        pct = Number(activePreviewItem.discountPct) || 0;
+      } else {
+        const found = globalCoupons.find(c => c.code === code);
+        if (found) pct = Number(found.pct) || 0;
+      }
+
+      if (pct > 0) {
+        activeDiscountPct = pct;
+        activeCouponCode = code;
+        const base = Number(activePreviewItem.price) || 0;
+        const finalPrice = Math.max(0.01, base * (1 - pct / 100));
+        document.getElementById("pvOriginalPrice").innerText = `${base.toFixed(2)} Pi`;
+        document.getElementById("pvOriginalPrice").style.display = "inline";
+        document.getElementById("pvPrice").innerText = `${finalPrice.toFixed(2)} Pi`;
+        msgEl.innerText = `✅ Coupon ${code} applied! You save ${pct}%.`;
+        msgEl.style.color = "var(--success)";
+      } else {
+        activeDiscountPct = 0;
+        activeCouponCode = "";
+        document.getElementById("pvOriginalPrice").style.display = "none";
+        document.getElementById("pvPrice").innerText = `${activePreviewItem.price} Pi`;
+        msgEl.innerText = "❌ Invalid coupon code.";
+        msgEl.style.color = "var(--danger)";
+      }
+    };
+
+    // Demo Unlock (Test Without Pi Payment)
+    async function demoUnlockProduct(item) {
+      const unlocked = JSON.parse(localStorage.getItem("pdm_unlocked") || "[]");
+      if (!unlocked.includes(item.id)) {
+        unlocked.push(item.id);
+        localStorage.setItem("pdm_unlocked", JSON.stringify(unlocked));
+      }
+      document.getElementById("pvBuyBtn").style.display = "none";
+      document.getElementById("pvDemoUnlockBtn").style.display = "none";
+      document.getElementById("pvCouponBox").style.display = "none";
+      if (item.fileUrl) {
+        const dlBtn = document.getElementById("pvDownloadBtn");
+        dlBtn.href = item.fileUrl;
+        dlBtn.style.display = "inline-flex";
+      }
+      showToast("🔓 Demo unlock successful! Download link is now open for testing.");
+    }
+
+    // Reviews Functions
+    window.selectStar = (n) => {
+      selectedStar = n;
+      const btns = document.querySelectorAll("#starPicker .star-btn");
+      btns.forEach(b => {
+        const val = parseInt(b.innerText, 10);
+        b.classList.toggle("active", val === n);
+      });
+    };
+
+    function renderReviews(itemId) {
+      const list = reviews.filter(r => r.itemId === itemId);
+      const container = document.getElementById("pvReviewList");
+      if (list.length === 0) {
+        container.innerHTML = `<p class="meta">No reviews yet. Be the first to rate this product!</p>`;
+        return;
+      }
+      container.innerHTML = list.map(r => `
+        <div class="review-item">
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+            <b>@${r.user || "Pioneer"}</b>
+            <span style="color:var(--accent);">${"★".repeat(Number(r.rating) || 5)}</span>
+          </div>
+          <p style="color:#e2e8f0;">${r.comment}</p>
+        </div>
+      `).join("");
+    }
+
+    window.submitReview = async () => {
+      if (!activePreviewItem) return;
+      const comment = document.getElementById("pvReviewInput").value.trim();
+      if (!comment) return showToast("Please write a short review.", true);
+
+      const newReview = {
+        itemId: activePreviewItem.id,
+        user: currentUser.username,
+        rating: selectedStar,
+        comment,
+        createdAt: Date.now()
+      };
+
+      try {
+        if (db) {
+          await addDoc(collection(db, "reviews"), newReview);
+        } else {
+          reviews.unshift(newReview);
+          renderReviews(activePreviewItem.id);
+          window.renderMarket();
+        }
+        document.getElementById("pvReviewInput").value = "";
+        showToast("Thank you for your review!");
+      } catch (err) {
+        showToast("Could not post review.", true);
+      }
     };
 
     async function unlockFreeDownload(item) {
@@ -1188,10 +1441,14 @@
       const L = t();
       if (!window.Pi) return showToast("Please open in Pi Browser to pay with Pi.", true);
 
+      const finalAmount = activeDiscountPct > 0
+        ? Number((Number(item.price) * (1 - activeDiscountPct / 100)).toFixed(2))
+        : Number(item.price);
+
       Pi.createPayment({
-        amount: Number(item.price),
-        memo: "Buy: " + item.title,
-        metadata: { itemId: item.id, seller: item.seller }
+        amount: finalAmount,
+        memo: "Buy: " + item.title + (activeCouponCode ? ` (${activeCouponCode})` : ""),
+        metadata: { itemId: item.id, seller: item.seller, coupon: activeCouponCode || "" }
       }, {
         onReadyForServerApproval: async (paymentId) => {
           await fetch(`${BACKEND_URL}/api/payments/approve`, {
@@ -1207,17 +1464,18 @@
             body: JSON.stringify({ paymentId, txid })
           });
           if (res.ok) {
-            const comm = (item.price * settings.commission) / 100;
-            const net = item.price - comm;
+            const comm = (finalAmount * settings.commission) / 100;
+            const net = finalAmount - comm;
             if (db) {
               await addDoc(collection(db, "orders"), {
                 itemId: item.id,
                 title: item.title,
                 seller: item.seller,
                 buyer: currentUser.username,
-                amount: Number(item.price),
+                amount: finalAmount,
                 commission: comm,
                 netAmount: net,
+                coupon: activeCouponCode || "",
                 txid,
                 createdAt: Date.now()
               });
@@ -1228,6 +1486,8 @@
               localStorage.setItem("pdm_unlocked", JSON.stringify(unlocked));
             }
             document.getElementById("pvBuyBtn").style.display = "none";
+            document.getElementById("pvDemoUnlockBtn").style.display = "none";
+            document.getElementById("pvCouponBox").style.display = "none";
             if (item.fileUrl) {
               const dlBtn = document.getElementById("pvDownloadBtn");
               dlBtn.href = item.fileUrl;
@@ -1243,32 +1503,78 @@
       });
     }
 
-    // Seller Earnings Dashboard
+    // Seller Coupon Manager
+    window.addGlobalCoupon = async () => {
+      const code = document.getElementById("newCouponCode").value.trim().toUpperCase();
+      const pct = Math.min(90, Math.max(1, parseInt(document.getElementById("newCouponPct").value, 10) || 0));
+      if (!code || !pct) return showToast("Enter coupon code and discount %.", true);
+
+      const exists = globalCoupons.findIndex(c => c.code === code);
+      if (exists >= 0) globalCoupons[exists].pct = pct;
+      else globalCoupons.push({ code, pct, createdBy: currentUser.username });
+
+      localStorage.setItem("pdm_coupons", JSON.stringify(globalCoupons));
+      if (db) {
+        await setDoc(doc(db, "config", "coupons"), { list: globalCoupons });
+      }
+      document.getElementById("newCouponCode").value = "";
+      document.getElementById("newCouponPct").value = "";
+      renderGlobalCoupons();
+      showToast(`Coupon ${code} (${pct}% OFF) saved!`);
+    };
+
+    function renderGlobalCoupons() {
+      const box = document.getElementById("globalCouponList");
+      if (!box) return;
+      if (globalCoupons.length === 0) {
+        box.innerHTML = `<span class="meta">No store-wide coupons created yet.</span>`;
+        return;
+      }
+      box.innerHTML = globalCoupons.map(c => `<span class="coupon-chip">🎟️ ${c.code} — ${c.pct}% OFF</span>`).join("");
+    }
+
+    // Seller Earnings Dashboard & Analytics
     function renderEarnings() {
       const myProducts = items.filter(i => i.seller === currentUser.username);
       const myOrders = orders.filter(o => o.seller === currentUser.username);
 
       const gross = myOrders.reduce((s, o) => s + (Number(o.amount) || 0), 0);
       const net = myOrders.reduce((s, o) => s + (Number(o.netAmount) || 0), 0);
+      const fee = myOrders.reduce((s, o) => s + (Number(o.commission) || 0), 0);
+      const avgOrder = myOrders.length > 0 ? gross / myOrders.length : 0;
+
+      const myItemIds = new Set(myProducts.map(p => p.id));
+      const myReviews = reviews.filter(r => myItemIds.has(r.itemId));
+      const avgRating = myReviews.length > 0
+        ? myReviews.reduce((s, r) => s + (Number(r.rating) || 0), 0) / myReviews.length
+        : 0;
 
       document.getElementById("earnGross").innerText = gross.toFixed(2) + " Pi";
       document.getElementById("earnNet").innerText = net.toFixed(2) + " Pi";
       document.getElementById("earnOrders").innerText = myOrders.length;
+      document.getElementById("earnFee").innerText = fee.toFixed(2) + " Pi";
+      document.getElementById("earnAvg").innerText = avgOrder.toFixed(2) + " Pi";
+      document.getElementById("earnRating").innerText = avgRating.toFixed(1) + " ★";
 
       const tbody = document.getElementById("earningsTableBody");
       if (myProducts.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" class="meta" style="text-align:center; padding:24px;">No products uploaded by @${currentUser.username} yet.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="meta" style="text-align:center; padding:24px;">No products uploaded by @${currentUser.username} yet.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = myProducts.map(p => {
         const pOrders = myOrders.filter(o => o.itemId === p.id);
+        const pGross = pOrders.reduce((s, o) => s + (Number(o.amount) || 0), 0);
         const pNet = pOrders.reduce((s, o) => s + (Number(o.netAmount) || 0), 0);
+        const rStats = getItemRatingStats(p.id);
         return `
           <tr>
             <td><b>${p.title}</b></td>
             <td>${p.isFree || Number(p.price) === 0 ? "FREE" : `${p.price} Pi`}</td>
+            <td>${p.couponCode ? `${p.couponCode} (${p.discountPct}%)` : "-"}</td>
             <td>${pOrders.length}</td>
+            <td>${rStats.count > 0 ? `${rStats.avg.toFixed(1)}★ (${rStats.count})` : "-"}</td>
+            <td>${pGross.toFixed(2)} Pi</td>
             <td style="color:var(--success); font-weight:700;">${pNet.toFixed(2)} Pi</td>
           </tr>`;
       }).join("");
@@ -1396,11 +1702,28 @@
         promos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         renderPromos();
       });
+      onSnapshot(query(collection(db, "reviews"), orderBy("createdAt", "desc")), (snap) => {
+        reviews = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        window.renderMarket();
+        renderEarnings();
+        if (activePreviewItem) {
+          const rStats = getItemRatingStats(activePreviewItem.id);
+          document.getElementById("pvAvgRating").innerText = rStats.count > 0 ? `★ ${rStats.avg.toFixed(1)} (${rStats.count} reviews)` : "No ratings yet";
+          renderReviews(activePreviewItem.id);
+        }
+      });
       onSnapshot(doc(db, "config", "settings"), (snap) => {
         if (snap.exists()) {
           settings = { ...settings, ...snap.data() };
           localStorage.setItem("pdm_settings", JSON.stringify(settings));
           applySettings();
+        }
+      });
+      onSnapshot(doc(db, "config", "coupons"), (snap) => {
+        if (snap.exists() && Array.isArray(snap.data().list)) {
+          globalCoupons = snap.data().list;
+          localStorage.setItem("pdm_coupons", JSON.stringify(globalCoupons));
+          renderGlobalCoupons();
         }
       });
     }
