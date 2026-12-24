@@ -29,7 +29,7 @@
       --radius: 6px;
     }
 
-    * {
+- {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -781,7 +781,7 @@
         <p class="meta" style="margin-bottom:14px;">
           <span id="pvCreatorLbl">Creator:</span>
           <span class="creator-link" id="pvSeller" onclick="openCreatorFromPreview()"></span>
-          • <span id="pvAvgRating" style="color:var(--ink); font-weight:700;">No ratings yet</span>
+- <span id="pvAvgRating" style="color:var(--ink); font-weight:700;">No ratings yet</span>
         </p>
         <p id="pvDesc" style="font-size:14px; color:var(--ink); white-space:pre-wrap;"></p>
 
@@ -1243,6 +1243,9 @@
                 <span class="badge">${esc(i.cat)}</span>
                 ${isFreeItem ? `<span class="badge badge-free">FREE</span>` : ""}
                 ${i.couponCode ? `<span class="badge badge-coupon">🎟️ ${esc(i.discountPct)}% OFF</span>` : ""}
+              </div>
+              <div class="card-action-btns">
+                <button type="button" class="card-del-btn" onclick="promptDeleteProduct(event, '${esc(i.id)}')">Delete</button>
               </div>
             </div>
             <div class="card-body">
@@ -1777,8 +1780,31 @@
       }
     };
 
-    window.promptDeleteProduct = (e, id) => {
-      e.stopPropagation(); pendingDeleteId = id;
+    window.promptDeleteProduct = async (e, id) => {
+      e.stopPropagation();
+      const item = items.find(i => i.id === id);
+      if (item && currentUser.isLoggedIn && item.seller === currentUser.username) {
+        const confirmMsg = currentLang === "hi"
+          ? `क्या आप "${item.title}" को Firebase से हमेशा के लिए डिलीट करना चाहते हैं?`
+          : `Permanently delete "${item.title}" from Firebase?`;
+        if (!confirm(confirmMsg)) return;
+        try {
+          if (db) {
+            await deleteDoc(doc(db, "items", id));
+          }
+          items = items.filter(i => i.id !== id);
+          applySettings();
+          window.renderMarket();
+          renderLibrary();
+          renderEarnings();
+          if (activePreviewItem && activePreviewItem.id === id) window.closePreviewModal();
+          showToast(t().deletedOk);
+        } catch (err) {
+          showToast("Delete failed: " + (err.message || "Check Firestore rules"), true);
+        }
+        return;
+      }
+      pendingDeleteId = id;
       document.getElementById("deletePinInput").value = "";
       document.getElementById("deleteProductModal").classList.add("active");
     };
@@ -1797,16 +1823,16 @@
         const data = await res.json();
         if (res.ok && data.success) {
           const targetId = pendingDeleteId;
-          if (data.token) {
+          if (db) {
+            await deleteDoc(doc(db, "items", targetId));
+          } else if (data.token) {
             await fetch(`${BACKEND_URL}/api/admin/items/${encodeURIComponent(targetId)}`, {
               method: "DELETE", headers: { Authorization: `Bearer ${data.token}` }
             });
-          } else if (db) {
-            await deleteDoc(doc(db, "items", targetId));
           }
           items = items.filter(i => i.id !== targetId);
           applySettings();
-          window.renderMarket(); renderEarnings();
+          window.renderMarket(); renderLibrary(); renderEarnings();
           if (activePreviewItem && activePreviewItem.id === targetId) window.closePreviewModal();
           window.closeDeleteModal(); showToast(t().deletedOk);
         } else {
@@ -1884,7 +1910,6 @@
         const rStats = getItemRatingStats(i.id);
         const safeCover = i.coverUrl && isSafeUrl(i.coverUrl) ? esc(i.coverUrl) : "";
         const canEdit = isAdminLoggedIn || (currentUser.isLoggedIn && i.seller === currentUser.username);
-        const canDelete = isAdminLoggedIn || (currentUser.isLoggedIn && i.seller === currentUser.username);
         return `
         <div class="product-card" onclick="openPreview('${esc(i.id)}')">
           <div class="cover-wrap">
@@ -1895,10 +1920,10 @@
               ${i.couponCode ? `<span class="badge badge-coupon">🎟️ ${esc(i.discountPct)}% OFF</span>` : ""}
               ${i.boosted ? `<span class="badge badge-boost">⭐ Featured</span>` : ""}
             </div>
-            ${(canEdit || canDelete) ? `<div class="card-action-btns">
+            <div class="card-action-btns">
               ${canEdit ? `<button type="button" class="card-edit-btn" onclick="openEditModal(event, '${esc(i.id)}')">Edit</button>` : ""}
-              ${canDelete ? `<button type="button" class="card-del-btn" onclick="promptDeleteProduct(event, '${esc(i.id)}')">Delete</button>` : ""}
-            </div>` : ""}
+              <button type="button" class="card-del-btn" onclick="promptDeleteProduct(event, '${esc(i.id)}')">Delete</button>
+            </div>
           </div>
           <div class="card-body">
             <div class="card-title">${esc(i.title)}</div>
@@ -1925,6 +1950,9 @@
           <div class="cover-wrap">
             ${safeCover ? `<img src="${safeCover}" alt="${esc(i.title)}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" /><div class="cover-placeholder" style="display:none;"><span style="font-size:36px;">📄</span><span>${esc(i.cat)}</span></div>` : `<div class="cover-placeholder"><span style="font-size:36px;">📄</span><span>${esc(i.cat)}</span></div>`}
             <div class="badge-float"><span class="badge badge-free">✅ Unlocked</span></div>
+            <div class="card-action-btns">
+              <button type="button" class="card-del-btn" onclick="promptDeleteProduct(event, '${esc(i.id)}')">Delete</button>
+            </div>
           </div>
           <div class="card-body"><div class="card-title">${esc(i.title)}</div><div class="card-desc">${esc(i.desc)}</div></div>
           <div class="card-footer"><span class="seller-chip">@${esc(i.seller || "Creator")}</span><span class="price-pill">Open →</span></div>
