@@ -1623,6 +1623,10 @@
     };
 
     window.loginWithPi = async () => {
+      if (currentUser && currentUser.isLoggedIn) {
+  if (confirm("Logout karna hai?")) { localStorage.clear(); location.reload(); }
+  return;
+}
       try {
         const auth = await Pi.authenticate(PI_AUTH_SCOPES, (p) => console.log("Incomplete payment:", p));
         currentUser = { username: auth.user.username, isLoggedIn: true, isPiAuth: true };
