@@ -775,6 +775,7 @@
           <span class="badge badge-boost" id="pvBoost" style="display:none;">⭐ Featured</span>
           <span class="badge badge-free" id="pvFreeBadge" style="display:none;">FREE</span>
           <span class="meta" id="pvFileMeta" style="font-weight:700;"></span>
+          <button type="button" class="btn btn-outline btn-sm" style="margin-left:auto;" onclick="shareActiveProduct()">🔗 Share</button>
         </div>
         <h2 id="pvTitle" style="font-size:24px; font-weight:700; margin-bottom:6px;"></h2>
         <p class="meta" style="margin-bottom:14px;">
@@ -966,7 +967,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
       getFirestore, collection, addDoc, doc, getDoc, setDoc, updateDoc, deleteDoc,
-      onSnapshot, query, orderBy, limit
+      onSnapshot, query, orderBy, limit, where
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -988,6 +989,9 @@
     let db = null;
     let itemsLimit = PAGE_SIZE;
     let itemsUnsub = null;
+    let ordersUnsub = null;
+    let toastTimer = null;
+    let deepLinkHandled = false;
 
     try {
       const app = initializeApp(firebaseConfig);
@@ -1086,6 +1090,53 @@
     const getMaxFreeLimit = () => Number(settings.freeLimit) || 3;
     const getMaxFreeSizeMB = () => Number(settings.maxSizeMB) || FREE_FILE_MAX_MB;
     const isUnlocked = (itemId) => unlockedIds.includes(itemId);
+
+    function subscribeUserOrders(username) {
+      if (!db) return;
+      if (ordersUnsub) ordersUnsub();
+      if (!username || username === "Guest_Pioneer") {
+        orders = [];
+        renderEarnings();
+        return;
+      }
+      const q = isAdminLoggedIn
+        ? query(collection(db, "orders"), orderBy("createdAt", "desc"), limit(200))
+        : query(collection(db, "orders"), where("seller", "==", username), orderBy("createdAt", "desc"));
+      ordersUnsub = onSnapshot(q, (snap) => {
+        orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderEarnings();
+      }, (err) => {
+        console.warn("Orders query note (create composite index in Firestore if prompted):", err);
+      });
+    }
+
+    /* Deep-Linking */
+    function checkDeepLink() {
+      if (deepLinkHandled || items.length === 0) return;
+      const params = new URLSearchParams(window.location.search);
+      const productId = params.get("product");
+      if (productId && items.some(i => i.id === productId)) {
+        deepLinkHandled = true;
+        window.openPreview(productId);
+      }
+    }
+
+    window.shareActiveProduct = async () => {
+      if (!activePreviewItem) return;
+      const shareUrl = `${window.location.origin}${window.location.pathname}?product=${encodeURIComponent(activePreviewItem.id)}`;
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: activePreviewItem.title, text: activePreviewItem.desc, url: shareUrl });
+        } else if (navigator.clipboard) {
+          await navigator.clipboard.writeText(shareUrl);
+          showToast("🔗 Product link copied to clipboard!");
+        } else {
+          showToast(shareUrl);
+        }
+      } catch (e) {
+        if (e.name !== "AbortError") showToast("🔗 Product link copied!");
+      }
+    };
 
     /* In-App Notifications */
     async function pushNotification(title, message, type = "info") {
@@ -1187,7 +1238,7 @@
           return `
           <div class="product-card" onclick="openPreview('${esc(i.id)}')">
             <div class="cover-wrap">
-              ${safeCover ? `<img src="${safeCover}" alt="${esc(i.title)}" loading="lazy" />` : `<div class="cover-placeholder"><span style="font-size:36px;">📄</span><span>${esc(i.cat)}</span></div>`}
+              ${safeCover ? `<img src="${safeCover}" alt="${esc(i.title)}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" /><div class="cover-placeholder" style="display:none;"><span style="font-size:36px;">📄</span><span>${esc(i.cat)}</span></div>` : `<div class="cover-placeholder"><span style="font-size:36px;">📄</span><span>${esc(i.cat)}</span></div>`}
               <div class="badge-float">
                 <span class="badge">${esc(i.cat)}</span>
                 ${isFreeItem ? `<span class="badge badge-free">FREE</span>` : ""}
@@ -1440,7 +1491,8 @@
       el.style.background = isError ? "var(--danger)" : "var(--mint)";
       el.style.color = isError ? "#fff" : "#000";
       el.style.display = "block";
-      setTimeout(() => el.style.display = "none", 3600);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.display = "none"; }, 3600);
     }
 
     function formatFileSizeMB(item) {
@@ -1490,13 +1542,19 @@
 
     const splashScreen = document.getElementById("splashScreen");
     const splashVideo = document.getElementById("splashVideo");
+    let splashClosed = false;
     window.closeSplash = () => {
+      if (splashClosed) return;
+      splashClosed = true;
       splashScreen.classList.add("hide");
       setTimeout(() => { splashVideo.pause(); splashScreen.style.display = "none"; }, 550);
     };
     splashVideo.addEventListener("ended", window.closeSplash);
     splashVideo.addEventListener("error", window.closeSplash);
-    setTimeout(window.closeSplash, 8000);
+    setTimeout(() => {
+      if (splashVideo.readyState === 0) window.closeSplash();
+    }, 2500);
+    setTimeout(window.closeSplash, 7000);
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
@@ -1575,6 +1633,7 @@
       }
       updateGuestBanner();
       await loadAndResetUserQuota(currentUser.username);
+      subscribeUserOrders(currentUser.username);
       window.renderMarket();
       renderLibrary();
       renderEarnings();
@@ -1783,7 +1842,7 @@
       const q = query(collection(db, "items"), orderBy("createdAt", "desc"), limit(itemsLimit));
       itemsUnsub = onSnapshot(q, (snap) => {
         items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        applySettings(); window.renderMarket(); renderLibrary(); renderEarnings();
+        applySettings(); window.renderMarket(); renderLibrary(); renderEarnings(); checkDeepLink();
         document.getElementById("loadMoreWrap").style.display = snap.docs.length >= itemsLimit ? "block" : "none";
       });
     }
@@ -1824,21 +1883,22 @@
         const isFreeItem = i.isFree || Number(i.price) === 0 || i.cat === "Free";
         const rStats = getItemRatingStats(i.id);
         const safeCover = i.coverUrl && isSafeUrl(i.coverUrl) ? esc(i.coverUrl) : "";
-        const canEdit = isAdminLoggedIn || i.seller === currentUser.username;
+        const canEdit = isAdminLoggedIn || (currentUser.isLoggedIn && i.seller === currentUser.username);
+        const canDelete = isAdminLoggedIn || (currentUser.isLoggedIn && i.seller === currentUser.username);
         return `
         <div class="product-card" onclick="openPreview('${esc(i.id)}')">
           <div class="cover-wrap">
-            ${safeCover ? `<img src="${safeCover}" alt="${esc(i.title)}" loading="lazy" />` : `<div class="cover-placeholder"><span style="font-size:36px;">📄</span><span>${esc(i.cat)}</span></div>`}
+            ${safeCover ? `<img src="${safeCover}" alt="${esc(i.title)}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" /><div class="cover-placeholder" style="display:none;"><span style="font-size:36px;">📄</span><span>${esc(i.cat)}</span></div>` : `<div class="cover-placeholder"><span style="font-size:36px;">📄</span><span>${esc(i.cat)}</span></div>`}
             <div class="badge-float">
               <span class="badge">${esc(i.cat)}</span>
               ${isFreeItem ? `<span class="badge badge-free">FREE</span>` : ""}
               ${i.couponCode ? `<span class="badge badge-coupon">🎟️ ${esc(i.discountPct)}% OFF</span>` : ""}
               ${i.boosted ? `<span class="badge badge-boost">⭐ Featured</span>` : ""}
             </div>
-            <div class="card-action-btns">
+            ${(canEdit || canDelete) ? `<div class="card-action-btns">
               ${canEdit ? `<button type="button" class="card-edit-btn" onclick="openEditModal(event, '${esc(i.id)}')">Edit</button>` : ""}
-              <button type="button" class="card-del-btn" onclick="promptDeleteProduct(event, '${esc(i.id)}')">Delete</button>
-            </div>
+              ${canDelete ? `<button type="button" class="card-del-btn" onclick="promptDeleteProduct(event, '${esc(i.id)}')">Delete</button>` : ""}
+            </div>` : ""}
           </div>
           <div class="card-body">
             <div class="card-title">${esc(i.title)}</div>
@@ -1863,7 +1923,7 @@
         return `
         <div class="product-card" onclick="openPreview('${esc(i.id)}')">
           <div class="cover-wrap">
-            ${safeCover ? `<img src="${safeCover}" alt="${esc(i.title)}" loading="lazy" />` : `<div class="cover-placeholder"><span style="font-size:36px;">📄</span><span>${esc(i.cat)}</span></div>`}
+            ${safeCover ? `<img src="${safeCover}" alt="${esc(i.title)}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" /><div class="cover-placeholder" style="display:none;"><span style="font-size:36px;">📄</span><span>${esc(i.cat)}</span></div>` : `<div class="cover-placeholder"><span style="font-size:36px;">📄</span><span>${esc(i.cat)}</span></div>`}
             <div class="badge-float"><span class="badge badge-free">✅ Unlocked</span></div>
           </div>
           <div class="card-body"><div class="card-title">${esc(i.title)}</div><div class="card-desc">${esc(i.desc)}</div></div>
@@ -1880,6 +1940,7 @@
 
       const pvCover = document.getElementById("pvCover");
       const pvFallback = document.getElementById("pvCoverFallback");
+      pvCover.onerror = () => { pvCover.style.display = "none"; pvFallback.style.display = "flex"; };
       if (item.coverUrl && isSafeUrl(item.coverUrl)) { pvCover.src = item.coverUrl; pvCover.style.display = "block"; pvFallback.style.display = "none"; }
       else { pvCover.style.display = "none"; pvFallback.style.display = "flex"; }
 
@@ -2174,7 +2235,7 @@
     window.closeAdminModal = () => document.getElementById("adminModal").classList.remove("active");
     window.logoutAdmin = () => {
       isAdminLoggedIn = false; adminToken = ""; sessionStorage.removeItem("pdm_admin_token");
-      applySettings(); loadAndResetUserQuota(currentUser.username); window.renderMarket(); closeAdminModal(); showToast("Admin mode disabled.");
+      applySettings(); loadAndResetUserQuota(currentUser.username); subscribeUserOrders(currentUser.username); window.renderMarket(); closeAdminModal(); showToast("Admin mode disabled.");
     };
     window.verifyAdmin = async () => {
       const pin = document.getElementById("adminPinInput").value;
@@ -2185,7 +2246,7 @@
         const data = await res.json();
         if (res.ok && data.success) {
           isAdminLoggedIn = true; adminToken = data.token || "active"; sessionStorage.setItem("pdm_admin_token", adminToken);
-          applySettings(); window.renderMarket(); window.openAdminModal(); showToast("Admin mode active!");
+          applySettings(); subscribeUserOrders(currentUser.username); window.renderMarket(); window.openAdminModal(); showToast("Admin mode active!");
         } else {
           showToast(t().wrongPin, true);
         }
@@ -2206,7 +2267,7 @@
 
     if (db) {
       subscribeItems();
-      onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), (snap) => { orders = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderEarnings(); });
+      subscribeUserOrders(currentUser.username);
       onSnapshot(query(collection(db, "promos"), orderBy("createdAt", "desc")), (snap) => { promos = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderPromos(); });
       onSnapshot(query(collection(db, "reviews"), orderBy("createdAt", "desc")), (snap) => {
         reviews = snap.docs.map(d => ({ id: d.id, ...d.data() }));
