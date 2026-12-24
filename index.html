@@ -1746,6 +1746,7 @@
             await deleteDoc(doc(db, "items", targetId));
           }
           items = items.filter(i => i.id !== targetId);
+          applySettings();
           window.renderMarket(); renderEarnings();
           if (activePreviewItem && activePreviewItem.id === targetId) window.closePreviewModal();
           window.closeDeleteModal(); showToast(t().deletedOk);
