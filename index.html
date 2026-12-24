@@ -1094,7 +1094,7 @@
     function subscribeUserOrders(username) {
       if (!db) return;
       if (ordersUnsub) ordersUnsub();
-      if (!username || username === "Guest_Pioneer") {
+      if (!isAdminLoggedIn && (!currentUser.isPiAuth || !username || username === "Guest_Pioneer")) {
         orders = [];
         renderEarnings();
         return;
@@ -2181,6 +2181,21 @@
     }
 
     function renderEarnings() {
+      const tbody = document.getElementById("earningsTableBody");
+      if (!currentUser.isPiAuth && !isAdminLoggedIn) {
+        document.getElementById("earnGross").innerText = "0 Pi";
+        document.getElementById("earnNet").innerText = "0 Pi";
+        document.getElementById("earnOrders").innerText = "0";
+        document.getElementById("earnFee").innerText = "0 Pi";
+        document.getElementById("earnAvg").innerText = "0 Pi";
+        document.getElementById("earnRating").innerText = "0.0 ★";
+        const loginMsg = currentLang === "hi"
+          ? "🔒 अपनी कमाई देखने के लिए कृपया Pi Browser में 'Pi Login' करें।"
+          : "🔒 Please sign in with 'Pi Login' in Pi Browser to view your personal earnings.";
+        tbody.innerHTML = `<tr><td colspan="8" class="meta" style="text-align:center; padding:24px;">${loginMsg}</td></tr>`;
+        return;
+      }
+
       const myProducts = items.filter(i => i.seller === currentUser.username);
       const myOrders = orders.filter(o => o.seller === currentUser.username);
       const gross = myOrders.reduce((s, o) => s + (Number(o.amount) || 0), 0);
@@ -2198,7 +2213,6 @@
       document.getElementById("earnAvg").innerText = avgOrder.toFixed(2) + " Pi";
       document.getElementById("earnRating").innerText = avgRating.toFixed(1) + " ★";
 
-      const tbody = document.getElementById("earningsTableBody");
       if (myProducts.length === 0) {
         tbody.innerHTML = `<tr><td colspan="8" class="meta" style="text-align:center; padding:24px;">No products uploaded by @${esc(currentUser.username)} yet.</td></tr>`;
         return;
