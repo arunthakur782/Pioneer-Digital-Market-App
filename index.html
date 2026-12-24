@@ -2341,6 +2341,12 @@
 
     applyLanguage();
     loadAndResetUserQuota(currentUser.username);
+    
+ window.clearLibrary= function() {if (confirm("Kya aap poori library clear karna chahte hain?")) {
+    localStorage.removeItem('myLibrary');
+    location.reload();
+  } 
+                                 } ;                               
   </script>
 </body>
 </html>
