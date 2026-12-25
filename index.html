@@ -2005,7 +2005,7 @@
       const couponBox = document.getElementById("pvCouponBox");
       buyBtn.style.display = demoBtn.style.display = freeBtn.style.display = dlBtn.style.display = couponBox.style.display = "none";
 
-      if (isUnlocked(item.id)) {
+      if (isUnlocked(item.id)||isAdminLoggedln) {
         const dlUrl = await fetchProtectedFileUrl(item.id);
         if (dlUrl) { dlBtn.href = dlUrl; dlBtn.style.display = "inline-flex"; }
       } else if (isFreeItem) {
