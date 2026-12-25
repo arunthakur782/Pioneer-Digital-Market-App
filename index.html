@@ -29,7 +29,7 @@
       --radius: 6px;
     }
 
-- {
+    * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -789,7 +789,7 @@
         <p class="meta" style="margin-bottom:14px;">
           <span id="pvCreatorLbl">Creator:</span>
           <span class="creator-link" id="pvSeller" onclick="openCreatorFromPreview()"></span>
-- <span id="pvAvgRating" style="color:var(--ink); font-weight:700;">No ratings yet</span>
+          • <span id="pvAvgRating" style="color:var(--ink); font-weight:700;">No ratings yet</span>
         </p>
         <p id="pvDesc" style="font-size:14px; color:var(--ink); white-space:pre-wrap;"></p>
 
@@ -2348,11 +2348,21 @@
     applyLanguage();
     loadAndResetUserQuota(currentUser.username);
     
- window.clearLibrary= function() {if (confirm("Kya aap poori library clear karna chahte hain?")) {
-    localStorage.removeItem('myLibrary');
-    location.reload();
-  } 
-                                 } ;                               
+    window.clearLibrary = async function() {
+      if (confirm("Kya aap poori library clear karna chahte hain?")) {
+        if (db && currentUser.isPiAuth) {
+          await Promise.all(unlockedIds.map(id =>
+            deleteDoc(doc(db, "users", currentUser.username, "purchases", id)).catch(() => {})
+          ));
+        }
+        unlockedIds = [];
+        unlockedUrlMap = {};
+        localStorage.removeItem("pdm_unlocked");
+        localStorage.removeItem("pdm_unlocked_urls");
+        renderLibrary();
+        location.reload();
+      }
+    };
   </script>
 </body>
 </html>
